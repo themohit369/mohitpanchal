@@ -56,7 +56,7 @@ export function ExperienceAccordion({
                 className="w-full text-left py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-baseline hover:bg-[var(--bg-surface)]/60 px-2 -mx-2 transition-colors duration-200 rounded-sm"
               >
                 <div className="md:col-span-5">
-                  <h3 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.02em] text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors">
+                  <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors">
                     {item.company}
                   </h3>
                 </div>

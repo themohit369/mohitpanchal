@@ -48,9 +48,7 @@
 
 @font-face {
   font-family: "Instrument Sans Fallback";
-  src:
-    local("Arial"), local("Helvetica Neue"), local("Roboto"),
-    local("Liberation Sans");
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto"), local("Liberation Sans");
   size-adjust: 100%;
   ascent-override: 96%;
   descent-override: 24%;
@@ -61,24 +59,25 @@
    COLOR TOKENS — Extra-Minimal Dual Theme (Light Matte Paper + OLED Dark)
    ========================================================================== */
 :root {
-  --bg-canvas: #ececec;
-  --bg-surface: #e3e3e3;
-  --bg-elevated: #f5f5f5;
-  --bg-surface-hover: #dcdcdc;
+  --bg-canvas: #ECECEC;
+  --bg-surface: #E3E3E3;
+  --bg-elevated: #F5F5F5;
+  --bg-surface-hover: #DCDCDC;
   --ink-primary: #141414;
-  --ink-secondary: #4d4d4d;
+  --ink-secondary: #4D4D4D;
   --ink-tertiary: #636363;
   --border-hairline: rgba(20, 20, 20, 0.11);
   --border-strong: rgba(20, 20, 20, 0.25);
   --accent: #141414;
-  --accent-fg: #ffffff;
+  --accent-fg: #FFFFFF;
   --accent-hover: #000000;
   --accent-ink: #141414;
   --accent-mark: #636363;
   --accent-red: #141414;
   --accent-red-hover: #000000;
   --accent-soft: rgba(20, 20, 20, 0.05);
-  --available-green: #15803d;
+  --available-green: #15803D;
+  --danger: #DC2626;
   --guide-line: rgba(20, 20, 20, 0.09);
   --glass-bg: rgba(244, 244, 244, 0.84);
   --glass-surface: rgba(245, 245, 245, 0.96);
@@ -89,24 +88,25 @@
 
 /* Go Green Low-Carbon OLED Dark Mode (minimal luminance draw) */
 html.dark {
-  --bg-canvas: #0a0a0a;
+  --bg-canvas: #0A0A0A;
   --bg-surface: #121212;
   --bg-elevated: #141414;
-  --bg-surface-hover: #1e1e1e;
-  --ink-primary: #f2f2f2;
-  --ink-secondary: #a8a8a8;
+  --bg-surface-hover: #1E1E1E;
+  --ink-primary: #F2F2F2;
+  --ink-secondary: #A8A8A8;
   --ink-tertiary: #888888;
   --border-hairline: rgba(255, 255, 255, 0.11);
   --border-strong: rgba(255, 255, 255, 0.26);
-  --accent: #f2f2f2;
-  --accent-fg: #0a0a0a;
-  --accent-hover: #ffffff;
-  --accent-ink: #f2f2f2;
+  --accent: #F2F2F2;
+  --accent-fg: #0A0A0A;
+  --accent-hover: #FFFFFF;
+  --accent-ink: #F2F2F2;
   --accent-mark: #888888;
-  --accent-red: #f2f2f2;
-  --accent-red-hover: #ffffff;
+  --accent-red: #F2F2F2;
+  --accent-red-hover: #FFFFFF;
   --accent-soft: rgba(255, 255, 255, 0.07);
-  --available-green: #22c55e;
+  --available-green: #22C55E;
+  --danger: #F87171;
   --guide-line: rgba(255, 255, 255, 0.09);
   --glass-bg: rgba(16, 16, 16, 0.84);
   --glass-surface: rgba(16, 16, 16, 0.96);
@@ -128,43 +128,43 @@ html[data-text-scale="xlarge"] {
 }
 
 html.wcag-high-contrast {
-  --bg-canvas: #ffffff;
-  --bg-surface: #efefef;
-  --bg-elevated: #ffffff;
-  --bg-surface-hover: #e0e0e0;
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #EFEFEF;
+  --bg-elevated: #FFFFFF;
+  --bg-surface-hover: #E0E0E0;
   --ink-primary: #000000;
   --ink-secondary: #141414;
   --ink-tertiary: #262626;
   --border-hairline: #000000;
   --border-strong: #000000;
   --accent: #000000;
-  --accent-fg: #ffffff;
-  --accent-hover: #1a1a1a;
+  --accent-fg: #FFFFFF;
+  --accent-hover: #1A1A1A;
   --accent-ink: #000000;
   --accent-mark: #000000;
-  --glass-bg: #ffffff;
-  --glass-surface: #ffffff;
+  --glass-bg: #FFFFFF;
+  --glass-surface: #FFFFFF;
   --glass-border: #000000;
 }
 
 html.dark.wcag-high-contrast {
   --bg-canvas: #000000;
-  --bg-surface: #0d0d0d;
+  --bg-surface: #0D0D0D;
   --bg-elevated: #000000;
-  --bg-surface-hover: #1a1a1a;
-  --ink-primary: #ffffff;
-  --ink-secondary: #e5e5e5;
-  --ink-tertiary: #d4d4d4;
-  --border-hairline: #ffffff;
-  --border-strong: #ffffff;
-  --accent: #ffffff;
+  --bg-surface-hover: #1A1A1A;
+  --ink-primary: #FFFFFF;
+  --ink-secondary: #E5E5E5;
+  --ink-tertiary: #D4D4D4;
+  --border-hairline: #FFFFFF;
+  --border-strong: #FFFFFF;
+  --accent: #FFFFFF;
   --accent-fg: #000000;
-  --accent-hover: #e5e5e5;
-  --accent-ink: #ffffff;
-  --accent-mark: #ffffff;
+  --accent-hover: #E5E5E5;
+  --accent-ink: #FFFFFF;
+  --accent-mark: #FFFFFF;
   --glass-bg: #000000;
   --glass-surface: #000000;
-  --glass-border: #ffffff;
+  --glass-border: #FFFFFF;
 }
 
 html.wcag-underline-links a {
@@ -216,13 +216,7 @@ html.wcag-reduced-motion *::after {
   html {
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
-    font-family:
-      "Instrument Sans",
-      "Instrument Sans Fallback",
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      sans-serif;
+    font-family: "Instrument Sans", "Instrument Sans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-style: normal;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -234,47 +228,27 @@ html.wcag-reduced-motion *::after {
   body {
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
-    font-family:
-      "Instrument Sans",
-      "Instrument Sans Fallback",
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      sans-serif;
+    font-family: "Instrument Sans", "Instrument Sans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-style: normal;
     overflow-x: clip;
     line-height: 1.6;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  .font-display {
-    font-family:
-      "Instrument Sans",
-      "Instrument Sans Fallback",
-      -apple-system,
-      BlinkMacSystemFont,
-      sans-serif;
+  h1, h2, h3, h4, .font-display {
+    font-family: "Instrument Sans", "Instrument Sans Fallback", -apple-system, BlinkMacSystemFont, sans-serif;
     font-style: normal;
     letter-spacing: -0.03em;
     line-height: 1.03;
     text-wrap: balance;
   }
 
-  em,
-  i,
-  cite,
-  address,
-  blockquote {
+  em, i, cite, address, blockquote {
     font-style: normal;
   }
 
   .font-mono-tabular,
   .mono-label {
-    font-family:
-      "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-style: normal;
     font-variant-numeric: tabular-nums;
   }
@@ -321,8 +295,7 @@ html.wcag-reduced-motion *::after {
     transform: scale(1);
     opacity: 0.78;
   }
-  75%,
-  100% {
+  75%, 100% {
     transform: scale(2.4);
     opacity: 0;
   }
@@ -368,50 +341,24 @@ html.wcag-reduced-motion *::after {
 
 /* Equalizer bars for ambient audio button */
 @keyframes mp-eq-1 {
-  0%,
-  100% {
-    transform: scaleY(0.35);
-  }
-  50% {
-    transform: scaleY(1);
-  }
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
 }
 @keyframes mp-eq-2 {
-  0%,
-  100% {
-    transform: scaleY(0.9);
-  }
-  50% {
-    transform: scaleY(0.25);
-  }
+  0%, 100% { transform: scaleY(0.9); }
+  50% { transform: scaleY(0.25); }
 }
 @keyframes mp-eq-3 {
-  0%,
-  100% {
-    transform: scaleY(0.5);
-  }
-  50% {
-    transform: scaleY(0.95);
-  }
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(0.95); }
 }
 
-.eq-bar-1 {
-  transform-origin: bottom;
-  animation: mp-eq-1 0.85s ease-in-out infinite;
-}
-.eq-bar-2 {
-  transform-origin: bottom;
-  animation: mp-eq-2 0.72s ease-in-out infinite;
-}
-.eq-bar-3 {
-  transform-origin: bottom;
-  animation: mp-eq-3 0.96s ease-in-out infinite;
-}
+.eq-bar-1 { transform-origin: bottom; animation: mp-eq-1 0.85s ease-in-out infinite; }
+.eq-bar-2 { transform-origin: bottom; animation: mp-eq-2 0.72s ease-in-out infinite; }
+.eq-bar-3 { transform-origin: bottom; animation: mp-eq-3 0.96s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .eq-bar-1,
-  .eq-bar-2,
-  .eq-bar-3 {
+  .eq-bar-1, .eq-bar-2, .eq-bar-3 {
     animation: none;
     transform: scaleY(0.75);
   }

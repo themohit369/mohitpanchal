@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, Check, GripHorizontal, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
 import { SEO_META } from '../data/site';
 import { useReducedMotion } from '../hooks/usePreferences';
 import { SeoHead } from '../components/SeoHead';
@@ -333,7 +333,7 @@ export function NotFoundPage() {
           <div className="col-span-4 sm:col-span-8 lg:col-span-4 flex flex-col lg:items-end justify-end gap-3">
             <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed lg:text-right max-w-[36ch]">
               Drag each broken UI block into its target grid slot—or focus a block and press{' '}
-              <kbd className="px-1.5 py-0.5 text-[11px] font-mono-tabular border border-[var(--border-strong)] bg-[var(--bg-elevated)]">
+              <kbd className="px-1.5 py-0.5 text-[11px] font-mono-tabular border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
                 Enter
               </kbd>{' '}
               to snap it in place.
@@ -371,7 +371,7 @@ export function NotFoundPage() {
                 <button
                   type="button"
                   onClick={fixAll}
-                  className="min-h-[44px] px-4 rounded-full text-xs font-medium border border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] hover:border-[var(--accent)] transition-colors whitespace-nowrap"
+                  className="min-h-[44px] px-4 rounded-full text-xs font-medium border border-[var(--border-hairline)] text-[var(--ink-primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] hover:border-[var(--accent)] transition-colors whitespace-nowrap"
                 >
                   Auto-align UI
                 </button>
@@ -381,7 +381,6 @@ export function NotFoundPage() {
                   onClick={resetBoard}
                   className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-xs font-medium border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors whitespace-nowrap"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Break again</span>
                 </button>
               )}
@@ -474,16 +473,11 @@ export function NotFoundPage() {
                         <Check className="w-3 h-3" aria-hidden="true" />
                         <span>Aligned</span>
                       </span>
-                    ) : (
-                      <GripHorizontal
-                        className="w-4 h-4 text-[var(--ink-tertiary)]"
-                        aria-hidden="true"
-                      />
-                    )}
+                    ) : null}
                   </div>
 
                   <div>
-                    <p className="font-display text-sm sm:text-base font-medium tracking-[-0.02em] text-[var(--ink-primary)] leading-tight truncate">
+                    <p className="font-display text-sm sm:text-base font-semibold tracking-[-0.02em] text-[var(--ink-primary)] leading-tight truncate">
                       {piece.title}
                     </p>
                     <p className="text-[11px] sm:text-xs text-[var(--ink-secondary)] mt-0.5 truncate">
@@ -526,7 +520,7 @@ export function NotFoundPage() {
         {/* Links to Popular Pages Below */}
         <div className="mt-16 sm:mt-20 pt-10 border-t border-[var(--border-hairline)]">
           <div className="flex items-center justify-between pb-6 border-b border-[var(--border-hairline)]">
-            <h2 className="font-display text-lg font-medium tracking-[-0.03em] text-[var(--ink-primary)]">
+            <h2 className="font-display text-lg font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
               Popular pages
             </h2>
             <span className="mono-label text-[var(--ink-tertiary)]">
@@ -544,7 +538,7 @@ export function NotFoundPage() {
                   <span className="col-span-1 mono-label text-[var(--ink-tertiary)]">
                     /{page.index}
                   </span>
-                  <span className="col-span-3 sm:col-span-3 lg:col-span-4 font-display text-base sm:text-lg font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
+                  <span className="col-span-3 sm:col-span-3 lg:col-span-4 font-display text-base sm:text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
                     {page.label}
                   </span>
                   <span className="hidden sm:block sm:col-span-3 lg:col-span-6 text-sm text-[var(--ink-secondary)]">

@@ -134,7 +134,7 @@ export function ProjectCollection({
                 <div className="flex items-baseline justify-between sm:justify-start gap-3">
                   <h2
                     id={`group-${group.id}`}
-                    className="font-display text-xl sm:text-2xl font-medium tracking-[-0.03em] text-[var(--ink-primary)]"
+                    className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
                   >
                     {variant === 'home' ? group.homeTitle : group.workTitle}
                   </h2>
@@ -179,7 +179,7 @@ export function ProjectCollection({
                                   </span>
                                 )}
                                 <h3
-                                  className={`font-display font-medium tracking-[-0.03em] text-[var(--ink-primary)] transition-colors ${
+                                  className={`font-display font-semibold tracking-[-0.03em] text-[var(--ink-primary)] transition-colors ${
                                     isBrand ? 'text-[15px] sm:text-[19px] leading-snug' : 'text-lg sm:text-[19px]'
                                   }`}
                                 >
@@ -269,7 +269,7 @@ export function ProjectCollection({
                         <span className="col-span-1 mono-label text-[var(--ink-tertiary)]">
                           /{project.index}
                         </span>
-                        <h3 className="col-span-3 sm:col-span-4 lg:col-span-5 font-display text-[16px] sm:text-xl font-medium tracking-[-0.03em] text-[var(--ink-primary)] transition-colors">
+                        <h3 className="col-span-3 sm:col-span-4 lg:col-span-5 font-display text-[16px] sm:text-xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)] transition-colors">
                           {project.title}
                         </h3>
                         <p className="col-span-3 col-start-2 sm:col-span-3 sm:col-start-auto lg:col-span-4 text-[13px] sm:text-[14px] text-[var(--ink-secondary)]">

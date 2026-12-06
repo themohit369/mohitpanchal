@@ -141,17 +141,11 @@ export function CaseStudyPage({ slug }: CaseStudyPageProps) {
           aria-labelledby="case-story-heading"
           className="border-t border-[var(--border-hairline)] py-20 sm:py-28"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-14 border-b border-[var(--border-hairline)]">
-            <div className="flex items-center gap-3 mono-label">
-              <span id="case-story-heading" className="text-[var(--ink-primary)] font-medium">
-                {study.storyHeader.kicker}
-              </span>
-              <span aria-hidden="true" className="text-[var(--ink-tertiary)]">
-                ·
-              </span>
-              <span className="text-[var(--ink-tertiary)]">{study.storyHeader.subtitle}</span>
-            </div>
-            <span className="mono-label text-[var(--ink-tertiary)]">{study.storyHeader.index}</span>
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-12 border-b border-[var(--border-hairline)] text-xs text-[var(--ink-tertiary)]">
+            <span id="case-story-heading" className="font-mono-tabular text-[var(--ink-primary)] font-medium">
+              /{study.storyHeader.index} · {study.storyHeader.kicker}
+            </span>
+            <span>{study.storyHeader.subtitle}</span>
           </div>
 
           <div className="divide-y divide-[var(--border-hairline)]">
@@ -196,19 +190,11 @@ export function CaseStudyPage({ slug }: CaseStudyPageProps) {
           aria-labelledby="case-outcome-heading"
           className="border-t border-[var(--border-hairline)] py-20 sm:py-28"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-14 border-b border-[var(--border-hairline)]">
-            <div className="flex items-center gap-3 mono-label">
-              <span id="case-outcome-heading" className="text-[var(--ink-primary)] font-medium">
-                {study.outcomeHeader.kicker}
-              </span>
-              <span aria-hidden="true" className="text-[var(--ink-tertiary)]">
-                ·
-              </span>
-              <span className="text-[var(--ink-tertiary)]">{study.outcomeHeader.subtitle}</span>
-            </div>
-            <span className="mono-label text-[var(--ink-tertiary)]">
-              {study.outcomeHeader.index}
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-12 border-b border-[var(--border-hairline)] text-xs text-[var(--ink-tertiary)]">
+            <span id="case-outcome-heading" className="font-mono-tabular text-[var(--ink-primary)] font-medium">
+              /{study.outcomeHeader.index} · {study.outcomeHeader.kicker}
             </span>
+            <span>{study.outcomeHeader.subtitle}</span>
           </div>
 
           <ImageReveal className="p-2.5 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] mb-14 sm:mb-18">
@@ -256,17 +242,11 @@ export function CaseStudyPage({ slug }: CaseStudyPageProps) {
           aria-labelledby="case-more-heading"
           className="border-t border-[var(--border-hairline)] py-20 sm:py-28"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-12 border-b border-[var(--border-hairline)]">
-            <div className="flex items-center gap-3 mono-label">
-              <span id="case-more-heading" className="text-[var(--ink-primary)] font-medium">
-                More work
-              </span>
-              <span aria-hidden="true" className="text-[var(--ink-tertiary)]">
-                ·
-              </span>
-              <span className="text-[var(--ink-tertiary)]">Selected projects</span>
-            </div>
-            <span className="mono-label text-[var(--ink-tertiary)]">03</span>
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-12 border-b border-[var(--border-hairline)] text-xs text-[var(--ink-tertiary)]">
+            <span id="case-more-heading" className="font-mono-tabular text-[var(--ink-primary)] font-medium">
+              /03 · More work
+            </span>
+            <span>Selected projects</span>
           </div>
 
           <div className="site-grid gap-y-10">
@@ -293,7 +273,7 @@ export function CaseStudyPage({ slug }: CaseStudyPageProps) {
                             {project.year}
                           </span>
                         )}
-                        <h3 className="font-display text-xl font-medium tracking-[-0.03em] text-[var(--ink-primary)] group-hover:opacity-75 transition-opacity">
+                        <h3 className="font-display text-xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)] group-hover:opacity-75 transition-opacity">
                           {project.title}
                         </h3>
                       </div>

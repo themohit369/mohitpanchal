@@ -37,7 +37,7 @@ export function Footer({ motionEnabled, onToggleMotion, onOpenA11y }: FooterProp
         <MarqueeStrip
           text={HOME_COPY.contactMarquee}
           separator="•"
-          itemClassName="font-display text-[clamp(1.75rem,4.5vw,4rem)] font-medium tracking-[-0.04em] leading-[1.12]"
+          itemClassName="font-display text-[clamp(1.75rem,4.5vw,4rem)] font-semibold tracking-[-0.04em] leading-[1.12]"
         />
       </a>
 

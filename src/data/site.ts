@@ -204,14 +204,14 @@ export const HOME_COPY = {
     }
   },
   "experienceSection": {
-    "kicker": "02 · Experience",
+    "kicker": "Experience",
     "metaRight": "2016 — Present · Selected Experience",
     "heading": "10+ years of designing digital experiences.",
     "body": "Working across product design, UI/UX, design systems and front-end thinking to turn complex problems into simple, useful digital products.",
     "cta": "View resume"
   },
   "testimonialsSection": {
-    "kicker": "03 · Testimonials",
+    "kicker": "Testimonials",
     "metaRight": "01 — 04 · Selected Feedback",
     "heading": "What it's like working together."
   },
@@ -233,7 +233,7 @@ export const ABOUT_COPY = {
     "height": 1200
   },
   "story": {
-    "kicker": "My story",
+    "kicker": "The Story",
     "metaLeft": "Product Design + UI/UX",
     "metaRight": "10+ years",
     "heading": "I care about the space between how something looks and how it actually works.",
@@ -243,7 +243,7 @@ export const ABOUT_COPY = {
     ]
   },
   "experienceSection": {
-    "kicker": "02 · Experience",
+    "kicker": "Experience",
     "metaRight": "2016 — Present · Career timeline",
     "heading": "A decade of learning by designing and building.",
     "body": "My experience spans product design, UI/UX, web experiences and design systems, with every role shaping how I think about clarity, structure and useful digital products.",
@@ -275,7 +275,7 @@ export const ABOUT_COPY = {
     "period": "2012 — 2016"
   },
   "book": {
-    "kicker": "Writing project",
+    "kicker": "The Book",
     "metaLeft": "Book in progress",
     "metaRight": "2026",
     "title": "The Identity Code",

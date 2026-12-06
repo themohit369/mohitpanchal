@@ -182,7 +182,7 @@ export function HomePage({ viewMode, onChangeViewMode }: HomePageProps) {
         <MarqueeStrip
           text={HOME_COPY.workMarquee}
           separator="•"
-          itemClassName="font-display text-[clamp(1.5rem,3.4vw,3rem)] font-medium tracking-[-0.03em] leading-[1.14] text-[var(--ink-primary)]"
+          itemClassName="font-display text-[clamp(1.5rem,3.4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.14] text-[var(--ink-primary)]"
         />
       </div>
 
@@ -224,7 +224,7 @@ export function HomePage({ viewMode, onChangeViewMode }: HomePageProps) {
         <div className="site-shell">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-8 sm:pb-6 sm:mb-12 border-b border-[var(--border-hairline)] text-xs text-[var(--ink-tertiary)]">
             <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">
-              /01 · {HOME_COPY.aboutTeaser.kicker}
+              /02 · {HOME_COPY.aboutTeaser.kicker}
             </span>
             <div className="flex items-center gap-3">
               <span>{HOME_COPY.aboutTeaser.metaLeft}</span>
@@ -340,7 +340,7 @@ export function HomePage({ viewMode, onChangeViewMode }: HomePageProps) {
         <div className="site-shell">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-8 sm:pb-6 sm:mb-12 border-b border-[var(--border-hairline)] text-xs text-[var(--ink-tertiary)]">
             <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">
-              /{HOME_COPY.experienceSection.kicker}
+              /03 · {HOME_COPY.experienceSection.kicker}
             </span>
             <span>{HOME_COPY.experienceSection.metaRight}</span>
           </div>
@@ -385,7 +385,7 @@ export function HomePage({ viewMode, onChangeViewMode }: HomePageProps) {
         <div className="site-shell">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-8 sm:pb-6 sm:mb-12 border-b border-[var(--border-hairline)] text-xs text-[var(--ink-tertiary)]">
             <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">
-              /{HOME_COPY.testimonialsSection.kicker}
+              /04 · {HOME_COPY.testimonialsSection.kicker}
             </span>
             <span>{HOME_COPY.testimonialsSection.metaRight}</span>
           </div>

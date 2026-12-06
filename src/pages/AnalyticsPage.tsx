@@ -432,7 +432,7 @@ export function AnalyticsPage() {
                   )}
 
                   {authError && (
-                    <p role="alert" className="text-xs text-red-600">
+                    <p role="alert" className="text-xs text-[var(--danger)]">
                       {authError}
                     </p>
                   )}
@@ -498,7 +498,7 @@ export function AnalyticsPage() {
                     <button
                       type="button"
                       onClick={handleResetHistory}
-                      className="font-medium text-red-600 hover:underline"
+                      className="font-medium text-[var(--danger)] hover:underline"
                     >
                       Confirm
                     </button>

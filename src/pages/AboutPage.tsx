@@ -43,7 +43,7 @@ export function AboutPage() {
                 <span>{ABOUT_COPY.resumeLocationNote}</span>
               </div>
 
-              <h1 className="font-display text-[clamp(2.65rem,5.8vw,5.25rem)] font-medium tracking-[-0.03em] leading-[1.03] text-[var(--ink-primary)]">
+              <h1 className="font-display text-[clamp(2.65rem,5.8vw,5.25rem)] font-semibold tracking-[-0.03em] leading-[1.03] text-[var(--ink-primary)]">
                 <TextReveal hero>{ABOUT_COPY.heading}</TextReveal>
               </h1>
 
@@ -101,7 +101,7 @@ export function AboutPage() {
             <div className="col-span-4 sm:col-span-8 lg:col-span-5">
               <h2
                 id="about-story-heading"
-                className="font-display text-[clamp(1.85rem,3.4vw,3rem)] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)]"
+                className="font-display text-[clamp(1.85rem,3.4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)]"
               >
                 {ABOUT_COPY.story.heading}
               </h2>
@@ -125,7 +125,7 @@ export function AboutPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-12 border-b border-[var(--border-hairline)] text-xs text-[var(--ink-tertiary)]">
             <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">
-              /{ABOUT_COPY.experienceSection.kicker}
+              /02 · {ABOUT_COPY.experienceSection.kicker}
             </span>
             <span>{ABOUT_COPY.experienceSection.metaRight}</span>
           </div>
@@ -134,7 +134,7 @@ export function AboutPage() {
             <div className="col-span-4 sm:col-span-8 lg:col-span-6">
               <h2
                 id="about-experience-heading"
-                className="font-display text-[clamp(1.85rem,3.4vw,3.1rem)] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)]"
+                className="font-display text-[clamp(1.85rem,3.4vw,3.1rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)]"
               >
                 {ABOUT_COPY.experienceSection.heading}
               </h2>
@@ -177,7 +177,7 @@ export function AboutPage() {
             <div className="col-span-4 sm:col-span-8 lg:col-span-5">
               <h2
                 id="about-education-heading"
-                className="font-display text-[clamp(1.85rem,3.4vw,3rem)] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)]"
+                className="font-display text-[clamp(1.85rem,3.4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)]"
               >
                 Education
               </h2>
@@ -188,7 +188,7 @@ export function AboutPage() {
                 <p className="font-mono-tabular text-xs text-[var(--ink-tertiary)] mb-1">
                   Undergraduate Degree
                 </p>
-                <p className="font-display text-xl sm:text-2xl font-medium tracking-[-0.03em] text-[var(--ink-primary)] leading-snug">
+                <p className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)] leading-snug">
                   {ABOUT_COPY.education.degree}
                 </p>
                 <p className="font-mono-tabular text-xs text-[var(--ink-tertiary)] mt-2">
@@ -213,15 +213,15 @@ export function AboutPage() {
 
           <h2
             id="about-skills-tools-heading"
-            className="font-display text-[clamp(1.85rem,3.4vw,3rem)] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)] mb-10 sm:mb-12"
+            className="font-display text-[clamp(1.85rem,3.4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)] mb-10 sm:mb-12"
           >
             Skills &amp; Tools
           </h2>
 
           <div className="site-grid gap-y-6">
-            <FadeUp className="col-span-4 sm:col-span-8 lg:col-span-6 bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-7 sm:p-9">
+            <FadeUp className="col-span-4 sm:col-span-8 lg:col-span-6">
               <div className="flex items-center justify-between pb-4 mb-6 border-b border-[var(--border-hairline)]">
-                <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
+                <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
                   Skills
                 </h3>
                 <span className="font-mono-tabular text-xs text-[var(--ink-tertiary)]">
@@ -246,10 +246,10 @@ export function AboutPage() {
 
             <FadeUp
               delay={0.08}
-              className="col-span-4 sm:col-span-8 lg:col-span-6 bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-7 sm:p-9"
+              className="col-span-4 sm:col-span-8 lg:col-span-6"
             >
               <div className="flex items-center justify-between pb-4 mb-6 border-b border-[var(--border-hairline)]">
-                <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
+                <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
                   Tools
                 </h3>
                 <span className="font-mono-tabular text-xs text-[var(--ink-tertiary)]">
@@ -294,7 +294,7 @@ export function AboutPage() {
             <div className="col-span-4 sm:col-span-8 lg:col-span-6 flex flex-col gap-6">
               <h2
                 id="book-heading"
-                className="font-display text-[clamp(2.1rem,4.3vw,3.75rem)] font-medium tracking-[-0.03em] leading-[1.03] text-[var(--ink-primary)]"
+                className="font-display text-[clamp(2.1rem,4.3vw,3.75rem)] font-semibold tracking-[-0.03em] leading-[1.03] text-[var(--ink-primary)]"
               >
                 {ABOUT_COPY.book.title}
               </h2>
