@@ -161,6 +161,49 @@ export function AboutPage() {
           <ExperienceAccordion defaultExpandedFirst />
         </section>
 
+        {/* EDUCATION */}
+        <section
+          aria-labelledby="about-education-heading"
+          className="border-t border-[var(--border-hairline)] py-20 sm:py-24"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-12 border-b border-[var(--border-hairline)] text-xs text-[var(--ink-tertiary)]">
+            <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">
+              /03 · Academic Background
+            </span>
+            <span className="font-mono-tabular">{ABOUT_COPY.education.period}</span>
+          </div>
+
+          <div className="site-grid gap-y-8 items-center">
+            <div className="col-span-4 sm:col-span-8 lg:col-span-5">
+              <h2
+                id="about-education-heading"
+                className="font-display text-[clamp(1.85rem,3.4vw,3rem)] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)]"
+              >
+                Education
+              </h2>
+            </div>
+
+            <FadeUp className="col-span-4 sm:col-span-8 lg:col-span-7">
+              <div className="flex items-start gap-4">
+                <div className="w-11 h-11 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex items-center justify-center shrink-0 text-[var(--ink-primary)]">
+                  <GraduationCap className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="font-mono-tabular text-xs text-[var(--ink-tertiary)] mb-1">
+                    Undergraduate Degree
+                  </p>
+                  <p className="font-display text-xl sm:text-2xl font-medium tracking-[-0.03em] text-[var(--ink-primary)] leading-snug">
+                    {ABOUT_COPY.education.degree}
+                  </p>
+                  <p className="font-mono-tabular text-xs text-[var(--ink-tertiary)] mt-2">
+                    {ABOUT_COPY.education.period}
+                  </p>
+                </div>
+              </div>
+            </FadeUp>
+          </div>
+        </section>
+
         {/* SKILLS & TOOLS */}
         <section
           aria-labelledby="about-skills-tools-heading"
@@ -168,7 +211,7 @@ export function AboutPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-12 border-b border-[var(--border-hairline)] text-xs text-[var(--ink-tertiary)]">
             <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">
-              /03 · Capabilities
+              /04 · Capabilities
             </span>
             <span>Skills &amp; Tools</span>
           </div>
@@ -232,52 +275,6 @@ export function AboutPage() {
                   </li>
                 ))}
               </ul>
-            </FadeUp>
-          </div>
-        </section>
-
-        {/* EDUCATION */}
-        <section
-          aria-labelledby="about-education-heading"
-          className="border-t border-[var(--border-hairline)] py-20 sm:py-24"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-12 border-b border-[var(--border-hairline)] text-xs text-[var(--ink-tertiary)]">
-            <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">
-              /04 · Academic Background
-            </span>
-            <span className="font-mono-tabular">{ABOUT_COPY.education.period}</span>
-          </div>
-
-          <div className="site-grid gap-y-8 items-center">
-            <div className="col-span-4 sm:col-span-8 lg:col-span-5">
-              <h2
-                id="about-education-heading"
-                className="font-display text-[clamp(1.85rem,3.4vw,3rem)] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)]"
-              >
-                Education
-              </h2>
-            </div>
-
-            <FadeUp className="col-span-4 sm:col-span-8 lg:col-span-7">
-              <div className="bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-11 h-11 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex items-center justify-center shrink-0 text-[var(--ink-primary)]">
-                    <GraduationCap className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="font-mono-tabular text-xs text-[var(--ink-tertiary)] mb-1">
-                      Undergraduate Degree
-                    </p>
-                    <p className="font-display text-xl sm:text-2xl font-medium tracking-[-0.03em] text-[var(--ink-primary)] leading-snug">
-                      {ABOUT_COPY.education.degree}
-                    </p>
-                  </div>
-                </div>
-
-                <span className="font-mono-tabular text-xs text-[var(--ink-tertiary)] w-fit shrink-0">
-                  {ABOUT_COPY.education.period}
-                </span>
-              </div>
             </FadeUp>
           </div>
         </section>
