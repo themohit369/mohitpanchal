@@ -88,6 +88,7 @@ export function AnalyticsPage() {
 
   const [snapshot, setSnapshot] = useState<AnalyticsSnapshot | null>(null);
   const [wsConnected, setWsConnected] = useState(false);
+  const [streamGaveUp, setStreamGaveUp] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [confirmReset, setConfirmReset] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
@@ -142,6 +143,8 @@ export function AnalyticsPage() {
 
     let cancelled = false;
     let reconnectTimer: number | null = null;
+    let failedAttempts = 0;
+    setStreamGaveUp(false);
 
     const connectAdmin = () => {
       if (cancelled) return;
@@ -161,6 +164,7 @@ export function AnalyticsPage() {
             data?: AnalyticsSnapshot;
           };
           if (msg.type === 'snapshot' && msg.data) {
+            failedAttempts = 0;
             setWsConnected(true);
             setSnapshot(msg.data);
           }
@@ -177,8 +181,14 @@ export function AnalyticsPage() {
           setSnapshot(null);
           return;
         }
-        if (!cancelled) {
+        failedAttempts += 1;
+        if (!cancelled && failedAttempts < 3) {
           reconnectTimer = window.setTimeout(connectAdmin, 3000);
+        } else if (!cancelled) {
+          // No live-stream server on this host (e.g. serverless hosting) —
+          // stop retrying and hide the indicator instead of showing
+          // "Reconnecting" forever.
+          setStreamGaveUp(true);
         }
       });
 
@@ -323,6 +333,7 @@ export function AnalyticsPage() {
 
           {token && (
             <div className="flex items-center gap-3 text-xs">
+              {!streamGaveUp && (
               <span className="inline-flex items-center gap-2 text-[var(--ink-secondary)]">
                 <span className="relative flex h-2 w-2" aria-hidden="true">
                   {wsConnected && (
@@ -336,6 +347,7 @@ export function AnalyticsPage() {
                 </span>
                 <span>{wsConnected ? 'Live stream active' : 'Reconnecting'}</span>
               </span>
+              )}
 
               <button
                 type="button"
@@ -508,42 +520,8 @@ export function AnalyticsPage() {
               </p>
             )}
 
-            {/* 4-COLUMN KPI STRIP */}
-            <section aria-label="Key site metrics" className="site-grid gap-y-4">
-              <div className="col-span-2 sm:col-span-4 lg:col-span-3 p-6 border border-[var(--border-hairline)] bg-[var(--bg-surface)]/40">
-                <div className="flex items-center gap-2 text-xs text-[var(--ink-secondary)] mb-3">
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="avail-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[var(--available-green)]" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--available-green)]" />
-                  </span>
-                  <span>Active right now</span>
-                </div>
-                <p className="font-mono-tabular text-4xl sm:text-5xl font-medium text-[var(--ink-primary)]">
-                  {snapshot?.activeCount ?? 0}
-                </p>
-              </div>
-
-              <div className="col-span-2 sm:col-span-4 lg:col-span-3 p-6 border border-[var(--border-hairline)] bg-[var(--bg-surface)]/40">
-                <p className="text-xs text-[var(--ink-secondary)] mb-3">Total sessions</p>
-                <p className="font-mono-tabular text-4xl sm:text-5xl font-medium text-[var(--ink-primary)]">
-                  {snapshot?.summary.totalSessions ?? 0}
-                </p>
-              </div>
-
-              <div className="col-span-2 sm:col-span-4 lg:col-span-3 p-6 border border-[var(--border-hairline)] bg-[var(--bg-surface)]/40">
-                <p className="text-xs text-[var(--ink-secondary)] mb-3">Total pageviews</p>
-                <p className="font-mono-tabular text-4xl sm:text-5xl font-medium text-[var(--ink-primary)]">
-                  {snapshot?.summary.totalPageviews ?? 0}
-                </p>
-              </div>
-
-              <div className="col-span-2 sm:col-span-4 lg:col-span-3 p-6 border border-[var(--border-hairline)] bg-[var(--bg-surface)]/40">
-                <p className="text-xs text-[var(--ink-secondary)] mb-3">Avg. session time</p>
-                <p className="font-mono-tabular text-3xl sm:text-4xl font-medium text-[var(--ink-primary)] pt-1">
-                  {formatDuration(snapshot?.summary.avgDurationSec ?? 0)}
-                </p>
-              </div>
-            </section>
+            {/* GOOGLE ANALYTICS (GA4) REPORTS */}
+            <GoogleAnalyticsPanel token={token} />
 
             {/* LIVE VISITORS NOW TABLE */}
             <section aria-labelledby="live-visitors-heading">
@@ -643,111 +621,6 @@ export function AnalyticsPage() {
                 </div>
               )}
             </section>
-
-            {/* BREAKDOWNS: TOP PAGES, REFERRERS, DEVICES & TIMEZONES */}
-            <section className="site-grid gap-y-10">
-              {/* Top Pages */}
-              <div className="col-span-4 sm:col-span-8 lg:col-span-6 border border-[var(--border-hairline)] p-6 sm:p-7">
-                <h2 className="font-display text-lg font-medium text-[var(--ink-primary)] pb-4 mb-5 border-b border-[var(--border-hairline)]">
-                  Top visited pages
-                </h2>
-                {!snapshot || snapshot.summary.topPages.length === 0 ? (
-                  <p className="text-sm text-[var(--ink-secondary)]">No pageviews recorded yet.</p>
-                ) : (
-                  <ul className="space-y-4">
-                    {snapshot.summary.topPages.map((p) => {
-                      const pct = Math.max(4, Math.round((p.views / maxPageViews) * 100));
-                      return (
-                        <li key={p.route}>
-                          <div className="flex items-center justify-between text-sm mb-1.5">
-                            <span className="font-mono-tabular text-[var(--ink-primary)]">
-                              {p.route}
-                            </span>
-                            <span className="font-mono-tabular text-[var(--ink-secondary)]">
-                              {p.views}
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full bg-[var(--bg-surface)] overflow-hidden">
-                            <div
-                              className="h-full bg-[var(--accent)]"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-
-              {/* Sources, Devices & Regions */}
-              <div className="col-span-4 sm:col-span-8 lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="border border-[var(--border-hairline)] p-6">
-                  <h2 className="font-display text-lg font-medium text-[var(--ink-primary)] pb-3 mb-4 border-b border-[var(--border-hairline)]">
-                    Traffic sources
-                  </h2>
-                  {!snapshot || snapshot.summary.topReferrers.length === 0 ? (
-                    <p className="text-sm text-[var(--ink-secondary)]">No referrers yet.</p>
-                  ) : (
-                    <ul className="space-y-2.5 text-sm">
-                      {snapshot.summary.topReferrers.map((r) => (
-                        <li key={r.source} className="flex items-center justify-between gap-2">
-                          <span className="text-[var(--ink-primary)] truncate">{r.source}</span>
-                          <span className="font-mono-tabular text-[var(--ink-secondary)]">
-                            {r.count}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <div className="border border-[var(--border-hairline)] p-6 space-y-6">
-                  <div>
-                    <h2 className="font-display text-lg font-medium text-[var(--ink-primary)] pb-3 mb-4 border-b border-[var(--border-hairline)]">
-                      Devices
-                    </h2>
-                    {!snapshot || snapshot.summary.devices.length === 0 ? (
-                      <p className="text-sm text-[var(--ink-secondary)]">No sessions yet.</p>
-                    ) : (
-                      <ul className="space-y-2 text-sm">
-                        {snapshot.summary.devices.map((d) => (
-                          <li key={d.name} className="flex items-center justify-between gap-2">
-                            <span className="text-[var(--ink-primary)]">{d.name}</span>
-                            <span className="font-mono-tabular text-[var(--ink-secondary)]">
-                              {d.count}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 className="text-xs text-[var(--ink-tertiary)] pb-2 mb-3 border-b border-[var(--border-hairline)]">
-                      Top timezones
-                    </h3>
-                    {!snapshot || snapshot.summary.timezones.length === 0 ? (
-                      <p className="text-xs text-[var(--ink-secondary)]">No timezones yet.</p>
-                    ) : (
-                      <ul className="space-y-1.5 text-xs">
-                        {snapshot.summary.timezones.slice(0, 5).map((tz) => (
-                          <li key={tz.zone} className="flex items-center justify-between gap-2">
-                            <span className="text-[var(--ink-primary)] truncate">{tz.zone}</span>
-                            <span className="font-mono-tabular text-[var(--ink-secondary)]">
-                              {tz.count}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* GOOGLE ANALYTICS (GA4) REPORTS */}
-            <GoogleAnalyticsPanel token={token} />
 
             {/* RECENT COMPLETED VISITS */}
             <section aria-labelledby="recent-visits-heading">
