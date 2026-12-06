@@ -1,0 +1,52 @@
+{
+  "adminHash": "1421791596f2cf469cc30a32b45dfafe6473c321e605fb38fd27415249bb5f0ca89aeca08cbf1e42c7e9bd30006e23fcd5d529eca1734df9e8fb0ef631a74a85",
+  "adminSalt": "2740adf4f35b099396e14500646c357f",
+  "visitorCounter": 2,
+  "totalSessions": 2,
+  "totalPageviews": 2,
+  "totalDurationSec": 377,
+  "completedSessionsCount": 2,
+  "pageCounts": {
+    "/": 2
+  },
+  "referrerCounts": {
+    "Direct": 1,
+    "localhost": 1
+  },
+  "deviceCounts": {
+    "Desktop": 2
+  },
+  "timezoneCounts": {
+    "Asia/Calcutta": 2
+  },
+  "recentVisits": [
+    {
+      "sessionId": "05baa00cf432726e",
+      "visitorLabel": "Visitor #02",
+      "entryPath": "/",
+      "lastPath": "/",
+      "startedAt": 1796552751755,
+      "endedAt": 1796552753518,
+      "durationSec": 2,
+      "pageViews": 1,
+      "deviceType": "Desktop",
+      "browser": "Chrome",
+      "timezone": "Asia/Calcutta",
+      "referrer": "localhost"
+    },
+    {
+      "sessionId": "1a8df8d62b25525b",
+      "visitorLabel": "Visitor #01",
+      "entryPath": "/",
+      "lastPath": "/",
+      "startedAt": 1796552375544,
+      "endedAt": 1796552750542,
+      "durationSec": 375,
+      "pageViews": 1,
+      "deviceType": "Desktop",
+      "browser": "Chrome",
+      "timezone": "Asia/Calcutta",
+      "referrer": "Direct"
+    }
+  ]
+}

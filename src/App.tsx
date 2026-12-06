@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import {
   refreshSmoothScroll,
@@ -52,6 +52,35 @@ function ScrollManager({ reducedMotion }: { reducedMotion: boolean }) {
   return null;
 }
 
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+// Sends SPA route changes to Google Analytics. The initial page view is
+// counted by the gtag config in index.html, so the first render is skipped.
+// The private /analytics page itself is never tracked.
+function GoogleAnalyticsTracker() {
+  const { pathname } = useLocation();
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    if (pathname.startsWith('/analytics')) return;
+    window.gtag?.('event', 'page_view', {
+      page_path: pathname,
+      page_location: window.location.href,
+      page_title: document.title,
+    });
+  }, [pathname]);
+
+  return null;
+}
+
 export function AppShell() {
   const location = useLocation();
   const reducedMotion = useReducedMotion();
@@ -100,6 +129,7 @@ export function AppShell() {
           announcement={announcement}
         />
         <ScrollManager reducedMotion={reducedMotion} />
+        <GoogleAnalyticsTracker />
 
         <Header
           theme={theme}
