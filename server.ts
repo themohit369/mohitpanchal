@@ -430,6 +430,257 @@ async function startServer() {
     res.json({ ok: true, data: buildAnalyticsSnapshot() });
   });
 
+  // -------------------------------------------------------------------------
+  // Google Analytics (GA4 Data API) — read-only reports for the owner console.
+  // Credentials: a Google service-account JSON kept OUTSIDE the repo, at
+  // <project root>/ga-service-account.json (or GA_CREDENTIALS_FILE env path).
+  // The service account needs Viewer access on the GA4 property.
+  // -------------------------------------------------------------------------
+  const GA_PROPERTY_ID = (process.env.GA_PROPERTY_ID || '546779196').trim();
+  const GA_CREDENTIALS_PATH = process.env.GA_CREDENTIALS_FILE
+    ? path.resolve(process.env.GA_CREDENTIALS_FILE)
+    : path.resolve(__dirname, 'ga-service-account.json');
+
+  interface GaCredentials {
+    client_email: string;
+    private_key: string;
+  }
+
+  let gaCredsCache: GaCredentials | null | undefined;
+  function loadGaCredentials(): GaCredentials | null {
+    if (gaCredsCache !== undefined) return gaCredsCache;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(GA_CREDENTIALS_PATH, 'utf8')) as Partial<
+        GaCredentials
+      >;
+      gaCredsCache =
+        parsed.client_email && parsed.private_key
+          ? { client_email: parsed.client_email, private_key: parsed.private_key }
+          : null;
+    } catch {
+      gaCredsCache = null;
+    }
+    return gaCredsCache;
+  }
+
+  let gaTokenCache: { token: string; expiresAt: number } | null = null;
+  async function getGaAccessToken(): Promise<string> {
+    if (gaTokenCache && gaTokenCache.expiresAt > Date.now() + 60_000) return gaTokenCache.token;
+    const creds = loadGaCredentials();
+    if (!creds) throw new Error('Google Analytics is not connected yet.');
+    const now = Math.floor(Date.now() / 1000);
+    const encode = (obj: unknown) =>
+      Buffer.from(JSON.stringify(obj)).toString('base64url');
+    const header = encode({ alg: 'RS256', typ: 'JWT' });
+    const claim = encode({
+      iss: creds.client_email,
+      scope: 'https://www.googleapis.com/auth/analytics.readonly',
+      aud: 'https://oauth2.googleapis.com/token',
+      iat: now,
+      exp: now + 3600,
+    });
+    const signer = crypto.createSign('RSA-SHA256');
+    signer.update(`${header}.${claim}`);
+    const signature = signer.sign(creds.private_key, 'base64url');
+    const resp = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        assertion: `${header}.${claim}.${signature}`,
+      }),
+    });
+    if (!resp.ok) throw new Error(`Google sign-in failed (${resp.status}).`);
+    const data = (await resp.json()) as { access_token: string; expires_in: number };
+    gaTokenCache = {
+      token: data.access_token,
+      expiresAt: Date.now() + data.expires_in * 1000,
+    };
+    return data.access_token;
+  }
+
+  interface GaReportResponse {
+    dimensionHeaders?: Array<{ name: string }>;
+    metricHeaders?: Array<{ name: string }>;
+    rows?: Array<{
+      dimensionValues?: Array<{ value?: string }>;
+      metricValues?: Array<{ value?: string }>;
+    }>;
+  }
+
+  async function gaRunReport(body: unknown, realtime = false): Promise<GaReportResponse> {
+    const token = await getGaAccessToken();
+    const method = realtime ? 'runRealtimeReport' : 'runReport';
+    const resp = await fetch(
+      `https://analyticsdata.googleapis.com/v1beta/properties/${GA_PROPERTY_ID}:${method}`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+    );
+    if (!resp.ok) {
+      const text = await resp.text();
+      throw new Error(`Google Analytics API error (${resp.status}): ${text.slice(0, 200)}`);
+    }
+    return (await resp.json()) as GaReportResponse;
+  }
+
+  function gaRows(report: GaReportResponse): Array<Record<string, string>> {
+    const dims = (report.dimensionHeaders ?? []).map((h) => h.name);
+    const mets = (report.metricHeaders ?? []).map((h) => h.name);
+    return (report.rows ?? []).map((row) => {
+      const out: Record<string, string> = {};
+      dims.forEach((d, i) => {
+        out[d] = row.dimensionValues?.[i]?.value ?? '';
+      });
+      mets.forEach((m, i) => {
+        out[m] = row.metricValues?.[i]?.value ?? '0';
+      });
+      return out;
+    });
+  }
+
+  function requireGaAccess(
+    req: express.Request,
+    res: express.Response,
+  ): boolean {
+    if (!verifyToken(extractBearer(req))) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return false;
+    }
+    if (!loadGaCredentials()) {
+      res
+        .status(503)
+        .json({ error: 'Google Analytics is not connected yet.', code: 'GA_NOT_CONFIGURED' });
+      return false;
+    }
+    return true;
+  }
+
+  app.get('/api/ga/status', (req, res) => {
+    if (!verifyToken(extractBearer(req))) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+    res.json({ configured: Boolean(loadGaCredentials()), propertyId: GA_PROPERTY_ID });
+  });
+
+  app.get('/api/ga/report', async (req, res) => {
+    if (!requireGaAccess(req, res)) return;
+    const requested = Number(req.query.days);
+    const days = [7, 28, 90].includes(requested) ? requested : 28;
+    const range = { startDate: `${days}daysAgo`, endDate: 'today' };
+    try {
+      const [totals, daily, pages, channels, countries, devices, browsers, events] =
+        await Promise.all([
+          gaRunReport({
+            dateRanges: [range],
+            metrics: [
+              { name: 'totalUsers' },
+              { name: 'newUsers' },
+              { name: 'sessions' },
+              { name: 'screenPageViews' },
+              { name: 'averageSessionDuration' },
+              { name: 'bounceRate' },
+              { name: 'engagementRate' },
+              { name: 'eventCount' },
+            ],
+          }),
+          gaRunReport({
+            dateRanges: [range],
+            dimensions: [{ name: 'date' }],
+            metrics: [{ name: 'sessions' }, { name: 'totalUsers' }, { name: 'screenPageViews' }],
+            orderBys: [{ dimension: { dimensionName: 'date' } }],
+          }),
+          gaRunReport({
+            dateRanges: [range],
+            dimensions: [{ name: 'pagePath' }],
+            metrics: [{ name: 'screenPageViews' }, { name: 'totalUsers' }],
+            orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
+            limit: 15,
+          }),
+          gaRunReport({
+            dateRanges: [range],
+            dimensions: [{ name: 'sessionDefaultChannelGroup' }],
+            metrics: [{ name: 'sessions' }, { name: 'totalUsers' }],
+            orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+            limit: 10,
+          }),
+          gaRunReport({
+            dateRanges: [range],
+            dimensions: [{ name: 'country' }],
+            metrics: [{ name: 'totalUsers' }, { name: 'sessions' }],
+            orderBys: [{ metric: { metricName: 'totalUsers' }, desc: true }],
+            limit: 10,
+          }),
+          gaRunReport({
+            dateRanges: [range],
+            dimensions: [{ name: 'deviceCategory' }],
+            metrics: [{ name: 'sessions' }],
+            orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+            limit: 6,
+          }),
+          gaRunReport({
+            dateRanges: [range],
+            dimensions: [{ name: 'browser' }],
+            metrics: [{ name: 'sessions' }],
+            orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+            limit: 8,
+          }),
+          gaRunReport({
+            dateRanges: [range],
+            dimensions: [{ name: 'eventName' }],
+            metrics: [{ name: 'eventCount' }, { name: 'totalUsers' }],
+            orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
+            limit: 15,
+          }),
+        ]);
+      res.json({
+        days,
+        totals: gaRows(totals)[0] ?? {},
+        daily: gaRows(daily),
+        pages: gaRows(pages),
+        channels: gaRows(channels),
+        countries: gaRows(countries),
+        devices: gaRows(devices),
+        browsers: gaRows(browsers),
+        events: gaRows(events),
+      });
+    } catch (err) {
+      res
+        .status(502)
+        .json({ error: err instanceof Error ? err.message : 'Google Analytics request failed.' });
+    }
+  });
+
+  app.get('/api/ga/realtime', async (req, res) => {
+    if (!requireGaAccess(req, res)) return;
+    try {
+      const [byCountry, byPage] = await Promise.all([
+        gaRunReport(
+          { dimensions: [{ name: 'country' }], metrics: [{ name: 'activeUsers' }], limit: 10 },
+          true,
+        ),
+        gaRunReport(
+          {
+            dimensions: [{ name: 'unifiedScreenName' }],
+            metrics: [{ name: 'activeUsers' }],
+            limit: 10,
+          },
+          true,
+        ),
+      ]);
+      const countries = gaRows(byCountry);
+      const activeUsers = countries.reduce((sum, r) => sum + Number(r.activeUsers || 0), 0);
+      res.json({ activeUsers, countries, pages: gaRows(byPage) });
+    } catch (err) {
+      res
+        .status(502)
+        .json({ error: err instanceof Error ? err.message : 'Google Analytics request failed.' });
+    }
+  });
+
   // Attach Vite middleware in development, static dist in production
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');

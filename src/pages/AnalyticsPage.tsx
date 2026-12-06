@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Lock, LogOut, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
+import { GoogleAnalyticsPanel } from '../components/GoogleAnalyticsPanel';
 
 interface LiveVisitor {
   sessionId: string;
@@ -744,6 +745,9 @@ export function AnalyticsPage() {
                 </div>
               </div>
             </section>
+
+            {/* GOOGLE ANALYTICS (GA4) REPORTS */}
+            <GoogleAnalyticsPanel token={token} />
 
             {/* RECENT COMPLETED VISITS */}
             <section aria-labelledby="recent-visits-heading">
