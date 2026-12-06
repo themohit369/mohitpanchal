@@ -1,4 +1,4 @@
-import { ArrowUpRight, GraduationCap } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { ABOUT_COPY, SEO_META, SITE_CONFIG } from '../data/site';
 import {
   getPersonSchema,
@@ -184,21 +184,16 @@ export function AboutPage() {
             </div>
 
             <FadeUp className="col-span-4 sm:col-span-8 lg:col-span-7">
-              <div className="flex items-start gap-4">
-                <div className="w-11 h-11 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex items-center justify-center shrink-0 text-[var(--ink-primary)]">
-                  <GraduationCap className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="font-mono-tabular text-xs text-[var(--ink-tertiary)] mb-1">
-                    Undergraduate Degree
-                  </p>
-                  <p className="font-display text-xl sm:text-2xl font-medium tracking-[-0.03em] text-[var(--ink-primary)] leading-snug">
-                    {ABOUT_COPY.education.degree}
-                  </p>
-                  <p className="font-mono-tabular text-xs text-[var(--ink-tertiary)] mt-2">
-                    {ABOUT_COPY.education.period}
-                  </p>
-                </div>
+              <div>
+                <p className="font-mono-tabular text-xs text-[var(--ink-tertiary)] mb-1">
+                  Undergraduate Degree
+                </p>
+                <p className="font-display text-xl sm:text-2xl font-medium tracking-[-0.03em] text-[var(--ink-primary)] leading-snug">
+                  {ABOUT_COPY.education.degree}
+                </p>
+                <p className="font-mono-tabular text-xs text-[var(--ink-tertiary)] mt-2">
+                  {ABOUT_COPY.education.period}
+                </p>
               </div>
             </FadeUp>
           </div>
