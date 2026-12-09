@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { User, getRedirectResult, onAuthStateChanged, signInWithRedirect, signOut } from 'firebase/auth';
 import {
   Timestamp,
   collection,
@@ -313,6 +313,14 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
     return OWNER_EMAILS.has(emailLower) || serverOwners.includes(emailLower);
   }, [user, site.authorizedOwners]);
 
+  // Surface any error from a completed Google redirect sign-in (e.g. unauthorized-domain)
+  useEffect(() => {
+    void getRedirectResult(auth).catch((err) => {
+      const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
+      setAuthError(msg);
+    });
+  }, []);
+
   // Subscribe to Firebase Auth state
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
@@ -432,15 +440,9 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   const signInWithGoogle = useCallback(async () => {
     setAuthError(null);
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const emailLower = result.user.email?.toLowerCase() || '';
-      if (!OWNER_EMAILS.has(emailLower) || !result.user.emailVerified) {
-        setAuthError(
-          `Access denied for ${result.user.email || 'this account'}. Strictly locked to authorized owners.`
-        );
-        await signOut(auth);
-        return false;
-      }
+      // Redirect instead of popup: popups get blocked on mobile / Safari / strict browsers.
+      // After Google, Firebase redirects back here and onAuthStateChanged opens the dashboard.
+      await signInWithRedirect(auth, googleProvider);
       return true;
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Google Sign-In cancelled or failed.';
