@@ -492,3 +492,20 @@ html[data-text-scale="xlarge"] {
     transform: none !important;
   }
 }
+
+/* Thin scrollbar for dropdown lists (e.g. the Vault font picker).
+   Same tokens as the rest of the UI: hairline thumb on transparent track,
+   so it reads like the site's native scrollbars. */
+.mp-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.mp-thin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.mp-thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.mp-thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}

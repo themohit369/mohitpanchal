@@ -1,0 +1,144 @@
+import { useEffect, useRef, useState } from 'react';
+import { GOOGLE_FONTS } from '../data/googleFonts';
+
+/**
+ * Searchable picker over the full Google Fonts catalog.
+ * Same look as the dashboard's text inputs; typing filters the list,
+ * clicking a name picks it. Any name can still be typed freely
+ * (system fonts like SF Mono, or fonts not in the catalog).
+ *
+ * Scrolling notes:
+ * - mousedown inside the list is prevented from stealing focus, so the
+ *   list stays open while the scrollbar is dragged.
+ * - overscroll-contain stops the page behind from scrolling when the
+ *   list hits its top/bottom edge.
+ * - ArrowUp/ArrowDown move through options, Enter picks, Escape closes.
+ */
+export function FontPicker({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState(value);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const closeTimer = useRef<number | null>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    setQuery(value);
+  }, [value]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+    };
+  }, []);
+
+  const needle = query.trim().toLowerCase();
+  const filtered =
+    needle === ''
+      ? GOOGLE_FONTS
+      : GOOGLE_FONTS.filter((f) => f.toLowerCase().includes(needle));
+  const shown = filtered;
+
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [needle]);
+
+  useEffect(() => {
+    if (activeIndex >= 0) {
+      optionRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeIndex]);
+
+  const pick = (font: string) => {
+    setQuery(font);
+    onChange(font);
+    setOpen(false);
+    setActiveIndex(-1);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setOpen(true);
+      setActiveIndex((i) => Math.min(i + 1, shown.length - 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((i) => Math.max(i - 1, -1));
+    } else if (e.key === 'Enter') {
+      if (open && activeIndex >= 0 && shown[activeIndex]) {
+        e.preventDefault();
+        pick(shown[activeIndex]);
+      } else {
+        setOpen(false);
+      }
+    } else if (e.key === 'Escape') {
+      setOpen(false);
+      setActiveIndex(-1);
+    }
+  };
+
+  return (
+    <div className="relative">
+      <input
+        type="text"
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          onChange(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => {
+          closeTimer.current = window.setTimeout(() => setOpen(false), 150);
+        }}
+        onKeyDown={handleKeyDown}
+        placeholder={placeholder}
+        autoComplete="off"
+        spellCheck={false}
+        className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+      />
+      {open && (
+        <div
+          data-lenis-prevent
+          onMouseDown={(e) => e.preventDefault()}
+          className="mp-thin-scroll absolute right-0 left-0 z-30 mt-1 max-h-64 overflow-y-auto overscroll-contain border border-[var(--border-strong)] bg-[var(--bg-canvas)] shadow-lg"
+        >
+          <div className="border-b border-[var(--border-hairline)] px-3 py-1.5 mono-label text-[var(--ink-tertiary)]">
+            {filtered.length === 0
+              ? 'No match — press Enter to keep what you typed'
+              : `${filtered.length.toLocaleString('en-IN')} Google Fonts — scroll for all`}
+          </div>
+          {shown.map((font, idx) => (
+            <button
+              key={font}
+              ref={(el) => {
+                optionRefs.current[idx] = el;
+              }}
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                pick(font);
+              }}
+              className={`block w-full cursor-pointer px-3 py-1.5 text-left text-[13.5px] ${
+                font === value
+                  ? 'bg-[var(--accent)] font-medium text-[var(--accent-fg)]'
+                  : idx === activeIndex
+                    ? 'bg-[var(--bg-elevated)] text-[var(--ink-primary)]'
+                    : 'text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]'
+              }`}
+            >
+              {font}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

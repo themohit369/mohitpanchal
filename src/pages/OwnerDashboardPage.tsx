@@ -27,6 +27,7 @@ import { ProjectGroup, ProjectItem } from '../data/projects';
 import { TestimonialItem } from '../data/testimonials';
 import { CmsSectionId, useCmsContent } from '../hooks/useCmsContent';
 import { usePortfolioState, useSeoHead } from '../hooks/usePortfolioState';
+import { FontPicker } from '../components/FontPicker';
 import { OWNER_EMAIL, SECRET_DASHBOARD_PATH } from '../lib/firebase';
 
 type TabId =
@@ -564,15 +565,13 @@ export function OwnerDashboardPage() {
                   <label className="block mono-label text-[var(--ink-primary)]">
                     Display / Heading Font
                   </label>
-                  <input
-                    type="text"
-                    value={draftAppearance.displayFont}
-                    onChange={(e) =>
-                      setDraftAppearance((p) => ({ ...p, displayFont: e.target.value }))
-                    }
-                    placeholder="Google Sans Flex"
-                    className="mt-2.5 w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                  />
+                  <div className="mt-2.5">
+                    <FontPicker
+                      value={draftAppearance.displayFont}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, displayFont: v }))}
+                      placeholder="Google Sans Flex"
+                    />
+                  </div>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {DISPLAY_FONT_PRESETS.map((font) => (
                       <button
@@ -594,13 +593,13 @@ export function OwnerDashboardPage() {
                 {/* Body Font */}
                 <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
                   <label className="block mono-label text-[var(--ink-primary)]">Body Copy Font</label>
-                  <input
-                    type="text"
-                    value={draftAppearance.bodyFont}
-                    onChange={(e) => setDraftAppearance((p) => ({ ...p, bodyFont: e.target.value }))}
-                    placeholder="Google Sans Flex"
-                    className="mt-2.5 w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                  />
+                  <div className="mt-2.5">
+                    <FontPicker
+                      value={draftAppearance.bodyFont}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyFont: v }))}
+                      placeholder="Google Sans Flex"
+                    />
+                  </div>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {DISPLAY_FONT_PRESETS.map((font) => (
                       <button
@@ -624,13 +623,13 @@ export function OwnerDashboardPage() {
                   <label className="block mono-label text-[var(--ink-primary)]">
                     Monospace / UI Labels Font
                   </label>
-                  <input
-                    type="text"
-                    value={draftAppearance.monoFont}
-                    onChange={(e) => setDraftAppearance((p) => ({ ...p, monoFont: e.target.value }))}
-                    placeholder="SF Mono"
-                    className="mt-2.5 w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13.5px] text-[var(--ink-primary)]"
-                  />
+                  <div className="mt-2.5">
+                    <FontPicker
+                      value={draftAppearance.monoFont}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, monoFont: v }))}
+                      placeholder="SF Mono"
+                    />
+                  </div>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {MONO_FONT_PRESETS.map((font) => (
                       <button
@@ -881,6 +880,10 @@ export function OwnerDashboardPage() {
                             onChange={(e) => {
                               const file = e.target.files?.[0];
                               if (!file) return;
+                              if (file.size > 800 * 1024) {
+                                alert('Please choose an image file under 800KB for Firestore storage efficiency.');
+                                return;
+                              }
                               const reader = new FileReader();
                               reader.onload = () => {
                                 const base64 = reader.result as string;
