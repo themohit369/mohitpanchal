@@ -29,6 +29,20 @@
   --accent-soft: rgba(33, 34, 36, 0.06);
   --accent-mark: #212224;
 
+  /* Button & link colors — customizable from Vault Tab 01 (empty = these theme defaults) */
+  --btn-primary-bg: var(--accent);
+  --btn-primary-hover: var(--accent-hover);
+  --btn-primary-text: var(--accent-fg);
+  --btn-secondary-bg: var(--bg-elevated);
+  --btn-secondary-hover: var(--bg-surface-hover);
+  --btn-secondary-text: var(--ink-primary);
+  --btn-subtle-text: var(--ink-primary);
+  --btn-subtle-hover-bg: var(--accent-soft);
+  --link-color: var(--ink-primary);
+  --link-hover: var(--ink-secondary);
+  --footer-link-color: var(--ink-primary);
+  --footer-link-hover: var(--ink-primary);
+
   --border-hairline: rgba(33, 34, 36, 0.14);
   --border-strong: rgba(33, 34, 36, 0.28);
   --guide-line: rgba(134, 171, 201, 0.34);
@@ -39,7 +53,7 @@
   --redline: #f24822;
   --available-green: #00c077;
 
-  --glass-bg: rgba(210, 213, 217, 0.8);
+  --glass-bg: rgba(210, 213, 217, 0.95);
   --glass-surface: rgba(228, 230, 233, 0.92);
   --glass-border: rgba(33, 34, 36, 0.14);
 
@@ -112,6 +126,20 @@
   --accent-soft: rgba(229, 229, 229, 0.08);
   --accent-mark: #e5e5e5;
 
+  /* Button & link colors — customizable from Vault Tab 01 (empty = these theme defaults) */
+  --btn-primary-bg: var(--accent);
+  --btn-primary-hover: var(--accent-hover);
+  --btn-primary-text: var(--accent-fg);
+  --btn-secondary-bg: var(--bg-elevated);
+  --btn-secondary-hover: var(--bg-surface-hover);
+  --btn-secondary-text: var(--ink-primary);
+  --btn-subtle-text: var(--ink-primary);
+  --btn-subtle-hover-bg: var(--accent-soft);
+  --link-color: var(--ink-primary);
+  --link-hover: var(--ink-secondary);
+  --footer-link-color: var(--ink-primary);
+  --footer-link-hover: var(--ink-primary);
+
   --border-hairline: rgba(229, 231, 235, 0.14);
   --border-strong: rgba(229, 231, 235, 0.3);
   --guide-line: rgba(134, 171, 201, 0.24);
@@ -122,7 +150,7 @@
   --redline: #f24822;
   --available-green: #00c077;
 
-  --glass-bg: rgba(13, 14, 17, 0.82);
+  --glass-bg: rgba(13, 14, 17, 0.94);
   --glass-surface: rgba(24, 26, 31, 0.92);
   --glass-border: rgba(229, 231, 235, 0.14);
 }
@@ -383,6 +411,22 @@ html[data-text-scale="xlarge"] {
   animation: mp-fade 220ms var(--ease-editorial) both;
 }
 
+/* Ambient sound toggle: single smooth sine-wave line (uniform amplitude,
+   like a sound-wave icon) with the same 2px stroke and ink colour as the
+   other header icons. It flows left while playing and sits still when off. */
+@keyframes mp-sound-flow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-16px); }
+}
+.mp-sound-wave-flow {
+  animation: mp-sound-flow 1.1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-sound-wave-flow {
+    animation: none;
+  }
+}
+
 /* Inspect mode styling (pascalstrasche.com hover-only floating readout + Figma redline & box model) */
 .is-inspect [data-spec] {
   outline: 1px solid var(--inspect-blue-line);
@@ -508,4 +552,74 @@ html[data-text-scale="xlarge"] {
 }
 .mp-thin-scroll::-webkit-scrollbar-thumb {
   background: var(--border-strong);
+}
+
+/* Resume page: A4 print — only the resume sheet prints, the site chrome hides.
+   The page adds `mp-resume-print` to <body> while mounted. */
+@media print {
+  @page {
+    size: A4;
+    margin: 13mm 14mm;
+  }
+  body.mp-resume-print {
+    background: #ffffff !important;
+  }
+  body.mp-resume-print header,
+  body.mp-resume-print footer,
+  body.mp-resume-print .no-print {
+    display: none !important;
+  }
+  body.mp-resume-print .animate-mp-route {
+    animation: none !important;
+    transform: none !important;
+  }
+  body.mp-resume-print .resume-page-section {
+    padding: 0 !important;
+  }
+  body.mp-resume-print .resume-sheet {
+    --ink-primary: #111111;
+    --ink-secondary: #444444;
+    --ink-tertiary: #666666;
+    --border-hairline: #cccccc;
+    --border-strong: #999999;
+    --bg-elevated: #ffffff;
+    --bg-canvas: #ffffff;
+    --accent: #111111;
+    --accent-fg: #ffffff;
+    border: none !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    box-shadow: none !important;
+  }
+  body.mp-resume-print .resume-sheet a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+  /* Screen sizes are site-scale (huge display name, intro-size summary);
+     print pulls them back to resume scale. */
+  body.mp-resume-print .resume-sheet h1 {
+    font-size: 28pt !important;
+    line-height: 1.05 !important;
+  }
+  body.mp-resume-print .resume-summary {
+    max-width: none !important;
+    font-size: 11pt !important;
+    line-height: 1.55 !important;
+  }
+  body.mp-resume-print .resume-sheet h3 {
+    font-size: 12pt !important;
+  }
+  body.mp-resume-print .resume-job li {
+    font-size: 10pt !important;
+    line-height: 1.55 !important;
+  }
+  body.mp-resume-print .resume-job,
+  body.mp-resume-print .resume-section-head {
+    break-inside: avoid;
+  }
+  body.mp-resume-print .resume-section-head {
+    break-after: avoid;
+  }
 }

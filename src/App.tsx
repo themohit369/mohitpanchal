@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { CmsProvider, useCmsContent } from './hooks/useCmsContent';
-import { PortfolioProvider, usePortfolioState, usePresence } from './hooks/usePortfolioState';
+import { PortfolioProvider, usePortfolioState } from './hooks/usePortfolioState';
 import { SECRET_DASHBOARD_PATH } from './lib/firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
@@ -10,21 +10,32 @@ import { InspectOverlay } from './components/InspectOverlay';
 import { AccessibilityDrawer } from './components/AccessibilityDrawer';
 import { Toast } from './components/Toast';
 import { HomePage } from './pages/HomePage';
-import { WorkPage } from './pages/WorkPage';
-import { CaseStudyPage } from './pages/CaseStudyPage';
-import { AboutPage } from './pages/AboutPage';
-import { AnalyticsPage } from './pages/AnalyticsPage';
-import { LawsOfUxPage } from './pages/LawsOfUxPage';
-import { OwnerDashboardPage } from './pages/OwnerDashboardPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+// Route-split: everything except the landing page loads on demand, so the
+// first load ships a much smaller bundle (the Vault dashboard, with Firebase
+// + the full Google Fonts list, is the heaviest chunk and only loads at /vault-369).
+const WorkPage = lazy(() => import('./pages/WorkPage').then((m) => ({ default: m.WorkPage })));
+const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const LawsOfUxPage = lazy(() => import('./pages/LawsOfUxPage').then((m) => ({ default: m.LawsOfUxPage })));
+const ResumePage = lazy(() => import('./pages/ResumePage').then((m) => ({ default: m.ResumePage })));
+const OwnerDashboardPage = lazy(() =>
+  import('./pages/OwnerDashboardPage').then((m) => ({ default: m.OwnerDashboardPage })),
+);
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <p className="mono-label text-[var(--ink-tertiary)]">Loading…</p>
+    </div>
+  );
+}
 
 function AppShell() {
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
   const { scrollToTarget } = usePortfolioState();
   const { site } = useCmsContent();
-
-  usePresence(pathname);
 
   // Dynamic Google Analytics injection
   useEffect(() => {
@@ -98,16 +109,18 @@ function AppShell() {
     <div className="editorial-canvas flex min-h-screen flex-col">
       {!isDashboard && <Header />}
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/work" element={<WorkPage />} />
-          <Route path="/work/:slug" element={<CaseStudyPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/analytics" element={<AnalyticsPage />} />
-          <Route path="/laws-of-ux" element={<LawsOfUxPage />} />
-          <Route path={SECRET_DASHBOARD_PATH} element={<OwnerDashboardPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/work" element={<WorkPage />} />
+            <Route path="/work/:slug" element={<CaseStudyPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/laws-of-ux" element={<LawsOfUxPage />} />
+            <Route path="/resume" element={<ResumePage />} />
+            <Route path={SECRET_DASHBOARD_PATH} element={<OwnerDashboardPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
       </main>
       {!isDashboard && <Footer />}
       <InspectOverlay />

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, LayoutGrid, List, Lock, Maximize2, X } from 'lucide-react';
 import { ProjectGroup, ProjectItem } from '../data/projects';
@@ -438,10 +439,14 @@ export function ProjectCollection({
         })}
       </div>
 
-      {/* Desktop floating pointer preview image (Pascal list interaction, motion-respecting) */}
-      {viewMode === 'list' && hoveredItem && !wcag.reducedMotion && (
-        <div
-          ref={previewWrapRef}
+      {/* Desktop floating pointer preview image (Pascal list interaction, motion-respecting).
+          Portalled to body — same transform trap as the lightbox below. */}
+      {viewMode === 'list' &&
+        hoveredItem &&
+        !wcag.reducedMotion &&
+        createPortal(
+          <div
+            ref={previewWrapRef}
           aria-hidden="true"
           className="pointer-events-none fixed top-0 left-0 z-40 hidden w-[320px] lg:block"
         >
@@ -458,13 +463,18 @@ export function ProjectCollection({
               <span className="truncate">{hoveredItem.title}</span>
             </div>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
-      {/* Project Lightbox Modal */}
-      {lightboxItem && (
-        <div
-          role="dialog"
+      {/* Project Lightbox Modal — portalled to body: the page's route
+          animation leaves a transform on the wrapper, which traps a fixed
+          overlay inside the full page height, so it centers in the whole
+          page instead of the viewport. */}
+      {lightboxItem &&
+        createPortal(
+          <div
+            role="dialog"
           aria-modal="true"
           aria-label={lightboxItem.title}
           onWheel={(e) => e.stopPropagation()}
@@ -532,15 +542,17 @@ export function ProjectCollection({
               </div>
             </div>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
-      {/* Password Protection Modal */}
-      {passwordItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Password Required"
+      {/* Password Protection Modal — portalled to body, same trap as the lightbox. */}
+      {passwordItem &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Password Required"
           className="animate-mp-fade fixed inset-0 z-[110] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           onClick={() => setPasswordItem(null)}
         >
@@ -619,8 +631,9 @@ export function ProjectCollection({
               </div>
             </form>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

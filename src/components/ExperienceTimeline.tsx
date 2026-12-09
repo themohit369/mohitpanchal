@@ -78,15 +78,17 @@ export function ExperienceTimeline({
               <p className="mt-4 text-[16px] leading-[1.55] text-[var(--ink-secondary)]">{body}</p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <ChamferButton
-                  href={site.resumeHref}
-                  external
-                  variant="primary"
-                  size="md"
-                  icon="arrow-up-right"
-                >
-                  {ctaLabel}
-                </ChamferButton>
+                {site.resumeHref ? (
+                  <ChamferButton
+                    href={site.resumeHref}
+                    external
+                    variant="primary"
+                    size="md"
+                    icon="arrow-up-right"
+                  >
+                    {ctaLabel}
+                  </ChamferButton>
+                ) : null}
                 <button
                   type="button"
                   onClick={toggleAll}

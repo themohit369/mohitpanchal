@@ -53,15 +53,17 @@ export function AboutPage() {
                 <ChamferButton href={site.mailtoCta} variant="primary" size="md">
                   Let&apos;s work together
                 </ChamferButton>
-                <ChamferButton
-                  href={site.resumeHref}
-                  external
-                  variant="secondary"
-                  size="md"
-                  icon="download"
-                >
-                  Download Resume
-                </ChamferButton>
+                {site.resumeHref ? (
+                  <ChamferButton
+                    href={site.resumeHref}
+                    external
+                    variant="secondary"
+                    size="md"
+                    icon="download"
+                  >
+                    Download Resume
+                  </ChamferButton>
+                ) : null}
               </div>
             </div>
 

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Menu, Moon, Sun, X } from 'lucide-react';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { usePortfolioState } from '../hooks/usePortfolioState';
+import { AmbientSound } from './AmbientSound';
 import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
 
 type NavKey = 'start' | 'work' | 'about' | 'stack' | 'laws' | 'contact';
@@ -239,6 +240,8 @@ export function Header() {
                 />
               </span>
             </button>
+
+            <AmbientSound />
 
             <button
               type="button"

@@ -88,15 +88,17 @@ export function HomePage() {
                   >
                     {homeCopy.heroSecondaryCta}
                   </ChamferButton>
-                  <ChamferButton
-                    href={site.resumeHref}
-                    external
-                    variant="subtle"
-                    size="lg"
-                    icon="download"
-                  >
-                    Resume
-                  </ChamferButton>
+                  {site.resumeHref ? (
+                    <ChamferButton
+                      href={site.resumeHref}
+                      external
+                      variant="subtle"
+                      size="lg"
+                      icon="download"
+                    >
+                      Resume
+                    </ChamferButton>
+                  ) : null}
                 </div>
               </Reveal>
 

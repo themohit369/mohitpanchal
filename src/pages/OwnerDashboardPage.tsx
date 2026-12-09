@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowDown,
   ArrowUp,
@@ -25,7 +26,14 @@ import { Link } from 'react-router-dom';
 import { ExperienceRole } from '../data/site';
 import { ProjectGroup, ProjectItem } from '../data/projects';
 import { TestimonialItem } from '../data/testimonials';
-import { CmsSectionId, useCmsContent } from '../hooks/useCmsContent';
+import {
+  CmsAboutSection,
+  CmsAppearance,
+  CmsSectionId,
+  CmsSiteSection,
+  DEFAULT_SITE_SECTION,
+  useCmsContent,
+} from '../hooks/useCmsContent';
 import { usePortfolioState, useSeoHead } from '../hooks/usePortfolioState';
 import { FontPicker } from '../components/FontPicker';
 import { OWNER_EMAIL, SECRET_DASHBOARD_PATH } from '../lib/firebase';
@@ -39,6 +47,35 @@ type TabId =
   | 'testimonials'
   | 'settings'
   | 'changelog';
+
+// `cms_sections/site` is shared by TWO Vault tabs, so a reset must be
+// field-scoped: resetting Tab 02 used to delete the whole `site` document,
+// which also wiped Tab 07's measurement ID, SEO and access settings.
+// Tab 02 owns the identity/hero fields, Tab 07 owns the SEO/analytics ones.
+const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
+  'name',
+  'showSiteName',
+  'email',
+  'mailtoCta',
+  'phoneDisplay',
+  'phoneHref',
+  'resumeHref',
+  'homeCopy',
+  // Fields the Vault never edits — always code defaults, safe to include.
+  'locationLines',
+  'coordinates',
+  'contra',
+  'socials',
+  'footerTagline',
+  'copyrightLines',
+];
+
+const SITE_SEO_FIELDS: (keyof CmsSiteSection)[] = [
+  'siteUrl',
+  'seoHome',
+  'gaTrackingId',
+  'authorizedOwners',
+];
 
 const DISPLAY_FONT_PRESETS = [
   'Google Sans Flex',
@@ -122,6 +159,25 @@ export function OwnerDashboardPage() {
   const [activeTab, setActiveTab] = useState<TabId>('appearance');
   const [statusError, setStatusError] = useState<string | null>(null);
 
+  // Dashboard-native confirm dialog state — styled like the site, never the
+  // browser's window.confirm popup.
+  const [confirmRequest, setConfirmRequest] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    resolve: (ok: boolean) => void;
+  } | null>(null);
+
+  const askConfirm = (title: string, message: string, confirmLabel = 'Confirm') =>
+    new Promise<boolean>((resolve) => {
+      setConfirmRequest({ title, message, confirmLabel, resolve });
+    });
+
+  const closeConfirm = (ok: boolean) => {
+    confirmRequest?.resolve(ok);
+    setConfirmRequest(null);
+  };
+
   const [draftAppearance, setDraftAppearance] = useState(appearance);
   const [draftSite, setDraftSite] = useState(site);
   const [draftAbout, setDraftAbout] = useState(about);
@@ -148,6 +204,16 @@ export function OwnerDashboardPage() {
     }
   }, [isAuthorizedOwner, loadAuditEntries]);
 
+  // Escape closes the confirm dialog without confirming.
+  useEffect(() => {
+    if (!confirmRequest) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeConfirm(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [confirmRequest]);
+
   const runSave = async (title: string, actionFn: () => Promise<void>) => {
     setStatusError(null);
     try {
@@ -160,14 +226,181 @@ export function OwnerDashboardPage() {
     }
   };
 
+  // Unsaved-changes tracking: a dot marks any tab whose draft differs from
+  // the saved section. 'site' and 'settings' share one section, so both
+  // tabs show the dot when either has unsaved site edits.
+  const isDirty = useMemo<Record<TabId, boolean>>(
+    () => ({
+      appearance: JSON.stringify(draftAppearance) !== JSON.stringify(appearance),
+      site: JSON.stringify(draftSite) !== JSON.stringify(site),
+      experience: JSON.stringify(draftExperience) !== JSON.stringify(experience),
+      projects: JSON.stringify(draftProjects) !== JSON.stringify(projects),
+      about: JSON.stringify(draftAbout) !== JSON.stringify(about),
+      testimonials: JSON.stringify(draftTestimonials) !== JSON.stringify(testimonials),
+      settings: JSON.stringify(draftSite) !== JSON.stringify(site),
+      changelog: false,
+    }),
+    [
+      appearance,
+      site,
+      about,
+      experience,
+      projects,
+      testimonials,
+      draftAppearance,
+      draftSite,
+      draftExperience,
+      draftProjects,
+      draftAbout,
+      draftTestimonials,
+    ]
+  );
+
+  // Save whatever tab is open — the same call its Save button makes.
+  const saveActiveTab = () => {
+    if (activeTab === 'appearance')
+      void runSave('Appearance & Colors', () =>
+        saveAppearance(
+          draftAppearance,
+          `Updated appearance (mint: ${draftAppearance.mintAccent}, font: ${draftAppearance.displayFont})`
+        )
+      );
+    else if (activeTab === 'site')
+      void runSave('Identity & Hero Content', () =>
+        saveSite(draftSite, `Updated identity (${draftSite.name}) and hero copy`)
+      );
+    else if (activeTab === 'experience')
+      void runSave('Experience & Career', () =>
+        saveExperience(draftExperience, `Updated ${draftExperience.length} career experience roles`)
+      );
+    else if (activeTab === 'projects')
+      void runSave('Projects', () =>
+        saveProjects(projectGroups, draftProjects, `Updated ${draftProjects.length} portfolio projects`)
+      );
+    else if (activeTab === 'about')
+      void runSave('About, Skills & Book', () =>
+        saveAbout(draftAbout, 'Updated About bio, skills, portrait, education & book metadata')
+      );
+    else if (activeTab === 'testimonials')
+      void runSave('Testimonials', () =>
+        saveTestimonials(draftTestimonials, `Updated ${draftTestimonials.length} testimonials`)
+      );
+    else if (activeTab === 'settings')
+      void runSave('SEO, Analytics & Access', () =>
+        saveSite(draftSite, `Updated SEO, GA (${draftSite.gaTrackingId || 'none'}), and access settings`)
+      );
+    // changelog has nothing to save.
+  };
+
+  // Ctrl/Cmd+S saves the open tab instead of the browser's save-page dialog.
+  // No dep array: re-subscribing every render keeps the freshest drafts.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveActiveTab();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   const handleResetSection = async (secId: CmsSectionId) => {
-    if (!window.confirm(`Are you sure you want to revert/reset "${secId}" back to default code values?`)) {
-      return;
-    }
+    const ok = await askConfirm(
+      'Reset section to default?',
+      `Revert "${secId}" back to default code values? This cannot be undone.`,
+      'Reset'
+    );
+    if (!ok) return;
     setStatusError(null);
     try {
       await resetSection(secId);
       showToast(`Successfully reverted "${secId}" to default`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to reset section.';
+      setStatusError(msg);
+      showToast(`Error: ${msg}`);
+    }
+  };
+
+  // Backup & restore: download every SAVED section as one JSON file (what
+  // is live, not the drafts), or restore all sections from such a file.
+  const handleExportSettings = () => {
+    const backup = {
+      exportedAt: new Date().toISOString(),
+      sections: { appearance, site, about, experience, projectGroups, projects, testimonials },
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `portfolio-vault-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Vault settings exported as JSON backup');
+  };
+
+  const handleRestoreSettings = async (file: File) => {
+    try {
+      const parsed = JSON.parse(await file.text()) as {
+        sections?: {
+          appearance?: CmsAppearance;
+          site?: CmsSiteSection;
+          about?: CmsAboutSection;
+          experience?: ExperienceRole[];
+          projectGroups?: ProjectGroup[];
+          projects?: ProjectItem[];
+          testimonials?: TestimonialItem[];
+        };
+      };
+      const s = parsed.sections;
+      if (!s || typeof s !== 'object') throw new Error('That file is not a Vault backup.');
+      const ok = await askConfirm(
+        'Restore settings from backup?',
+        'Every section will be overwritten with the backup file. Current settings will be replaced.',
+        'Restore'
+      );
+      if (!ok) return;
+      setStatusError(null);
+      if (s.appearance) await saveAppearance(s.appearance, 'Restored appearance from backup');
+      if (s.site) await saveSite(s.site, 'Restored site settings from backup');
+      if (s.about) await saveAbout(s.about, 'Restored about section from backup');
+      if (s.experience) await saveExperience(s.experience, 'Restored experience from backup');
+      if (s.projects)
+        await saveProjects(s.projectGroups ?? projectGroups, s.projects, 'Restored projects from backup');
+      if (s.testimonials) await saveTestimonials(s.testimonials, 'Restored testimonials from backup');
+      showToast('Settings restored from backup');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to restore backup.';
+      setStatusError(msg);
+      showToast(`Error: ${msg}`);
+    }
+  };
+
+  // Tab-scoped reset for the shared `site` section: only this tab's fields
+  // go back to defaults; the other tab's fields stay exactly as they are.
+  // Resets from the DRAFT (not the saved state) so unsaved edits in the
+  // other tab survive — they are carried into the save untouched.
+  const handleResetSiteFields = async (
+    keys: (keyof CmsSiteSection)[],
+    label: string,
+    otherLabel: string
+  ) => {
+    const ok = await askConfirm(
+      `Reset "${label}" to default?`,
+      `Only this tab's fields will reset — ${otherLabel} stays exactly as it is.`,
+      'Reset'
+    );
+    if (!ok) return;
+    setStatusError(null);
+    try {
+      const nextDraft: CmsSiteSection = { ...draftSite };
+      for (const key of keys) {
+        (nextDraft as unknown as Record<string, unknown>)[key] =
+          (DEFAULT_SITE_SECTION as unknown as Record<string, unknown>)[key];
+      }
+      await saveSite(nextDraft, `Reset ${label} to default code values`);
+      showToast(`Successfully reverted "${label}" to default`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to reset section.';
       setStatusError(msg);
@@ -183,7 +416,7 @@ export function OwnerDashboardPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 800 * 1024) {
-      alert('Please choose an image file under 800KB for Firestore storage efficiency.');
+      showToast('Please choose an image file under 800KB for Firestore storage efficiency.');
       return;
     }
     const reader = new FileReader();
@@ -219,6 +452,54 @@ export function OwnerDashboardPage() {
     window.open(url, '_blank');
   };
 
+  // Resume PDF: force-download (same-origin file or uploaded data URL).
+  const handleDownloadFile = (url: string, filename: string) => {
+    if (!url) return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Resume PDF downloading');
+  };
+
+  // Resume PDF upload: stored as a base64 data URL in the site section
+  // (same pattern as image uploads). The site doc is ~10KB, so a 500KB
+  // PDF (~667KB base64) stays well under Firestore's 1 MiB doc limit.
+  const handleResumeUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      showToast('Please choose a PDF file.');
+      return;
+    }
+    if (file.size > 500 * 1024) {
+      showToast('Please choose a PDF under 500KB — larger files do not fit in the dashboard storage.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setDraftSite((s) => ({ ...s, resumeHref: reader.result as string }));
+      showToast('Resume PDF uploaded — Save to apply it on the site');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Resume PDF delete: clears the link only (the file in the project stays).
+  const handleDeleteResume = async () => {
+    if (!draftSite.resumeHref) return;
+    const ok = await askConfirm(
+      'Remove the current resume?',
+      'The Resume buttons on the site will be hidden until you upload a new PDF or set a URL. The PDF file in the project stays untouched.',
+      'Remove',
+    );
+    if (!ok) return;
+    setDraftSite((s) => ({ ...s, resumeHref: '' }));
+    showToast('Resume link removed — Save to apply');
+  };
+
   const handleAddOwner = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newOwnerEmail.trim()) return;
@@ -238,9 +519,12 @@ export function OwnerDashboardPage() {
   };
 
   const handleRemoveOwner = async (email: string) => {
-    if (!window.confirm(`Are you sure you want to remove access for "${email}"?`)) {
-      return;
-    }
+    const ok = await askConfirm(
+      'Remove owner access?',
+      `Remove access for "${email}"? They will no longer be able to open the Studio Vault.`,
+      'Remove'
+    );
+    if (!ok) return;
     setOwnerActionLoading(true);
     setStatusError(null);
     try {
@@ -273,7 +557,7 @@ export function OwnerDashboardPage() {
               onClick={toggleTheme}
               className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-2.5 py-1 mono-label text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
-              {theme === 'dark' ? <Sun className="h-3 w-3 text-[var(--accent)]" /> : <Moon className="h-3 w-3" />}
+              {theme === 'dark' ? <Sun className="h-3 w-3 text-[var(--ink-primary)]" /> : <Moon className="h-3 w-3" />}
               <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
             </button>
           </div>
@@ -350,7 +634,7 @@ export function OwnerDashboardPage() {
           >
             {theme === 'dark' ? (
               <>
-                <Sun className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <Sun className="h-3.5 w-3.5 text-[var(--ink-primary)]" />
                 <span>Theme: Dark</span>
               </>
             ) : (
@@ -407,6 +691,13 @@ export function OwnerDashboardPage() {
                   }`}
                 >
                   <span className="truncate">{tab.label}</span>
+                  {isDirty[tab.id] && (
+                    <span
+                      title="Unsaved changes — press Ctrl+S to save"
+                      aria-label="Unsaved changes"
+                      className="ml-2 h-2 w-2 shrink-0 rounded-full bg-[var(--ink-primary)]"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -426,7 +717,7 @@ export function OwnerDashboardPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <Palette className="h-4 w-4 text-[var(--accent)]" />
+                      <Palette className="h-4 w-4 text-[var(--ink-primary)]" />
                       <h2 className="font-display text-xl font-medium">Mint &amp; Brand Accent Colors</h2>
                     </div>
                     <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
@@ -812,6 +1103,54 @@ export function OwnerDashboardPage() {
                     value={draftSite.resumeHref}
                     onChange={(v) => setDraftSite((s) => ({ ...s, resumeHref: v }))}
                   />
+                  {/* Resume PDF — download / upload / delete */}
+                  <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+                      <span className="mono-label text-[var(--ink-primary)]">Resume PDF</span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={!draftSite.resumeHref}
+                          onClick={() =>
+                            handleDownloadFile(draftSite.resumeHref, 'mohit-panchal-resume.pdf')
+                          }
+                          className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-1 mono-label hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <Download className="h-3 w-3" /> Download
+                        </button>
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-2.5 py-1 mono-label hover:border-[var(--border-strong)]">
+                          <Upload className="h-3 w-3" />
+                          <span>Upload</span>
+                          <input
+                            type="file"
+                            accept=".pdf,application/pdf"
+                            className="hidden"
+                            onChange={(e) => void handleResumeUpload(e)}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          disabled={!draftSite.resumeHref}
+                          onClick={() => void handleDeleteResume()}
+                          className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-1 mono-label hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <Trash2 className="h-3 w-3" /> Delete
+                        </button>
+                      </div>
+                    </div>
+                    <p className="mt-4 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+                      {draftSite.resumeHref
+                        ? draftSite.resumeHref.startsWith('data:')
+                          ? 'Uploaded PDF — stored in the dashboard (replaces the project file link).'
+                          : `Current file: ${draftSite.resumeHref}`
+                        : 'No resume linked — the Resume buttons on the site are hidden until you upload a PDF or set a URL.'}
+                    </p>
+                    <p className="mt-1 text-[12px] leading-relaxed text-[var(--ink-tertiary)]">
+                      Upload stores the PDF in the dashboard (max 500KB). Delete removes the
+                      link only — the PDF file in the project stays untouched. Remember to Save
+                      after any change.
+                    </p>
+                  </div>
                 </div>
 
                 {/* Hero & Marquees */}
@@ -881,7 +1220,7 @@ export function OwnerDashboardPage() {
                               const file = e.target.files?.[0];
                               if (!file) return;
                               if (file.size > 800 * 1024) {
-                                alert('Please choose an image file under 800KB for Firestore storage efficiency.');
+                                showToast('Please choose an image file under 800KB for Firestore storage efficiency.');
                                 return;
                               }
                               const reader = new FileReader();
@@ -943,7 +1282,13 @@ export function OwnerDashboardPage() {
                     saveSite(draftSite, `Updated identity (${draftSite.name}) and hero copy`)
                   )
                 }
-                onReset={() => void handleResetSection('site')}
+                onReset={() =>
+                  void handleResetSiteFields(
+                    SITE_IDENTITY_FIELDS,
+                    'Identity & Hero',
+                    'SEO, analytics and access settings'
+                  )
+                }
               />
             </div>
           )}
@@ -1383,6 +1728,10 @@ export function OwnerDashboardPage() {
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
+                            if (file.size > 800 * 1024) {
+                              showToast('Please choose an image file under 800KB for Firestore storage efficiency.');
+                              return;
+                            }
                             const reader = new FileReader();
                             reader.onload = () => {
                               const base64 = reader.result as string;
@@ -1450,6 +1799,10 @@ export function OwnerDashboardPage() {
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
+                            if (file.size > 800 * 1024) {
+                              showToast('Please choose an image file under 800KB for Firestore storage efficiency.');
+                              return;
+                            }
                             const reader = new FileReader();
                             reader.onload = () => {
                               const base64 = reader.result as string;
@@ -1833,7 +2186,7 @@ export function OwnerDashboardPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <UserCheck className="h-4 w-4 text-[var(--available-green)]" />
+                      <UserCheck className="h-4 w-4 text-[var(--ink-primary)]" />
                       <h2 className="font-display text-xl font-medium">Authenticated Owners &amp; Access Control</h2>
                     </div>
                     <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
@@ -1945,6 +2298,38 @@ export function OwnerDashboardPage() {
                   />
                 </div>
 
+                {/* GA status + live dashboard link (saved value = what the live site tracks) */}
+                <div className="space-y-3 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 text-[14px]">
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <span className="mono-label text-[var(--ink-tertiary)]">Status</span>
+                    <span
+                      className={
+                        site.gaTrackingId
+                          ? 'text-[var(--available-green)]'
+                          : 'text-[var(--ink-secondary)]'
+                      }
+                    >
+                      {site.gaTrackingId
+                        ? `● Connected — ${site.gaTrackingId} is tracking live visits.`
+                        : '○ Not connected — add a Measurement ID above and Save.'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <span className="mono-label text-[var(--ink-tertiary)]">Live dashboard</span>
+                    <a
+                      href="https://analytics.google.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex cursor-pointer items-center gap-1.5 font-mono-tabular text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--ink-secondary)]"
+                    >
+                      https://analytics.google.com/ <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                  <p className="text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+                    To see live visitors, open Reports → Realtime in Google Analytics.
+                  </p>
+                </div>
+
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 pt-2">
                   <div className="space-y-3 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
                     <h3 className="font-display font-medium text-[var(--ink-primary)]">Search Engine Meta Tags</h3>
@@ -1994,7 +2379,13 @@ export function OwnerDashboardPage() {
                     saveSite(draftSite, `Updated SEO, GA (${draftSite.gaTrackingId || 'none'}), and access settings`)
                   )
                 }
-                onReset={() => void handleResetSection('site')}
+                onReset={() =>
+                  void handleResetSiteFields(
+                    SITE_SEO_FIELDS,
+                    'SEO, Analytics & Access',
+                    'identity and hero content'
+                  )
+                }
               />
             </div>
           )}
@@ -2010,6 +2401,44 @@ export function OwnerDashboardPage() {
                   Review all saved updates and audit history recorded in Firestore. You can instantly reset
                   or revert any section back to its original default code state.
                 </p>
+              </div>
+
+              {/* Backup & Restore — one JSON file holds every saved section */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
+                      Backup &amp; Restore
+                    </h3>
+                    <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+                      Download every saved setting as one JSON backup, or restore from a backup file.
+                      Restoring overwrites all sections.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleExportSettings}
+                      className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label font-medium text-[var(--accent-fg)]"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Export backup
+                    </button>
+                    <label className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2.5 mono-label text-[var(--ink-primary)]">
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Restore backup</span>
+                      <input
+                        type="file"
+                        accept="application/json,.json"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (file) void handleRestoreSettings(file);
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
               </div>
 
               {/* Reversion Cards — Stable Grid with min-w-0 */}
@@ -2089,6 +2518,53 @@ export function OwnerDashboardPage() {
           )}
         </div>
       </div>
+
+      {/* Dashboard-native confirm dialog — styled like the site, never the browser's popup.
+          Rendered through a portal to document.body: the page's route animation
+          leaves a transform on the shell, which would trap a fixed overlay
+          inside the website width instead of the full screen. Backdrop is the
+          same subtle dark veil as the Work lightbox (bg-black/75 + blur-sm) in
+          BOTH themes — the light-theme white veil read as a weird blue haze. */}
+      {confirmRequest &&
+        createPortal(
+          <div
+            data-lenis-prevent
+            className="animate-mp-fade fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none touch-none bg-black/75 p-4 backdrop-blur-sm sm:p-8"
+            onClick={() => closeConfirm(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={confirmRequest.title}
+          >
+            <div
+              className="chamfer-card w-full max-w-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 className="font-display text-xl font-medium text-[var(--ink-primary)]">
+                {confirmRequest.title}
+              </h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-[var(--ink-secondary)]">
+                {confirmRequest.message}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => closeConfirm(false)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2.5 mono-label text-[var(--ink-primary)] hover:bg-[var(--bg-surface-hover)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => closeConfirm(true)}
+                  className="chamfer-btn inline-flex cursor-pointer items-center gap-2 bg-[var(--accent)] px-6 py-2.5 mono-label font-medium text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
+                >
+                  {confirmRequest.confirmLabel}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -1,21 +1,21 @@
 import React, { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUp, Mail } from 'lucide-react';
+import { ArrowUp, Coffee, Mail } from 'lucide-react';
 import { siteConfig as defaultSiteConfig } from '../data/site';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
 import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
-import { ChamferButton, EditorialLink } from './ChamferButton';
+import { ChamferButton } from './ChamferButton';
 import { MarqueeBand } from './MarqueeBand';
 
 export function Footer() {
   const istTime = useIstClock();
   const navigate = useNavigate();
   const { site } = useCmsContent();
-  const { wcag, toggleMotion, setA11yOpen, copyText, scrollToTarget } = usePortfolioState();
+  const { setA11yOpen, copyText, scrollToTarget } = usePortfolioState();
   const copyrightTapsRef = useRef<number[]>([]);
+  const vaultTapsRef = useRef<number[]>([]);
 
-  const motionEnabled = !wcag.reducedMotion;
   const emailParts = site.email.split('@');
 
   const handleStealthCopyrightClick = (e: React.MouseEvent) => {
@@ -28,6 +28,22 @@ export function Footer() {
     copyrightTapsRef.current = recent;
     if (recent.length >= 5) {
       copyrightTapsRef.current = [];
+      navigate(SECRET_DASHBOARD_PATH);
+    }
+  };
+
+  // Stealth Vault entry: hold Shift and click the "V" 4 times (within ~2s).
+  // Plain clicks do nothing — the Vault stays hidden.
+  const handleStealthVaultClick = (e: React.MouseEvent) => {
+    if (!e.shiftKey) {
+      vaultTapsRef.current = [];
+      return;
+    }
+    const now = Date.now();
+    const recent = [...vaultTapsRef.current.filter((t) => now - t < 2200), now];
+    vaultTapsRef.current = recent;
+    if (recent.length >= 4) {
+      vaultTapsRef.current = [];
       navigate(SECRET_DASHBOARD_PATH);
     }
   };
@@ -85,8 +101,8 @@ export function Footer() {
                 </ChamferButton>
               </div>
 
-              {/* Single Email Chamfered Button (no image) */}
-              <div className="mt-7">
+              {/* Single Email Chamfered Button (no image) + Buy Me a Coffee icon */}
+              <div className="mt-7 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => copyText(site.email, `Copied ${site.email}`)}
@@ -103,6 +119,16 @@ export function Footer() {
                     Click to copy
                   </span>
                 </button>
+                <a
+                  href="https://buymeacoffee.com/mohitpanchal"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Buy Me a Coffee"
+                  title="Buy Me a Coffee"
+                  className="chamfer-btn inline-flex cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[var(--ink-tertiary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)]"
+                >
+                  <Coffee className="h-4 w-4 shrink-0" />
+                </a>
               </div>
             </div>
 
@@ -134,6 +160,15 @@ export function Footer() {
                     {defaultSiteConfig.extraFooterRoute.index}
                   </span>
                 </Link>
+                <Link
+                  to="/resume"
+                  className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
+                >
+                  <span className="editorial-link text-[14.5px] text-[var(--ink-primary)]">
+                    Resume
+                  </span>
+                  <span className="mono-label text-[var(--ink-tertiary)]">07</span>
+                </Link>
               </div>
             </div>
           </div>
@@ -154,28 +189,21 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <button
               type="button"
-              onClick={toggleMotion}
-              aria-pressed={motionEnabled}
-              className="cursor-pointer mono-label text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--ink-secondary)]"
-            >
-              motion: {motionEnabled ? 'on' : 'off'}
-            </button>
-
-            <button
-              type="button"
               onClick={() => setA11yOpen(true)}
               className="editorial-link cursor-pointer mono-label text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               Accessibility
             </button>
 
-            <EditorialLink to="/analytics" className="mono-label text-[var(--ink-secondary)]">
-              Analytics
-            </EditorialLink>
-
-            <EditorialLink to={SECRET_DASHBOARD_PATH} className="mono-label text-[var(--ink-secondary)]">
-              Vault
-            </EditorialLink>
+            <button
+              type="button"
+              onClick={handleStealthVaultClick}
+              aria-label="Vault"
+              title="Vault"
+              className="cursor-pointer mono-label text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+            >
+              V
+            </button>
 
             <button
               type="button"

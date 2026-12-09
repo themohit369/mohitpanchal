@@ -46,6 +46,27 @@ export function FontPicker({
       : GOOGLE_FONTS.filter((f) => f.toLowerCase().includes(needle));
   const shown = filtered;
 
+  // Live preview: load the top results' font files so each option renders
+  // in its own font. Only the first 20 of the current filter (plus the
+  // selected value) are fetched; the rest fall back to the dashboard font
+  // until they enter the top 20.
+  useEffect(() => {
+    const names = Array.from(new Set([value, ...shown.slice(0, 20)].filter(Boolean)));
+    if (names.length === 0) return;
+    const href = `https://fonts.googleapis.com/css2?${names
+      .map((n) => `family=${encodeURIComponent(n).replace(/%20/g, '+')}`)
+      .join('&')}&display=swap`;
+    let link = document.querySelector<HTMLLinkElement>('#fontpicker-preview');
+    if (!link) {
+      link = document.createElement('link');
+      link.id = 'fontpicker-preview';
+      link.rel = 'stylesheet';
+      document.head.appendChild(link);
+    }
+    if (link.href !== href) link.href = href;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needle, value]);
+
   useEffect(() => {
     setActiveIndex(-1);
   }, [needle]);
@@ -102,6 +123,7 @@ export function FontPicker({
         placeholder={placeholder}
         autoComplete="off"
         spellCheck={false}
+        style={{ fontFamily: value ? `'${value}', sans-serif` : undefined }}
         className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
       />
       {open && (
@@ -126,6 +148,7 @@ export function FontPicker({
                 e.preventDefault();
                 pick(font);
               }}
+              style={{ fontFamily: `'${font}', sans-serif` }}
               className={`block w-full cursor-pointer px-3 py-1.5 text-left text-[13.5px] ${
                 font === value
                   ? 'bg-[var(--accent)] font-medium text-[var(--accent-fg)]'
