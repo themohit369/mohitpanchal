@@ -1,5 +1,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { User, getRedirectResult, onAuthStateChanged, signInWithRedirect, signOut } from 'firebase/auth';
+import {
+  User,
+  browserLocalPersistence,
+  getRedirectResult,
+  onAuthStateChanged,
+  setPersistence,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+} from 'firebase/auth';
 import {
   Timestamp,
   collection,
@@ -440,11 +449,32 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   const signInWithGoogle = useCallback(async () => {
     setAuthError(null);
     try {
-      // Redirect instead of popup: popups get blocked on mobile / Safari / strict browsers.
-      // After Google, Firebase redirects back here and onAuthStateChanged opens the dashboard.
-      await signInWithRedirect(auth, googleProvider);
+      // Pin local persistence so the session survives the sign-in round trip.
+      await setPersistence(auth, browserLocalPersistence);
+    } catch {
+      // Local persistence is already the default; continue with sign-in.
+    }
+    try {
+      // Popup first: the result comes straight back from the popup window,
+      // so the login holds even when the browser blocks third-party cookies
+      // (which silently breaks the redirect return path — Google finishes
+      // but the site forgets the login and shows the login screen again).
+      await signInWithPopup(auth, googleProvider);
       return true;
     } catch (err) {
+      const code = (err as { code?: string })?.code;
+      if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+        // Popup blocked: fall back to full-page redirect sign-in.
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return true;
+        } catch (redirectErr) {
+          const msg =
+            redirectErr instanceof Error ? redirectErr.message : 'Google Sign-In failed.';
+          setAuthError(msg);
+          return false;
+        }
+      }
       const msg = err instanceof Error ? err.message : 'Google Sign-In cancelled or failed.';
       setAuthError(msg);
       return false;
