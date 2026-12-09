@@ -411,31 +411,42 @@ export function usePortfolioState() {
   return ctx;
 }
 
-export function useIstClock() {
-  const [timeStr, setTimeStr] = useState(() => formatIstTime());
+export function useIstClock(timezone?: string) {
+  const [timeStr, setTimeStr] = useState(() => formatIstTime(timezone));
 
   useEffect(() => {
+    setTimeStr(formatIstTime(timezone));
     const id = window.setInterval(() => {
-      setTimeStr(formatIstTime());
+      setTimeStr(formatIstTime(timezone));
     }, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [timezone]);
 
   return timeStr;
 }
 
-function formatIstTime(): string {
+function formatTimeInZone(timezone: string): string | null {
   try {
     return new Intl.DateTimeFormat('en-GB', {
-      timeZone: siteConfig.coordinates.timezone,
+      timeZone: timezone,
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
       hour12: false,
     }).format(new Date());
   } catch {
-    return new Date().toTimeString().slice(0, 8);
+    return null;
   }
+}
+
+// Live clock for the timezone stored in the CMS site section. An invalid
+// timezone falls back to the code default, then to local time.
+function formatIstTime(timezone?: string): string {
+  return (
+    formatTimeInZone(timezone || siteConfig.coordinates.timezone) ??
+    formatTimeInZone(siteConfig.coordinates.timezone) ??
+    new Date().toTimeString().slice(0, 8)
+  );
 }
 
 export interface SeoParams {

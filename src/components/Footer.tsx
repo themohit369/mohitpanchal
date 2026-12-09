@@ -5,13 +5,14 @@ import { siteConfig as defaultSiteConfig } from '../data/site';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
 import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
+import { formatUtcLabel } from '../lib/timezone';
 import { ChamferButton } from './ChamferButton';
 import { MarqueeBand } from './MarqueeBand';
 
 export function Footer() {
-  const istTime = useIstClock();
-  const navigate = useNavigate();
   const { site } = useCmsContent();
+  const istTime = useIstClock(site.coordinates.timezone);
+  const navigate = useNavigate();
   const { setA11yOpen, copyText, scrollToTarget } = usePortfolioState();
   const copyrightTapsRef = useRef<number[]>([]);
   const vaultTapsRef = useRef<number[]>([]);
@@ -71,7 +72,8 @@ export function Footer() {
                 ))}
               </div>
               <p className="mt-2 font-mono-tabular text-[12px] text-[var(--ink-secondary)]">
-                {site.coordinates.lat}, {site.coordinates.lon} · {istTime} {site.coordinates.utcLabel}
+                {site.coordinates.lat}, {site.coordinates.lon} · {istTime}{' '}
+                {formatUtcLabel(site.coordinates.timezone, site.coordinates.utcLabel)}
               </p>
             </div>
           </div>
@@ -143,7 +145,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
                   >
-                    <span className="editorial-link text-[14.5px] text-[var(--ink-primary)]">
+                    <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
                       {item.label}
                     </span>
                     <span className="mono-label text-[var(--ink-tertiary)]">{item.index}</span>
@@ -153,7 +155,7 @@ export function Footer() {
                   to={defaultSiteConfig.extraFooterRoute.href}
                   className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
                 >
-                  <span className="editorial-link text-[14.5px] text-[var(--ink-primary)]">
+                  <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
                     {defaultSiteConfig.extraFooterRoute.label}
                   </span>
                   <span className="mono-label text-[var(--ink-tertiary)]">
@@ -164,7 +166,7 @@ export function Footer() {
                   to="/resume"
                   className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
                 >
-                  <span className="editorial-link text-[14.5px] text-[var(--ink-primary)]">
+                  <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
                     Resume
                   </span>
                   <span className="mono-label text-[var(--ink-tertiary)]">07</span>
@@ -190,7 +192,7 @@ export function Footer() {
             <button
               type="button"
               onClick={() => setA11yOpen(true)}
-              className="editorial-link cursor-pointer mono-label text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              className="editorial-link cursor-pointer mono-label text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
             >
               Accessibility
             </button>

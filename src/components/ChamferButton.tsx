@@ -111,13 +111,15 @@ export function ChamferButton({
   const showArrowChip = icon !== 'none';
 
   /* Reference style: primary = mint fill (--accent #aeffe0) + dark ink + grey bevelled arrow chip;
-     secondary = light elevated grey (--bg-elevated #e5e5e5) + dark ink */
+     secondary = light elevated grey (--bg-elevated #e5e5e5) + dark ink.
+     Colors come from the Vault Tab 01 button controls (--btn-* vars); each
+     falls back to the theme token, so an empty control keeps the live look. */
   const bodySurface =
     variant === 'primary'
-      ? 'bg-[var(--accent)] text-[var(--accent-fg)] group-hover/btn:bg-[var(--accent-hover)]'
+      ? 'bg-[var(--btn-primary-bg,var(--accent))] text-[var(--btn-primary-text,var(--accent-fg))] group-hover/btn:bg-[var(--btn-primary-hover,var(--accent-hover))]'
       : variant === 'secondary'
-        ? 'bg-[var(--bg-elevated)] text-[var(--ink-primary)] border border-[var(--border-hairline)] group-hover/btn:bg-[var(--bg-surface-hover)] group-hover/btn:border-[var(--border-strong)]'
-        : 'bg-transparent text-[var(--ink-primary)] border border-[var(--border-hairline)] group-hover/btn:border-[var(--border-strong)] group-hover/btn:bg-[var(--accent-soft)]';
+        ? 'bg-[var(--btn-secondary-bg,var(--bg-elevated))] text-[var(--btn-secondary-text,var(--ink-primary))] border border-[var(--border-hairline)] group-hover/btn:bg-[var(--btn-secondary-hover,var(--bg-surface-hover))] group-hover/btn:border-[var(--border-strong)]'
+        : 'bg-transparent text-[var(--btn-subtle-text,var(--ink-primary))] border border-[var(--border-hairline)] group-hover/btn:border-[var(--border-strong)] group-hover/btn:bg-[var(--btn-subtle-hover-bg,var(--accent-soft))]';
 
   const chipSurface =
     variant === 'primary'
@@ -215,7 +217,7 @@ export function EditorialLink({
   className = '',
   ariaLabel,
 }: EditorialLinkProps) {
-  const classes = `editorial-link text-[var(--ink-primary)] transition-colors duration-200 hover:text-[var(--ink-secondary)] ${className}`;
+  const classes = `editorial-link text-[var(--link-color,var(--ink-primary))] transition-colors duration-200 hover:text-[var(--link-hover,var(--ink-secondary))] ${className}`;
 
   if (to) {
     return (

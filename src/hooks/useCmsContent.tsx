@@ -59,6 +59,20 @@ export interface CmsAppearance {
   lightBg: string;
   darkBg: string;
   mintAccent: string;
+  // Button & link colors. Empty string = use the site theme token (the live
+  // look today); a hex value overrides it in both light and dark mode.
+  primaryBtnBg: string;
+  primaryBtnHover: string;
+  primaryBtnText: string;
+  secondaryBtnBg: string;
+  secondaryBtnHover: string;
+  secondaryBtnText: string;
+  subtleBtnText: string;
+  subtleBtnHover: string;
+  bodyLinkColor: string;
+  bodyLinkHover: string;
+  footerLinkColor: string;
+  footerLinkHover: string;
 }
 
 export interface CmsSiteSection {
@@ -104,6 +118,18 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   lightBg: '#D2D5D9',
   darkBg: '#0D0E11',
   mintAccent: '#b2ffe1',
+  primaryBtnBg: '',
+  primaryBtnHover: '',
+  primaryBtnText: '',
+  secondaryBtnBg: '',
+  secondaryBtnHover: '',
+  secondaryBtnText: '',
+  subtleBtnText: '',
+  subtleBtnHover: '',
+  bodyLinkColor: '',
+  bodyLinkHover: '',
+  footerLinkColor: '',
+  footerLinkHover: '',
 };
 
 export const DEFAULT_SITE_SECTION: CmsSiteSection = {
@@ -242,17 +268,46 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   const darkBg = /^#[0-9a-fA-F]{6}$/.test(appearance.darkBg) ? appearance.darkBg : '#0D0E11';
   const mint = /^#[0-9a-fA-F]{6}$/i.test(appearance.mintAccent) ? appearance.mintAccent : '#b2ffe1';
 
+  // Button & link colors: only override when a hex is stored; empty means
+  // "use the theme token", so the site renders exactly as today by default.
+  // The subtle-button hover is a translucent wash, so a stored hex is applied
+  // at 8% alpha (the dark theme's current wash strength).
+  const isHex = (v: string | undefined) => /^#[0-9a-fA-F]{6}$/.test(v ?? '');
+  const hexToRgba = (hex: string, alpha: number) => {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
+  const btnVar = (name: string, value: string | undefined) =>
+    isHex(value) ? `      ${name}: ${value};\n` : '';
+  const btnVars =
+    btnVar('--btn-primary-bg', appearance.primaryBtnBg) +
+    btnVar('--btn-primary-hover', appearance.primaryBtnHover) +
+    btnVar('--btn-primary-text', appearance.primaryBtnText) +
+    btnVar('--btn-secondary-bg', appearance.secondaryBtnBg) +
+    btnVar('--btn-secondary-hover', appearance.secondaryBtnHover) +
+    btnVar('--btn-secondary-text', appearance.secondaryBtnText) +
+    btnVar('--btn-subtle-text', appearance.subtleBtnText) +
+    (isHex(appearance.subtleBtnHover)
+      ? `      --btn-subtle-hover-bg: ${hexToRgba(appearance.subtleBtnHover, 0.08)};\n`
+      : '') +
+    btnVar('--link-color', appearance.bodyLinkColor) +
+    btnVar('--link-hover', appearance.bodyLinkHover) +
+    btnVar('--footer-link-color', appearance.footerLinkColor) +
+    btnVar('--footer-link-hover', appearance.footerLinkHover);
+
   themeStyle.textContent = `
     :root {
       --bg-canvas: ${lightBg};
       --mint: ${mint};
       --accent: ${mint};
-    }
+${btnVars}    }
     .dark {
       --bg-canvas: ${darkBg};
       --mint: ${mint};
       --accent: ${mint};
-    }
+${btnVars}    }
   `;
 
   const isDark = root.classList.contains('dark');
@@ -396,6 +451,18 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
                 lightBg: String(data.lightBg || DEFAULT_APPEARANCE.lightBg),
                 darkBg: String(data.darkBg || DEFAULT_APPEARANCE.darkBg),
                 mintAccent: String(data.mintAccent || DEFAULT_APPEARANCE.mintAccent),
+                primaryBtnBg: String(data.primaryBtnBg || ''),
+                primaryBtnHover: String(data.primaryBtnHover || ''),
+                primaryBtnText: String(data.primaryBtnText || ''),
+                secondaryBtnBg: String(data.secondaryBtnBg || ''),
+                secondaryBtnHover: String(data.secondaryBtnHover || ''),
+                secondaryBtnText: String(data.secondaryBtnText || ''),
+                subtleBtnText: String(data.subtleBtnText || ''),
+                subtleBtnHover: String(data.subtleBtnHover || ''),
+                bodyLinkColor: String(data.bodyLinkColor || ''),
+                bodyLinkHover: String(data.bodyLinkHover || ''),
+                footerLinkColor: String(data.footerLinkColor || ''),
+                footerLinkHover: String(data.footerLinkHover || ''),
               });
             } else if (sectionId === 'site') {
               setSite({

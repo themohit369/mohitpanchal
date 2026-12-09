@@ -6,10 +6,13 @@ import {
   Check,
   Download,
   ExternalLink,
+  Globe,
   History,
   Lock,
   LogOut,
+  MapPin,
   Moon,
+  MousePointerClick,
   Palette,
   Plus,
   RotateCcw,
@@ -37,6 +40,13 @@ import {
 import { usePortfolioState, useSeoHead } from '../hooks/usePortfolioState';
 import { FontPicker } from '../components/FontPicker';
 import { OWNER_EMAIL, SECRET_DASHBOARD_PATH } from '../lib/firebase';
+import {
+  TIMEZONE_PRESETS,
+  formatLat,
+  formatLon,
+  formatUtcLabel,
+  isValidTimezone,
+} from '../lib/timezone';
 
 type TabId =
   | 'appearance'
@@ -76,6 +86,11 @@ const SITE_SEO_FIELDS: (keyof CmsSiteSection)[] = [
   'gaTrackingId',
   'authorizedOwners',
 ];
+
+// Draft color value, or the light-theme effective default when the field is
+// unset (empty = theme default).
+const draftColorOr = (value: string, fallback: string) =>
+  /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
 
 const DISPLAY_FONT_PRESETS = [
   'Google Sans Flex',
@@ -180,6 +195,8 @@ export function OwnerDashboardPage() {
 
   const [draftAppearance, setDraftAppearance] = useState(appearance);
   const [draftSite, setDraftSite] = useState(site);
+  const [geoQuery, setGeoQuery] = useState('');
+  const [geoLoading, setGeoLoading] = useState(false);
   const [draftAbout, setDraftAbout] = useState(about);
   const [draftExperience, setDraftExperience] = useState<ExperienceRole[]>(experience);
   const [draftProjects, setDraftProjects] = useState<ProjectItem[]>(projects);
@@ -498,6 +515,82 @@ export function OwnerDashboardPage() {
     if (!ok) return;
     setDraftSite((s) => ({ ...s, resumeHref: '' }));
     showToast('Resume link removed — Save to apply');
+  };
+
+  // Location lookup: free OpenStreetMap Nominatim geocode (no key, one lookup
+  // per click; the browser sends the Referer automatically). Fills city, lat
+  // and lon in the draft; timezone is best-effort via timeapi.io and otherwise
+  // left for him to set by hand below. Nothing changes on failure.
+  const handleFindCoordinates = async () => {
+    const query = geoQuery.trim();
+    if (!query) {
+      showToast('Type a place name first — e.g. Dubai, UAE.');
+      return;
+    }
+    setGeoLoading(true);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=${encodeURIComponent(query)}`,
+        { headers: { Accept: 'application/json' } },
+      );
+      if (!res.ok) throw new Error(`Nominatim ${res.status}`);
+      const results = (await res.json()) as Array<{
+        lat: string;
+        lon: string;
+        name?: string;
+        display_name?: string;
+        address?: Record<string, string>;
+      }>;
+      if (!Array.isArray(results) || results.length === 0) {
+        showToast(`No place found for "${query}" — try a city + country.`);
+        return;
+      }
+      const place = results[0];
+      const lat = parseFloat(place.lat);
+      const lon = parseFloat(place.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+        showToast('The lookup returned no usable coordinates — try again.');
+        return;
+      }
+      const addr = place.address ?? {};
+      const cityName =
+        addr.city || addr.town || addr.village || addr.municipality || addr.county || place.name || '';
+      const country = addr.country || '';
+      const city =
+        cityName && country
+          ? `${cityName}, ${country}`
+          : place.display_name?.split(',').slice(0, 2).join(', ').trim() || query;
+      setDraftSite((s) => ({
+        ...s,
+        coordinates: { ...s.coordinates, city, lat: formatLat(lat), lon: formatLon(lon) },
+      }));
+      let tzNote = '';
+      try {
+        const tzRes = await fetch(
+          `https://timeapi.io/api/timezone/coordinate?latitude=${lat}&longitude=${lon}`,
+        );
+        if (tzRes.ok) {
+          const tzData = (await tzRes.json()) as { timeZone?: string };
+          if (tzData?.timeZone) {
+            setDraftSite((s) => ({
+              ...s,
+              coordinates: { ...s.coordinates, timezone: String(tzData.timeZone) },
+            }));
+          } else {
+            tzNote = ' — timezone could not be determined, set it by hand below.';
+          }
+        } else {
+          tzNote = ' — timezone could not be determined, set it by hand below.';
+        }
+      } catch {
+        tzNote = ' — timezone could not be determined, set it by hand below.';
+      }
+      showToast(`Coordinates found: ${city}${tzNote} Remember to Save.`);
+    } catch {
+      showToast('Could not look up coordinates — check your connection and try again.');
+    } finally {
+      setGeoLoading(false);
+    }
   };
 
   const handleAddOwner = async (e: React.FormEvent) => {
@@ -849,6 +942,174 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
+              {/* Buttons & Links */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
+                <div className="border-b border-[var(--border-hairline)] pb-4">
+                  <div className="flex items-center gap-2">
+                    <MousePointerClick className="h-4 w-4 text-[var(--ink-primary)]" />
+                    <h2 className="font-display text-xl font-medium">Buttons &amp; Link Colors</h2>
+                  </div>
+                  <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+                    Primary, secondary and subtle buttons plus body and footer links. Leave a
+                    field empty to keep the theme default — set a color to override it in both
+                    light and dark mode.
+                  </p>
+                </div>
+
+                {/* Primary button */}
+                <div className="space-y-2.5">
+                  <h3 className="mono-label text-[var(--ink-primary)]">Primary Button</h3>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                    <AppearanceColorField
+                      label="Background"
+                      value={draftAppearance.primaryBtnBg}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBg: v }))}
+                      placeholder="#aeffe0"
+                    />
+                    <AppearanceColorField
+                      label="Hover Background"
+                      value={draftAppearance.primaryBtnHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnHover: v }))}
+                      placeholder="#96f7d2"
+                    />
+                    <AppearanceColorField
+                      label="Text"
+                      value={draftAppearance.primaryBtnText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnText: v }))}
+                      placeholder="#212224"
+                    />
+                  </div>
+                </div>
+
+                {/* Secondary button */}
+                <div className="space-y-2.5">
+                  <h3 className="mono-label text-[var(--ink-primary)]">Secondary Button</h3>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                    <AppearanceColorField
+                      label="Background"
+                      value={draftAppearance.secondaryBtnBg}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBg: v }))}
+                      placeholder="#e4e6e9"
+                    />
+                    <AppearanceColorField
+                      label="Hover Background"
+                      value={draftAppearance.secondaryBtnHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnHover: v }))}
+                      placeholder="#babfc6"
+                    />
+                    <AppearanceColorField
+                      label="Text"
+                      value={draftAppearance.secondaryBtnText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnText: v }))}
+                      placeholder="#212224"
+                    />
+                  </div>
+                </div>
+
+                {/* Subtle / tertiary button */}
+                <div className="space-y-2.5">
+                  <h3 className="mono-label text-[var(--ink-primary)]">Subtle / Tertiary Button</h3>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <AppearanceColorField
+                      label="Text"
+                      value={draftAppearance.subtleBtnText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnText: v }))}
+                      placeholder="#212224"
+                    />
+                    <AppearanceColorField
+                      label="Hover Background (soft wash)"
+                      value={draftAppearance.subtleBtnHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnHover: v }))}
+                      placeholder="#212224"
+                    />
+                  </div>
+                </div>
+
+                {/* Links */}
+                <div className="space-y-2.5">
+                  <h3 className="mono-label text-[var(--ink-primary)]">Links</h3>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <AppearanceColorField
+                      label="Body Link Color"
+                      value={draftAppearance.bodyLinkColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyLinkColor: v }))}
+                      placeholder="#212224"
+                    />
+                    <AppearanceColorField
+                      label="Body Link Hover"
+                      value={draftAppearance.bodyLinkHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyLinkHover: v }))}
+                      placeholder="#56585c"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <AppearanceColorField
+                      label="Footer Link Color"
+                      value={draftAppearance.footerLinkColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, footerLinkColor: v }))}
+                      placeholder="#212224"
+                    />
+                    <AppearanceColorField
+                      label="Footer Link Hover"
+                      value={draftAppearance.footerLinkHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, footerLinkHover: v }))}
+                      placeholder="#212224"
+                    />
+                  </div>
+                </div>
+
+                {/* Live preview (draft values, resting colors) */}
+                <div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+                  <span className="mono-label text-[var(--ink-tertiary)] mb-2 block">
+                    Live Preview (draft values):
+                  </span>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      className="chamfer-btn px-4 py-2 mono-label font-medium"
+                      style={{
+                        backgroundColor: draftColorOr(draftAppearance.primaryBtnBg, '#aeffe0'),
+                        color: draftColorOr(draftAppearance.primaryBtnText, '#212224'),
+                      }}
+                    >
+                      Primary Button
+                    </button>
+                    <button
+                      type="button"
+                      className="chamfer-btn border border-[var(--border-hairline)] px-4 py-2 mono-label font-medium"
+                      style={{
+                        backgroundColor: draftColorOr(draftAppearance.secondaryBtnBg, '#e4e6e9'),
+                        color: draftColorOr(draftAppearance.secondaryBtnText, '#212224'),
+                      }}
+                    >
+                      Secondary Button
+                    </button>
+                    <button
+                      type="button"
+                      className="chamfer-btn border border-[var(--border-hairline)] px-4 py-2 mono-label font-medium"
+                      style={{ color: draftColorOr(draftAppearance.subtleBtnText, '#212224') }}
+                    >
+                      Subtle Button
+                    </button>
+                    <span
+                      className="text-[14px] underline"
+                      style={{ color: draftColorOr(draftAppearance.bodyLinkColor, '#212224') }}
+                    >
+                      Body link
+                    </span>
+                    <span
+                      className="text-[14px]"
+                      style={{ color: draftColorOr(draftAppearance.footerLinkColor, '#212224') }}
+                    >
+                      Footer link
+                    </span>
+                  </div>
+                  <p className="mt-3 text-[12px] text-[var(--ink-tertiary)]">
+                    Preview shows resting colors only. Save Tab 01 to apply them to the live site.
+                  </p>
+                </div>
+              </div>
+
               {/* Fonts Grid */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 {/* Display Font */}
@@ -1150,6 +1411,158 @@ export function OwnerDashboardPage() {
                       link only — the PDF file in the project stays untouched. Remember to Save
                       after any change.
                     </p>
+                  </div>
+
+                  {/* Location & Timezone */}
+                  <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                    <div className="flex items-center gap-2 border-b border-[var(--border-hairline)] pb-3">
+                      <MapPin className="h-4 w-4 text-[var(--ink-primary)]" />
+                      <span className="mono-label text-[var(--ink-primary)]">
+                        Location &amp; Timezone
+                      </span>
+                    </div>
+                    <div className="mt-4 space-y-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        <FieldInput
+                          label="Location line 1"
+                          value={draftSite.locationLines[0] ?? ''}
+                          onChange={(v) =>
+                            setDraftSite((s) => ({
+                              ...s,
+                              locationLines: [v, s.locationLines[1] ?? ''],
+                            }))
+                          }
+                        />
+                        <FieldInput
+                          label="Location line 2"
+                          value={draftSite.locationLines[1] ?? ''}
+                          onChange={(v) =>
+                            setDraftSite((s) => ({
+                              ...s,
+                              locationLines: [s.locationLines[0] ?? '', v],
+                            }))
+                          }
+                        />
+                      </div>
+
+                      {/* Find coordinates */}
+                      <div>
+                        <label className="block mono-label text-[var(--ink-secondary)]">
+                          Find coordinates
+                        </label>
+                        <div className="mt-1.5 flex gap-2">
+                          <input
+                            type="text"
+                            value={geoQuery}
+                            onChange={(e) => setGeoQuery(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                void handleFindCoordinates();
+                              }
+                            }}
+                            placeholder="e.g. Dubai, UAE"
+                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                          />
+                          <button
+                            type="button"
+                            disabled={geoLoading}
+                            onClick={() => void handleFindCoordinates()}
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--accent)] px-3 py-2 mono-label text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Search className="h-3 w-3" />
+                            {geoLoading ? 'Finding…' : 'Find coordinates'}
+                          </button>
+                        </div>
+                        <p className="mt-1 text-[12px] leading-relaxed text-[var(--ink-tertiary)]">
+                          Looks up the place on OpenStreetMap and fills city, latitude and
+                          longitude below — plus the timezone when it can be determined.
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-3">
+                        <FieldInput
+                          label="City"
+                          value={draftSite.coordinates.city}
+                          onChange={(v) =>
+                            setDraftSite((s) => ({
+                              ...s,
+                              coordinates: { ...s.coordinates, city: v },
+                            }))
+                          }
+                        />
+                        <FieldInput
+                          label="Latitude"
+                          value={draftSite.coordinates.lat}
+                          onChange={(v) =>
+                            setDraftSite((s) => ({
+                              ...s,
+                              coordinates: { ...s.coordinates, lat: v },
+                            }))
+                          }
+                        />
+                        <FieldInput
+                          label="Longitude"
+                          value={draftSite.coordinates.lon}
+                          onChange={(v) =>
+                            setDraftSite((s) => ({
+                              ...s,
+                              coordinates: { ...s.coordinates, lon: v },
+                            }))
+                          }
+                        />
+                      </div>
+
+                      {/* Timezone */}
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <Globe className="h-4 w-4 text-[var(--ink-primary)]" />
+                          <label className="block mono-label text-[var(--ink-primary)]">
+                            Timezone
+                          </label>
+                        </div>
+                        <div className="mt-1.5">
+                          <input
+                            type="text"
+                            value={draftSite.coordinates.timezone}
+                            onChange={(e) =>
+                              setDraftSite((s) => ({
+                                ...s,
+                                coordinates: { ...s.coordinates, timezone: e.target.value },
+                              }))
+                            }
+                            placeholder="Asia/Kolkata"
+                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                          />
+                        </div>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {TIMEZONE_PRESETS.map((tz) => (
+                            <button
+                              key={tz}
+                              type="button"
+                              onClick={() =>
+                                setDraftSite((s) => ({
+                                  ...s,
+                                  coordinates: { ...s.coordinates, timezone: tz },
+                                }))
+                              }
+                              className={`inline-flex items-center gap-1 border px-2 py-1 text-[11px] mono-label transition-colors ${
+                                draftSite.coordinates.timezone === tz
+                                  ? 'border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--accent-fg)] font-medium'
+                                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                              }`}
+                            >
+                              {tz}
+                            </button>
+                          ))}
+                        </div>
+                        <p className="mt-2 text-[12px] mono-label text-[var(--ink-tertiary)]">
+                          {isValidTimezone(draftSite.coordinates.timezone)
+                            ? `Live clock + resume show ${formatUtcLabel(draftSite.coordinates.timezone, draftSite.coordinates.utcLabel)}`
+                            : 'Invalid timezone — the site keeps the previous setting until this is a valid IANA name.'}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -2592,6 +3005,57 @@ function FieldInput({
         onChange={(e) => onChange(e.target.value)}
         className="mt-1.5 w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
       />
+    </div>
+  );
+}
+
+// Color row for Tab 01 appearance controls (same pattern as the mint accent
+// row). Empty value = theme default; the swatch shows the light-theme
+// effective color as a hint until a color is picked.
+function AppearanceColorField({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <div className="space-y-2.5">
+      <label className="block mono-label text-[var(--ink-primary)]">{label}</label>
+      <div className="flex items-center gap-3">
+        <input
+          type="color"
+          value={draftColorOr(value, placeholder ?? '#000000')}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-10 w-12 shrink-0 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
+        />
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Theme default"
+          className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
+        />
+        {value ? (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            title="Back to theme default"
+            className="shrink-0 cursor-pointer border border-[var(--border-hairline)] px-2 py-1 mono-label hover:border-[var(--border-strong)]"
+          >
+            Default
+          </button>
+        ) : null}
+      </div>
+      {!value ? (
+        <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
+          Theme default{placeholder ? ` (${placeholder})` : ''} — leave empty to keep it.
+        </p>
+      ) : null}
     </div>
   );
 }

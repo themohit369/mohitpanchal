@@ -9,11 +9,13 @@ import { countryFromCity, formatUtcLabel } from '../lib/timezone';
 // kept verbatim here so the page always matches it. Contact identity
 // (name, email, phone, socials) comes from the CMS site section instead.
 //
-// Design: the page is a normal site page, not a document viewer — same
-// pattern as About/Home (site-shell, hairline top bar, huge display name,
-// intro paragraph, ChamferButtons, hairline sections). No boxed sheet.
-// Content order stays reverse-chronological and ATS-friendly (role, dates,
-// bullets in plain reading order) so the printed PDF still parses cleanly.
+// Design: the page IS the resume as an A4 paper sheet, in the website's
+// own design language — the same minimal design as the redesigned PDF:
+// white paper, A4 width, display-font name, mono labels, hairline rules,
+// compact PDF-scale type. The sheet sits on the site's canvas with the
+// site's top bar and ChamferButtons above it. Content order stays
+// reverse-chronological and ATS-friendly (role, dates, bullets in plain
+// reading order) so the printed PDF still parses cleanly.
 const SUMMARY =
   'UI/UX Designer with 10+ years of experience designing websites, product interfaces, and design systems for remote, international teams. Previously with Awesome Motive Inc. (USA), designing UI for WordPress products used worldwide. Strong in Figma-based design systems, responsive layouts, accessibility (WCAG), and AI-assisted design workflows, with hands-on front-end skills (HTML/CSS, React) and deep WordPress page-builder expertise.';
 
@@ -114,7 +116,7 @@ export function ResumePage() {
     ogDescription: seoConfig.resume.ogDescription,
   });
 
-  // Marks the page for the print stylesheet (hides site chrome, A4 only the resume).
+  // Marks the page for the print stylesheet (hides site chrome, A4 only the sheet).
   useEffect(() => {
     document.body.classList.add('mp-resume-print');
     return () => {
@@ -142,20 +144,47 @@ export function ResumePage() {
             </span>
           </div>
 
-          {/* Resume content — prints as the A4 document. No boxed sheet:
-              just a readable measure, like the site's text columns. */}
-          <div className="resume-sheet max-w-[820px]">
-            {/* Name + title — same display scale as the About heading */}
+          {/* Screen-only actions — toolbar above the sheet */}
+          <div className="no-print mb-8 flex flex-wrap items-center gap-3">
+            <ChamferButton
+              type="button"
+              onClick={() => window.print()}
+              variant="primary"
+              size="md"
+              icon="download"
+            >
+              Download PDF
+            </ChamferButton>
+            {site.resumeHref ? (
+              <ChamferButton
+                href={site.resumeHref}
+                download
+                variant="secondary"
+                size="md"
+                icon="download"
+              >
+                PDF file
+              </ChamferButton>
+            ) : null}
+            <p className="text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+              A4 PDF — choose &lsquo;Save as PDF&rsquo; in the print dialog. It paginates
+              automatically, however many pages the resume runs to.
+            </p>
+          </div>
+
+          {/* A4 paper sheet — this is the resume, and what prints.
+              White paper, A4 width, PDF-scale type, site fonts/tokens. */}
+          <article className="resume-sheet mx-auto w-full max-w-[794px] border border-[var(--border-hairline)] px-5 py-8 sm:px-12 sm:py-9">
+            {/* Name + title — same as the redesigned PDF */}
             <div>
-              <h1 className="font-display text-[clamp(2.5rem,5.5vw,4.9rem)] font-medium leading-[0.97] tracking-[-0.036em] text-[var(--ink-primary)]">
-                {site.name}
+              <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.02em] text-[var(--ink-primary)]">
+                {site.name}.
               </h1>
-              <p className="mono-label mt-4 text-[var(--ink-primary)]">UI/UX Designer</p>
+              <p className="mono-label mt-3 text-[var(--ink-primary)]">UI/UX Designer</p>
             </div>
 
-            {/* Contact — clean link row, like the footer's links. No E:/P:/W:
-                prefixes, no borders. */}
-            <div className="resume-contact mt-6 flex flex-wrap gap-x-4 gap-y-1.5 font-mono-tabular text-[12.5px] leading-relaxed text-[var(--ink-secondary)]">
+            {/* Contact bar — one line between hairlines, like the PDF */}
+            <div className="resume-contact mt-5 flex flex-wrap gap-x-4 gap-y-1 border-y border-[var(--border-hairline)] py-2.5 font-mono-tabular text-[12px] leading-relaxed text-[var(--ink-secondary)]">
               <a href={`mailto:${site.email}`} className="hover:text-[var(--ink-primary)]">
                 {site.email}
               </a>
@@ -214,68 +243,40 @@ export function ResumePage() {
               </span>
             </div>
 
-            {/* Actions — same buttons as About, hidden in print */}
-            <div className="no-print mt-8 flex flex-wrap items-center gap-3">
-              <ChamferButton
-                type="button"
-                onClick={() => window.print()}
-                variant="primary"
-                size="md"
-                icon="download"
-              >
-                Download PDF
-              </ChamferButton>
-              {site.resumeHref ? (
-                <ChamferButton
-                  href={site.resumeHref}
-                  download
-                  variant="secondary"
-                  size="md"
-                  icon="download"
-                >
-                  PDF file
-                </ChamferButton>
-              ) : null}
-              <p className="text-[13px] leading-relaxed text-[var(--ink-secondary)]">
-                A4 PDF — choose &lsquo;Save as PDF&rsquo; in the print dialog. It paginates
-                automatically, however many pages the resume runs to.
-              </p>
-            </div>
-
-            {/* Summary — site intro size on screen, compact in print */}
-            <section className="mt-10">
+            {/* Summary */}
+            <section className="mt-6">
               <h2 className="resume-section-head mono-label text-[var(--ink-primary)]">Summary</h2>
-              <p className="resume-summary mt-4 max-w-2xl text-[clamp(1.05rem,1.45vw,1.22rem)] leading-[1.55] text-[var(--ink-secondary)]">
+              <p className="resume-summary mt-3 text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
                 {SUMMARY}
               </p>
             </section>
 
             {/* Experience — single column, role first, then dates, then bullets:
                 this DOM order is what ATS parsers read, so the PDF parses cleanly. */}
-            <section className="mt-10 border-t border-[var(--border-hairline)] pt-8">
+            <section className="mt-6 border-t border-[var(--border-hairline)] pt-5">
               <h2 className="resume-section-head mono-label text-[var(--ink-primary)]">
                 Experience
               </h2>
-              <div className="mt-7 space-y-9">
+              <div className="mt-4 space-y-5">
                 {JOBS.map((job, i) => (
                   <div
                     key={`${job.role}-${job.period}`}
                     className={`resume-job ${
-                      i > 0 ? 'border-t border-[var(--border-hairline)] pt-9' : ''
+                      i > 0 ? 'border-t border-[var(--border-hairline)] pt-5' : ''
                     }`}
                   >
-                    <h3 className="font-display text-[18px] font-medium leading-snug text-[var(--ink-primary)]">
+                    <h3 className="font-display text-[15px] font-medium leading-snug text-[var(--ink-primary)]">
                       {job.role}
                       {job.company ? ` — ${job.company}` : ''}
                     </h3>
-                    <p className="mono-label mt-1.5 text-[var(--ink-tertiary)]">
+                    <p className="mono-label mt-1 text-[var(--ink-tertiary)]">
                       {job.period} · {job.location}
                     </p>
-                    <ul className="mt-3 space-y-1.5">
+                    <ul className="mt-2 space-y-1">
                       {job.bullets.map((bullet) => (
                         <li
                           key={bullet.slice(0, 48)}
-                          className="flex gap-2.5 text-[14.5px] leading-[1.65] text-[var(--ink-secondary)]"
+                          className="flex gap-2 text-[12.5px] leading-[1.6] text-[var(--ink-secondary)]"
                         >
                           <span
                             aria-hidden="true"
@@ -293,47 +294,55 @@ export function ResumePage() {
             </section>
 
             {/* Education — same single-column order */}
-            <section className="mt-10 border-t border-[var(--border-hairline)] pt-8">
+            <section className="mt-6 border-t border-[var(--border-hairline)] pt-5">
               <h2 className="resume-section-head mono-label text-[var(--ink-primary)]">
                 Education
               </h2>
-              <div className="resume-job mt-7">
-                <h3 className="font-display text-[18px] font-medium leading-snug text-[var(--ink-primary)]">
+              <div className="resume-job mt-4">
+                <h3 className="font-display text-[15px] font-medium leading-snug text-[var(--ink-primary)]">
                   Bachelor&apos;s Degree, Computer Science Engineering
                 </h3>
-                <p className="mono-label mt-1.5 text-[var(--ink-tertiary)]">2012 – 2016</p>
+                <p className="mono-label mt-1 text-[var(--ink-tertiary)]">2012 – 2016</p>
               </div>
             </section>
 
-            {/* Skills + Tools — stacked single-column lists (ATS-safe) */}
-            <section className="mt-10 border-t border-[var(--border-hairline)] pt-8">
-              <h2 className="resume-section-head mono-label text-[var(--ink-primary)]">Skills</h2>
-              <ul className="mt-4 space-y-1.5">
-                {SKILLS.map((skill) => (
-                  <li
-                    key={skill}
-                    className="text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
+            {/* Skills + Tools — side by side, like the PDF. DOM order stays
+                Skills then Tools, so ATS parsers still read them in order. */}
+            <section className="mt-6 border-t border-[var(--border-hairline)] pt-5">
+              <div className="resume-skills-grid grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
+                <div>
+                  <h2 className="resume-section-head mono-label text-[var(--ink-primary)]">
+                    Skills
+                  </h2>
+                  <ul className="mt-3 space-y-1">
+                    {SKILLS.map((skill) => (
+                      <li
+                        key={skill}
+                        className="text-[12.5px] leading-[1.6] text-[var(--ink-secondary)]"
+                      >
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h2 className="resume-section-head mono-label text-[var(--ink-primary)]">
+                    Tools
+                  </h2>
+                  <ul className="mt-3 space-y-1">
+                    {TOOLS.map((tool) => (
+                      <li
+                        key={tool}
+                        className="text-[12.5px] leading-[1.6] text-[var(--ink-secondary)]"
+                      >
+                        {tool}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </section>
-
-            <section className="mt-10 border-t border-[var(--border-hairline)] pt-8">
-              <h2 className="resume-section-head mono-label text-[var(--ink-primary)]">Tools</h2>
-              <ul className="mt-4 space-y-1.5">
-                {TOOLS.map((tool) => (
-                  <li
-                    key={tool}
-                    className="text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]"
-                  >
-                    {tool}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
+          </article>
         </div>
       </section>
     </div>

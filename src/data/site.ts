@@ -1,3 +1,5 @@
+import { countryFromCity, formatUtcLabel } from '../lib/timezone';
+
 export interface SocialLink {
   label: string;
   index: string;
@@ -165,7 +167,10 @@ export const homeCopy = {
 };
 
 export const aboutCopy = {
-  resumeLocationNote: 'India · GMT +5:30 · Open to Remote Opportunities',
+  // Default location note, derived from the coordinates above (country +
+  // UTC label) instead of a hardcoded string — changing the location or
+  // timezone in the Vault updates this wherever the default is used.
+  resumeLocationNote: `${countryFromCity(siteConfig.coordinates.city)} · ${formatUtcLabel(siteConfig.coordinates.timezone, siteConfig.coordinates.utcLabel)} · Open to Remote Opportunities`,
   heading: 'Designer, builder & curious human.',
   intro:
     "I'm Mohit Panchal, a product and UI/UX designer based in India, working with startups and SaaS teams worldwide. I focus on turning complex product problems into clear interfaces, scalable design systems, and useful digital experiences.",

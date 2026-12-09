@@ -6,7 +6,7 @@ import { usePortfolioState } from '../hooks/usePortfolioState';
 import { AmbientSound } from './AmbientSound';
 import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
 
-type NavKey = 'start' | 'work' | 'about' | 'stack' | 'laws' | 'contact';
+type NavKey = 'start' | 'work' | 'about' | 'stack' | 'laws' | 'resume' | 'contact';
 
 export function Header() {
   const { pathname } = useLocation();
@@ -62,6 +62,10 @@ export function Header() {
         setActiveSection('laws');
         return;
       }
+      if (pathname.startsWith('/resume')) {
+        setActiveSection('resume');
+        return;
+      }
       if (pathname !== '/') {
         setActiveSection('start');
         return;
@@ -92,21 +96,31 @@ export function Header() {
   }, [pathname]);
 
   const handleNavClick = (key: NavKey, href: string, sectionId?: string) => {
+    const wasMenuOpen = mobileOpen;
     setMobileOpen(false);
+    // Scroll helper: while the mobile menu is open, Lenis is stopped by the
+    // scroll lock — and Lenis drops scrollTo outright while stopped, so a
+    // scroll fired synchronously here never happens (the page stays put,
+    // e.g. mid-Work). Defer past the menu-close restart — the same 80ms
+    // settle delay the hash effect in App.tsx uses.
+    const scroll = (target: string | number, offset: number) => {
+      if (wasMenuOpen) window.setTimeout(() => scrollToTarget(target, offset), 80);
+      else scrollToTarget(target, offset);
+    };
     if (key === 'start') {
       if (pathname === '/') {
-        scrollToTarget(0);
+        scroll(0, 0);
       } else {
         navigate('/');
       }
       return;
     }
     if (sectionId && pathname === '/') {
-      scrollToTarget(`#${sectionId}`, -64);
+      scroll(`#${sectionId}`, -64);
       return;
     }
     if (sectionId && key === 'contact') {
-      scrollToTarget(`#${sectionId}`, -24);
+      scroll(`#${sectionId}`, -24);
       return;
     }
     navigate(href);
@@ -121,11 +135,12 @@ export function Header() {
   ];
 
   const mobileNavItems: { key: NavKey; label: string; href: string; sectionId?: string }[] = [
-    { key: 'start', label: 'START', href: '/' },
+    { key: 'start', label: 'HOME', href: '/' },
     { key: 'work', label: 'WORK', href: '/work', sectionId: pathname === '/' ? 'selected-work' : undefined },
     { key: 'about', label: 'ABOUT', href: '/about', sectionId: pathname === '/' ? 'about-teaser' : undefined },
     { key: 'stack', label: 'TECH STACK', href: '/#tech-stack', sectionId: pathname === '/' ? 'tech-stack' : undefined },
     { key: 'laws', label: 'LAWS OF UX', href: '/laws-of-ux' },
+    { key: 'resume', label: 'RESUME', href: '/resume' },
     { key: 'contact', label: 'CONTACT', href: '#contact', sectionId: 'contact' },
   ];
 
@@ -248,7 +263,7 @@ export function Header() {
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
+              className="hidden h-9 w-9 cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] md:inline-flex"
             >
               {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
@@ -278,7 +293,7 @@ export function Header() {
           aria-modal="true"
           aria-label="Mobile navigation"
           onClick={() => setMobileOpen(false)}
-          className="animate-mp-fade fixed inset-0 top-14 z-40 bg-black/20 px-4 pt-3 backdrop-blur-[2px] md:hidden"
+          className="animate-mp-fade fixed inset-0 top-14 z-40 overflow-y-auto bg-black/20 px-4 pt-3 pb-4 backdrop-blur-[2px] md:hidden"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -306,6 +321,35 @@ export function Header() {
                 );
               })}
             </nav>
+
+            {/* Settings — theme lives here on mobile */}
+            <div className="border-t border-[var(--border-hairline)]">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                className="flex w-full cursor-pointer items-center justify-between px-6 py-4 text-left transition-colors hover:bg-[var(--bg-surface-hover)]"
+              >
+                <span className="flex items-center gap-3 font-mono-tabular text-[13px] tracking-[0.14em] uppercase text-[var(--ink-secondary)]">
+                  {theme === 'dark' ? (
+                    <Sun className="h-4 w-4 text-[var(--ink-primary)]" aria-hidden="true" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-[var(--ink-primary)]" aria-hidden="true" />
+                  )}
+                  {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="relative h-5 w-9 shrink-0 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)]"
+                >
+                  <span
+                    className={`absolute top-1 h-3 w-3 rounded-full bg-[var(--ink-primary)] transition-all ${
+                      theme === 'dark' ? 'right-1' : 'left-1'
+                    }`}
+                  />
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       )}

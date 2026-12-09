@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
+import { formatUtcLabel } from '../lib/timezone';
 
 export function PortraitFrame({
   aspectClass = 'aspect-[4/4.3]',
@@ -9,8 +10,8 @@ export function PortraitFrame({
   aspectClass?: string;
   priority?: boolean;
 }) {
-  const istTime = useIstClock();
   const { site } = useCmsContent();
+  const istTime = useIstClock(site.coordinates.timezone);
   const { wcag } = usePortfolioState();
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [zoomed, setZoomed] = useState(false);
@@ -89,7 +90,7 @@ export function PortraitFrame({
           {site.coordinates.city} · {site.coordinates.lat}, {site.coordinates.lon}
         </span>
         <span className="font-mono-tabular text-[var(--ink-primary)]" aria-live="off">
-          {istTime} {site.coordinates.utcLabel}
+          {istTime} {formatUtcLabel(site.coordinates.timezone, site.coordinates.utcLabel)}
         </span>
       </div>
     </div>
