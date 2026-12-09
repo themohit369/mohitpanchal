@@ -1,0 +1,747 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  Timestamp,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import {
+  ExperienceRole,
+  ToolCategoryGroup,
+  aboutCopy as defaultAboutCopy,
+  experienceData as defaultExperienceData,
+  homeCopy as defaultHomeCopy,
+  seoConfig as defaultSeoConfig,
+  siteConfig as defaultSiteConfig,
+  toolsStackData as defaultToolsStackData,
+} from '../data/site';
+import {
+  ProjectGroup,
+  ProjectItem,
+  projectGroups as defaultProjectGroups,
+  projectsData as defaultProjectsData,
+} from '../data/projects';
+import { TestimonialItem, testimonialsData as defaultTestimonialsData } from '../data/testimonials';
+import { OWNER_EMAIL, OWNER_EMAILS, OperationType, auth, db, googleProvider, handleFirestoreError } from '../lib/firebase';
+
+export type CmsSectionId =
+  | 'appearance'
+  | 'site'
+  | 'about'
+  | 'experience'
+  | 'projects'
+  | 'testimonials';
+
+export interface CmsAppearance {
+  displayFont: string;
+  bodyFont: string;
+  monoFont: string;
+  logoLight: string;
+  logoDark: string;
+  lightBg: string;
+  darkBg: string;
+  mintAccent: string;
+}
+
+export interface CmsSiteSection {
+  name: string;
+  showSiteName: boolean;
+  siteUrl: string;
+  email: string;
+  mailtoCta: string;
+  phoneDisplay: string;
+  phoneHref: string;
+  locationLines: string[];
+  coordinates: typeof defaultSiteConfig.coordinates;
+  resumeHref: string;
+  contra: typeof defaultSiteConfig.contra;
+  socials: typeof defaultSiteConfig.socials;
+  footerTagline: string[];
+  copyrightLines: string[];
+  homeCopy: typeof defaultHomeCopy;
+  seoHome: typeof defaultSeoConfig.home;
+  gaTrackingId?: string;
+  authorizedOwners?: string[];
+}
+
+export interface CmsAboutSection {
+  aboutCopy: typeof defaultAboutCopy;
+  toolsStackData: ToolCategoryGroup[];
+}
+
+export interface CmsAuditRecord {
+  id: string;
+  sectionId: CmsSectionId;
+  action: 'create' | 'update' | 'reset';
+  summary: string;
+  createdAtMs: number;
+}
+
+export const DEFAULT_APPEARANCE: CmsAppearance = {
+  displayFont: 'Google Sans Flex',
+  bodyFont: 'Google Sans Flex',
+  monoFont: 'SF Mono',
+  logoLight: defaultSiteConfig.logos.light,
+  logoDark: defaultSiteConfig.logos.dark,
+  lightBg: '#D2D5D9',
+  darkBg: '#0D0E11',
+  mintAccent: '#b2ffe1',
+};
+
+export const DEFAULT_SITE_SECTION: CmsSiteSection = {
+  name: defaultSiteConfig.name,
+  showSiteName: defaultSiteConfig.showSiteName,
+  siteUrl: defaultSiteConfig.siteUrl,
+  email: defaultSiteConfig.email,
+  mailtoCta: defaultSiteConfig.mailtoCta,
+  phoneDisplay: defaultSiteConfig.phoneDisplay,
+  phoneHref: defaultSiteConfig.phoneHref,
+  locationLines: [...defaultSiteConfig.locationLines],
+  coordinates: { ...defaultSiteConfig.coordinates },
+  resumeHref: defaultSiteConfig.resumeHref,
+  contra: { ...defaultSiteConfig.contra },
+  socials: defaultSiteConfig.socials.map((s) => ({ ...s })),
+  footerTagline: [...defaultSiteConfig.footerTagline],
+  copyrightLines: [...defaultSiteConfig.copyrightLines],
+  gaTrackingId: defaultSiteConfig.gaTrackingId || '',
+  authorizedOwners: ['mohitp846@gmail.com', 'redshiftculture@gmail.com'],
+  homeCopy: {
+    ...defaultHomeCopy,
+    heroLines: [...defaultHomeCopy.heroLines],
+    aboutTeaser: {
+      ...defaultHomeCopy.aboutTeaser,
+      image: { ...defaultHomeCopy.aboutTeaser.image },
+    },
+    experienceSection: { ...defaultHomeCopy.experienceSection },
+    testimonialsSection: { ...defaultHomeCopy.testimonialsSection },
+  },
+  seoHome: { ...defaultSeoConfig.home },
+};
+
+export const DEFAULT_ABOUT_SECTION: CmsAboutSection = {
+  aboutCopy: {
+    ...defaultAboutCopy,
+    portrait: { ...defaultAboutCopy.portrait },
+    story: {
+      ...defaultAboutCopy.story,
+      paragraphs: [...defaultAboutCopy.story.paragraphs],
+    },
+    experienceSection: { ...defaultAboutCopy.experienceSection },
+    skills: [...defaultAboutCopy.skills],
+    tools: [...defaultAboutCopy.tools],
+    education: { ...defaultAboutCopy.education },
+    book: {
+      ...defaultAboutCopy.book,
+      cover: { ...defaultAboutCopy.book.cover },
+    },
+  },
+  toolsStackData: defaultToolsStackData.map((g) => ({
+    ...g,
+    tools: g.tools.map((t) => ({ ...t })),
+  })),
+};
+
+function stripUndefined<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefined(item)) as unknown as T;
+  }
+  if (value && typeof value === 'object' && !(value instanceof Timestamp)) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== undefined) {
+        out[k] = stripUndefined(v);
+      }
+    }
+    return out as T;
+  }
+  return value;
+}
+
+const SYSTEM_FONTS = new Set([
+  'sf mono',
+  'system-ui',
+  'sans-serif',
+  'monospace',
+  'ui-monospace',
+  'georgia',
+  'times new roman',
+]);
+
+function applyAppearanceToDom(appearance: CmsAppearance) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+
+  const formatStack = (font: string, fallback: string) => {
+    const clean = font.trim() || 'Google Sans Flex';
+    return `"${clean}", ${fallback}`;
+  };
+
+  root.style.setProperty('--font-display', formatStack(appearance.displayFont, '"Google Sans", system-ui, sans-serif'));
+  root.style.setProperty('--font-sans', formatStack(appearance.bodyFont, '"Google Sans", system-ui, sans-serif'));
+  root.style.setProperty(
+    '--font-mono',
+    appearance.monoFont.trim().toLowerCase() === 'sf mono'
+      ? '"SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace'
+      : `"${appearance.monoFont.trim()}", "SF Mono", ui-monospace, monospace`
+  );
+
+  // Inject Google Fonts stylesheet for custom or preset families
+  const familiesToLoad = [appearance.displayFont, appearance.bodyFont, appearance.monoFont]
+    .map((f) => f.trim())
+    .filter((f) => f.length > 0 && !SYSTEM_FONTS.has(f.toLowerCase()));
+
+  const uniqueFamilies = Array.from(new Set(familiesToLoad));
+  let fontLink = document.getElementById('cms-dynamic-fonts') as HTMLLinkElement | null;
+  if (uniqueFamilies.length > 0) {
+    const queryStr = uniqueFamilies
+      .map((name) => {
+        if (name.toLowerCase() === 'google sans flex') {
+          return 'family=Google+Sans+Flex:opsz,wdth,wght@6..144,25..151,100..900';
+        }
+        return `family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@300;400;500;600;700`;
+      })
+      .join('&');
+    const href = `https://fonts.googleapis.com/css2?${queryStr}&display=swap`;
+    if (!fontLink) {
+      fontLink = document.createElement('link');
+      fontLink.id = 'cms-dynamic-fonts';
+      fontLink.rel = 'stylesheet';
+      document.head.appendChild(fontLink);
+    }
+    if (fontLink.href !== href) {
+      fontLink.href = href;
+    }
+  }
+
+  // Override light/dark background & mint accent dynamically
+  let themeStyle = document.getElementById('cms-dynamic-palette') as HTMLStyleElement | null;
+  if (!themeStyle) {
+    themeStyle = document.createElement('style');
+    themeStyle.id = 'cms-dynamic-palette';
+    document.head.appendChild(themeStyle);
+  }
+  const lightBg = /^#[0-9a-fA-F]{6}$/.test(appearance.lightBg) ? appearance.lightBg : '#D2D5D9';
+  const darkBg = /^#[0-9a-fA-F]{6}$/.test(appearance.darkBg) ? appearance.darkBg : '#0D0E11';
+  const mint = /^#[0-9a-fA-F]{6}$/i.test(appearance.mintAccent) ? appearance.mintAccent : '#b2ffe1';
+
+  themeStyle.textContent = `
+    :root {
+      --bg-canvas: ${lightBg};
+      --mint: ${mint};
+      --accent: ${mint};
+    }
+    .dark {
+      --bg-canvas: ${darkBg};
+      --mint: ${mint};
+      --accent: ${mint};
+    }
+  `;
+
+  const isDark = root.classList.contains('dark');
+  root.style.backgroundColor = isDark ? darkBg : lightBg;
+}
+
+interface CmsContextValue {
+  loaded: boolean;
+  appearance: CmsAppearance;
+  site: CmsSiteSection;
+  about: CmsAboutSection;
+  experience: ExperienceRole[];
+  projectGroups: ProjectGroup[];
+  projects: ProjectItem[];
+  testimonials: TestimonialItem[];
+  existsOnServer: Record<CmsSectionId, boolean>;
+  authReady: boolean;
+  user: User | null;
+  isAuthorizedOwner: boolean;
+  authError: string | null;
+  savingSection: CmsSectionId | null;
+  auditEntries: CmsAuditRecord[];
+  signInWithGoogle: () => Promise<boolean>;
+  signOutOwner: () => Promise<void>;
+  saveAppearance: (next: CmsAppearance, summary?: string) => Promise<void>;
+  saveSite: (next: CmsSiteSection, summary?: string) => Promise<void>;
+  saveAbout: (next: CmsAboutSection, summary?: string) => Promise<void>;
+  saveExperience: (roles: ExperienceRole[], summary?: string) => Promise<void>;
+  saveProjects: (groups: ProjectGroup[], items: ProjectItem[], summary?: string) => Promise<void>;
+  saveTestimonials: (items: TestimonialItem[], summary?: string) => Promise<void>;
+  resetSection: (sectionId: CmsSectionId) => Promise<void>;
+  addAuthorizedOwner: (email: string) => Promise<void>;
+  removeAuthorizedOwner: (email: string) => Promise<void>;
+  loadAuditEntries: () => Promise<void>;
+}
+
+const CmsContext = createContext<CmsContextValue | null>(null);
+
+export function CmsProvider({ children }: { children: React.ReactNode }) {
+  const [loaded, setLoaded] = useState(false);
+  const [appearance, setAppearance] = useState<CmsAppearance>(DEFAULT_APPEARANCE);
+  const [site, setSite] = useState<CmsSiteSection>(DEFAULT_SITE_SECTION);
+  const [about, setAbout] = useState<CmsAboutSection>(DEFAULT_ABOUT_SECTION);
+  const [experience, setExperience] = useState<ExperienceRole[]>(defaultExperienceData);
+  const [projectGroups, setProjectGroups] = useState<ProjectGroup[]>(defaultProjectGroups);
+  const [projects, setProjects] = useState<ProjectItem[]>(defaultProjectsData);
+  const [testimonials, setTestimonials] = useState<TestimonialItem[]>(defaultTestimonialsData);
+  const [existsOnServer, setExistsOnServer] = useState<Record<CmsSectionId, boolean>>({
+    appearance: false,
+    site: false,
+    about: false,
+    experience: false,
+    projects: false,
+    testimonials: false,
+  });
+
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [savingSection, setSavingSection] = useState<CmsSectionId | null>(null);
+  const [auditEntries, setAuditEntries] = useState<CmsAuditRecord[]>([]);
+
+  const isAuthorizedOwner = useMemo(() => {
+    if (!user || !user.email) return false;
+    const emailLower = user.email.toLowerCase();
+    const serverOwners = (site.authorizedOwners || []).map((e) => e.toLowerCase());
+    return OWNER_EMAILS.has(emailLower) || serverOwners.includes(emailLower);
+  }, [user, site.authorizedOwners]);
+
+  // Subscribe to Firebase Auth state
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      if (nextUser) {
+        const emailLower = nextUser.email?.toLowerCase() || '';
+        const serverOwners = (site.authorizedOwners || []).map((e) => e.toLowerCase());
+        const isAllowed = OWNER_EMAILS.has(emailLower) || serverOwners.includes(emailLower);
+        if (!isAllowed) {
+          setAuthError(
+            `Access denied for ${nextUser.email || 'this account'}. Strictly locked to authorized owners.`
+          );
+          await signOut(auth);
+          setUser(null);
+          setAuthReady(true);
+          return;
+        }
+        setAuthError(null);
+        setUser(nextUser);
+      } else {
+        setUser(null);
+      }
+      setAuthReady(true);
+    });
+    return () => unsub();
+  }, []);
+
+  // Load all 6 public CMS override docs once cleanly via single-doc getDoc
+  useEffect(() => {
+    let active = true;
+    const sectionIds: CmsSectionId[] = [
+      'appearance',
+      'site',
+      'about',
+      'experience',
+      'projects',
+      'testimonials',
+    ];
+
+    async function fetchAllSections() {
+      const nextExists: Record<CmsSectionId, boolean> = {
+        appearance: false,
+        site: false,
+        about: false,
+        experience: false,
+        projects: false,
+        testimonials: false,
+      };
+
+      await Promise.all(
+        sectionIds.map(async (sectionId) => {
+          const path = `cms_sections/${sectionId}`;
+          try {
+            const snap = await getDoc(doc(db, 'cms_sections', sectionId));
+            if (!active || !snap.exists()) return;
+            nextExists[sectionId] = true;
+            const data = snap.data();
+            if (sectionId === 'appearance') {
+              setAppearance({
+                displayFont: String(data.displayFont || DEFAULT_APPEARANCE.displayFont),
+                bodyFont: String(data.bodyFont || DEFAULT_APPEARANCE.bodyFont),
+                monoFont: String(data.monoFont || DEFAULT_APPEARANCE.monoFont),
+                logoLight: String(data.logoLight || DEFAULT_APPEARANCE.logoLight),
+                logoDark: String(data.logoDark || DEFAULT_APPEARANCE.logoDark),
+                lightBg: String(data.lightBg || DEFAULT_APPEARANCE.lightBg),
+                darkBg: String(data.darkBg || DEFAULT_APPEARANCE.darkBg),
+                mintAccent: String(data.mintAccent || DEFAULT_APPEARANCE.mintAccent),
+              });
+            } else if (sectionId === 'site') {
+              setSite({
+                ...DEFAULT_SITE_SECTION,
+                ...(data as Partial<CmsSiteSection>),
+              });
+            } else if (sectionId === 'about') {
+              setAbout({
+                aboutCopy: {
+                  ...DEFAULT_ABOUT_SECTION.aboutCopy,
+                  ...((data.aboutCopy as Partial<typeof defaultAboutCopy>) || {}),
+                },
+                toolsStackData: Array.isArray(data.toolsStackData)
+                  ? (data.toolsStackData as ToolCategoryGroup[])
+                  : DEFAULT_ABOUT_SECTION.toolsStackData,
+              });
+            } else if (sectionId === 'experience' && Array.isArray(data.roles)) {
+              setExperience(data.roles as ExperienceRole[]);
+            } else if (sectionId === 'projects') {
+              if (Array.isArray(data.groups)) setProjectGroups(data.groups as ProjectGroup[]);
+              if (Array.isArray(data.items)) setProjects(data.items as ProjectItem[]);
+            } else if (sectionId === 'testimonials' && Array.isArray(data.items)) {
+              setTestimonials(data.items as TestimonialItem[]);
+            }
+          } catch (error) {
+            // Permission errors are structured and surfaced; offline/transient errors fail gracefully to defaults
+            if (error instanceof Error && error.message.toLowerCase().includes('permission')) {
+              handleFirestoreError(error, OperationType.GET, path);
+            }
+          }
+        })
+      );
+
+      if (active) {
+        setExistsOnServer(nextExists);
+        setLoaded(true);
+      }
+    }
+
+    void fetchAllSections();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Apply appearance changes immediately to DOM CSS variables & dynamic Google Fonts
+  useEffect(() => {
+    applyAppearanceToDom(appearance);
+  }, [appearance]);
+
+  const signInWithGoogle = useCallback(async () => {
+    setAuthError(null);
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const emailLower = result.user.email?.toLowerCase() || '';
+      if (!OWNER_EMAILS.has(emailLower) || !result.user.emailVerified) {
+        setAuthError(
+          `Access denied for ${result.user.email || 'this account'}. Strictly locked to authorized owners.`
+        );
+        await signOut(auth);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Google Sign-In cancelled or failed.';
+      setAuthError(msg);
+      return false;
+    }
+  }, []);
+
+  const signOutOwner = useCallback(async () => {
+    setAuthError(null);
+    setAuditEntries([]);
+    await signOut(auth);
+  }, []);
+
+  const writeAudit = useCallback(
+    async (sectionId: CmsSectionId, action: 'create' | 'update' | 'reset', summary: string) => {
+      const currentUser = auth.currentUser;
+      if (!currentUser || !currentUser.email || !OWNER_EMAILS.has(currentUser.email.toLowerCase())) return;
+      const entryId = `${Date.now()}-${sectionId}`;
+      const path = `cms_audit/${entryId}`;
+      try {
+        await setDoc(doc(db, 'cms_audit', entryId), {
+          sectionId,
+          action,
+          summary: summary.slice(0, 240),
+          actorUid: currentUser.uid,
+          createdAt: serverTimestamp(),
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, path);
+      }
+    },
+    []
+  );
+
+  const loadAuditEntries = useCallback(async () => {
+    const currentUser = auth.currentUser;
+    if (!currentUser || !currentUser.email || !OWNER_EMAILS.has(currentUser.email.toLowerCase())) return;
+    const path = 'cms_audit';
+    try {
+      const q = query(
+        collection(db, path),
+        where('actorUid', '==', currentUser.uid),
+        limit(25)
+      );
+      const snap = await getDocs(q);
+      const rows: CmsAuditRecord[] = snap.docs
+        .map((d) => {
+          const data = d.data();
+          const ts = data.createdAt as Timestamp | undefined;
+          return {
+            id: d.id,
+            sectionId: data.sectionId as CmsSectionId,
+            action: data.action as 'create' | 'update' | 'reset',
+            summary: String(data.summary || ''),
+            createdAtMs: ts && typeof ts.toMillis === 'function' ? ts.toMillis() : Date.now(),
+          };
+        })
+        .sort((a, b) => b.createdAtMs - a.createdAtMs);
+      setAuditEntries(rows);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  }, []);
+
+  const persistSection = useCallback(
+    async (sectionId: CmsSectionId, payload: Record<string, unknown>, summary: string) => {
+      const currentUser = auth.currentUser;
+      const emailLower = currentUser?.email?.toLowerCase() || '';
+      const serverOwners = (site.authorizedOwners || []).map((e) => e.toLowerCase());
+      const isAllowed = OWNER_EMAILS.has(emailLower) || serverOwners.includes(emailLower);
+      if (!currentUser || !isAllowed) {
+        throw new Error('Unauthorized: Signed-in verified owner required.');
+      }
+
+      setSavingSection(sectionId);
+      const path = `cms_sections/${sectionId}`;
+      const ref = doc(db, 'cms_sections', sectionId);
+      const cleaned = stripUndefined(payload);
+      const alreadyExists = existsOnServer[sectionId];
+
+      try {
+        if (!alreadyExists) {
+          await setDoc(ref, {
+            ...cleaned,
+            updatedByUid: currentUser.uid,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          setExistsOnServer((prev) => ({ ...prev, [sectionId]: true }));
+          await writeAudit(sectionId, 'create', summary);
+        } else {
+          await updateDoc(ref, {
+            ...cleaned,
+            updatedByUid: currentUser.uid,
+            updatedAt: serverTimestamp(),
+          });
+          await writeAudit(sectionId, 'update', summary);
+        }
+        await loadAuditEntries();
+      } catch (error) {
+        handleFirestoreError(
+          error,
+          alreadyExists ? OperationType.UPDATE : OperationType.CREATE,
+          path
+        );
+      } finally {
+        setSavingSection(null);
+      }
+    },
+    [existsOnServer, loadAuditEntries, writeAudit]
+  );
+
+  const saveAppearance = useCallback(
+    async (next: CmsAppearance, summary = 'Updated typography, logos & palette') => {
+      setAppearance(next);
+      await persistSection('appearance', { ...next }, summary);
+    },
+    [persistSection]
+  );
+
+  const saveSite = useCallback(
+    async (next: CmsSiteSection, summary = 'Updated hero, contact & SEO details') => {
+      setSite(next);
+      await persistSection('site', { ...next }, summary);
+    },
+    [persistSection]
+  );
+
+  const saveAbout = useCallback(
+    async (next: CmsAboutSection, summary = 'Updated About page story, skills & book') => {
+      setAbout(next);
+      await persistSection('about', { ...next }, summary);
+    },
+    [persistSection]
+  );
+
+  const saveExperience = useCallback(
+    async (roles: ExperienceRole[], summary = 'Updated career timeline & years') => {
+      setExperience(roles);
+      await persistSection('experience', { roles }, summary);
+    },
+    [persistSection]
+  );
+
+  const saveProjects = useCallback(
+    async (groups: ProjectGroup[], items: ProjectItem[], summary = 'Updated portfolio projects') => {
+      setProjectGroups(groups);
+      setProjects(items);
+      await persistSection('projects', { groups, items }, summary);
+    },
+    [persistSection]
+  );
+
+  const saveTestimonials = useCallback(
+    async (items: TestimonialItem[], summary = 'Updated testimonials carousel') => {
+      setTestimonials(items);
+      await persistSection('testimonials', { items }, summary);
+    },
+    [persistSection]
+  );
+
+  const resetSection = useCallback(
+    async (sectionId: CmsSectionId) => {
+      const currentUser = auth.currentUser;
+      const emailLower = currentUser?.email?.toLowerCase() || '';
+      const serverOwners = (site.authorizedOwners || []).map((e) => e.toLowerCase());
+      const isAllowed = OWNER_EMAILS.has(emailLower) || serverOwners.includes(emailLower);
+      if (!currentUser || !isAllowed) {
+        throw new Error('Unauthorized: Signed-in verified owner required.');
+      }
+      setSavingSection(sectionId);
+      const path = `cms_sections/${sectionId}`;
+      try {
+        if (existsOnServer[sectionId]) {
+          await deleteDoc(doc(db, 'cms_sections', sectionId));
+        }
+        setExistsOnServer((prev) => ({ ...prev, [sectionId]: false }));
+
+        if (sectionId === 'appearance') setAppearance(DEFAULT_APPEARANCE);
+        if (sectionId === 'site') setSite(DEFAULT_SITE_SECTION);
+        if (sectionId === 'about') setAbout(DEFAULT_ABOUT_SECTION);
+        if (sectionId === 'experience') setExperience(defaultExperienceData);
+        if (sectionId === 'projects') {
+          setProjectGroups(defaultProjectGroups);
+          setProjects(defaultProjectsData);
+        }
+        if (sectionId === 'testimonials') setTestimonials(defaultTestimonialsData);
+
+        await writeAudit(sectionId, 'reset', `Reset ${sectionId} section to default code values`);
+        await loadAuditEntries();
+      } catch (error) {
+        handleFirestoreError(error, OperationType.DELETE, path);
+      } finally {
+        setSavingSection(null);
+      }
+    },
+    [existsOnServer, loadAuditEntries, site.authorizedOwners, writeAudit]
+  );
+
+  const addAuthorizedOwner = useCallback(
+    async (newEmail: string) => {
+      const cleaned = newEmail.trim().toLowerCase();
+      if (!cleaned || !cleaned.includes('@')) {
+        throw new Error('Please enter a valid email address.');
+      }
+      const current = site.authorizedOwners || ['mohitp846@gmail.com', 'redshiftculture@gmail.com'];
+      if (current.map((e) => e.toLowerCase()).includes(cleaned)) {
+        throw new Error('This email is already an authorized owner.');
+      }
+      const updatedList = [...current, cleaned];
+      const nextSite = { ...site, authorizedOwners: updatedList };
+      setSite(nextSite);
+      await persistSection('site', nextSite as unknown as Record<string, unknown>, `Added authenticated owner "${cleaned}"`);
+    },
+    [persistSection, site]
+  );
+
+  const removeAuthorizedOwner = useCallback(
+    async (emailToRemove: string) => {
+      const cleaned = emailToRemove.trim().toLowerCase();
+      if (cleaned === OWNER_EMAIL.toLowerCase()) {
+        throw new Error('Cannot delete primary system owner (mohitp846@gmail.com).');
+      }
+      const current = site.authorizedOwners || ['mohitp846@gmail.com', 'redshiftculture@gmail.com'];
+      const updatedList = current.filter((e) => e.toLowerCase() !== cleaned);
+      const nextSite = { ...site, authorizedOwners: updatedList };
+      setSite(nextSite);
+      await persistSection('site', nextSite as unknown as Record<string, unknown>, `Removed authenticated owner "${cleaned}"`);
+    },
+    [persistSection, site]
+  );
+
+  const value = useMemo<CmsContextValue>(
+    () => ({
+      loaded,
+      appearance,
+      site,
+      about,
+      experience,
+      projectGroups,
+      projects,
+      testimonials,
+      existsOnServer,
+      authReady,
+      user,
+      isAuthorizedOwner,
+      authError,
+      savingSection,
+      auditEntries,
+      signInWithGoogle,
+      signOutOwner,
+      saveAppearance,
+      saveSite,
+      saveAbout,
+      saveExperience,
+      saveProjects,
+      saveTestimonials,
+      resetSection,
+      addAuthorizedOwner,
+      removeAuthorizedOwner,
+      loadAuditEntries,
+    }),
+    [
+      loaded,
+      appearance,
+      site,
+      about,
+      experience,
+      projectGroups,
+      projects,
+      testimonials,
+      existsOnServer,
+      authReady,
+      user,
+      isAuthorizedOwner,
+      authError,
+      savingSection,
+      auditEntries,
+      signInWithGoogle,
+      signOutOwner,
+      saveAppearance,
+      saveSite,
+      saveAbout,
+      saveExperience,
+      saveProjects,
+      saveTestimonials,
+      resetSection,
+      addAuthorizedOwner,
+      removeAuthorizedOwner,
+      loadAuditEntries,
+    ]
+  );
+
+  return <CmsContext.Provider value={value}>{children}</CmsContext.Provider>;
+}
+
+export function useCmsContent() {
+  const ctx = useContext(CmsContext);
+  if (!ctx) {
+    throw new Error('useCmsContent must be used inside CmsProvider');
+  }
+  return ctx;
+}

@@ -1,0 +1,241 @@
+import { useMemo, useState } from 'react';
+import { Plus } from 'lucide-react';
+import { useCmsContent } from '../hooks/useCmsContent';
+import { ChamferButton } from './ChamferButton';
+
+export function ExperienceTimeline({
+  kicker,
+  metaRight,
+  heading,
+  body,
+  ctaLabel,
+}: {
+  kicker: string;
+  metaRight: string;
+  heading: string;
+  body: string;
+  ctaLabel: string;
+}) {
+  const { experience, site } = useCmsContent();
+  const firstId = experience[0]?.id || 'default';
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>(() => ({
+    [firstId]: true,
+  }));
+  const [activeId, setActiveId] = useState<string>(firstId);
+
+  const rulerYears = useMemo(() => {
+    if (experience.length === 0) {
+      return [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016];
+    }
+    const minY = Math.min(...experience.map((r) => r.startYear));
+    const maxY = Math.max(...experience.map((r) => r.endYear));
+    const span: number[] = [];
+    for (let y = maxY; y >= minY; y--) {
+      span.push(y);
+    }
+    return span;
+  }, [experience]);
+
+  const allExpanded = experience.length > 0 && experience.every((r) => openIds[r.id]);
+
+  const toggleRole = (id: string) => {
+    setActiveId(id);
+    setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const toggleAll = () => {
+    if (allExpanded) {
+      setOpenIds({});
+    } else {
+      const next: Record<string, boolean> = {};
+      experience.forEach((r) => {
+        next[r.id] = true;
+      });
+      setOpenIds(next);
+    }
+  };
+
+  const activeRole = experience.find((r) => r.id === activeId) || experience[0];
+
+  return (
+    <section className="border-t border-[var(--border-hairline)] py-[var(--section-py)]">
+      <div className="site-shell">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
+          <span className="mono-label text-[var(--ink-primary)]">{kicker}</span>
+          <span className="mono-label text-[var(--ink-secondary)]">{metaRight}</span>
+        </div>
+
+        <div className="site-grid gap-y-12">
+          {/* Left Sticky Header + Vertical Year Ruler */}
+          <div className="col-span-4 sm:col-span-8 lg:col-span-4">
+            <div className="lg:sticky lg:top-24">
+              <h2
+                className="font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[var(--ink-primary)]"
+                data-spec="experience-heading"
+              >
+                {heading}
+              </h2>
+              <p className="mt-4 text-[16px] leading-[1.55] text-[var(--ink-secondary)]">{body}</p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <ChamferButton
+                  href={site.resumeHref}
+                  external
+                  variant="primary"
+                  size="md"
+                  icon="arrow-up-right"
+                >
+                  {ctaLabel}
+                </ChamferButton>
+                <button
+                  type="button"
+                  onClick={toggleAll}
+                  className="cursor-pointer border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2.5 mono-label text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
+                >
+                  {allExpanded ? 'Collapse all' : 'Expand all'}
+                </button>
+              </div>
+
+              {/* Dynamic Vertical Year Ruler */}
+              {activeRole && (
+                <div
+                  className="mt-10 hidden border-l border-[var(--border-hairline)] pl-4 lg:block"
+                  aria-label="Career year span ruler"
+                >
+                  <div className="flex flex-col gap-1.5">
+                    {rulerYears.map((yr) => {
+                      const inActiveSpan = yr >= activeRole.startYear && yr <= activeRole.endYear;
+                      return (
+                        <div key={yr} className="flex items-center gap-3">
+                          <span
+                            className={`h-[1px] transition-all duration-200 ${
+                              inActiveSpan
+                                ? 'w-5 bg-[var(--ink-primary)]'
+                                : 'w-2 bg-[var(--border-hairline)]'
+                            }`}
+                          />
+                          <span
+                            className={`font-mono-tabular text-[11.5px] transition-colors ${
+                              inActiveSpan
+                                ? 'font-medium text-[var(--ink-primary)]'
+                                : 'text-[var(--ink-tertiary)]'
+                            }`}
+                          >
+                            {yr}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right Column: Accordion Rows */}
+          <div className="col-span-4 sm:col-span-8 lg:col-span-7 lg:col-start-6">
+            <p className="mb-3 mono-label text-[var(--ink-tertiary)]">
+              Select a role to view details
+            </p>
+            <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+              {experience.map((role) => {
+                const isOpen = Boolean(openIds[role.id]);
+                return (
+                  <div
+                    key={role.id}
+                    onMouseEnter={() => setActiveId(role.id)}
+                    className="py-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleRole(role.id)}
+                      aria-expanded={isOpen}
+                      aria-controls={`exp-panel-${role.id}`}
+                      className="group flex w-full cursor-pointer items-start justify-between gap-4 py-5 text-left"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span className="font-mono-tabular text-[12px] text-[var(--ink-secondary)]">
+                            {role.period}
+                          </span>
+                          {role.location && (
+                            <span className="mono-label text-[var(--ink-tertiary)]">
+                              · {role.location}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)] sm:text-2xl">
+                          {role.role}
+                        </h3>
+                        <p className="text-[15px] text-[var(--ink-secondary)]">{role.company}</p>
+                      </div>
+
+                      <span
+                        className={`mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center border transition-all duration-200 ${
+                          isOpen
+                            ? 'border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--accent-fg)]'
+                            : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] group-hover:border-[var(--border-strong)]'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <Plus
+                          className={`h-4 w-4 transition-transform duration-200 ${
+                            isOpen ? 'rotate-45' : 'rotate-0'
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <div
+                        id={`exp-panel-${role.id}`}
+                        className="animate-mp-fade pb-6 pr-2 sm:pr-10"
+                      >
+                        <ul className="space-y-2.5 text-[15.5px] leading-[1.55] text-[var(--ink-secondary)]">
+                          {role.highlights.map((hl, idx) => (
+                            <li key={idx} className="flex items-start gap-3">
+                              <span
+                                className="mt-2.5 h-1 w-1 shrink-0 bg-[var(--ink-primary)]"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {hl.lead &&
+                                  (hl.href ? (
+                                    <a
+                                      href={hl.href}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="editorial-link font-medium text-[var(--ink-primary)]"
+                                    >
+                                      {hl.lead}
+                                    </a>
+                                  ) : (
+                                    <strong className="font-medium text-[var(--ink-primary)]">
+                                      {hl.lead}
+                                    </strong>
+                                  ))}
+                                {hl.lead ? ' ' : ''}
+                                {hl.text}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {role.tools && (
+                          <div className="mt-4 border-t border-[var(--border-hairline)] pt-3">
+                            <span className="mono-label text-[var(--ink-tertiary)]">Tools: </span>
+                            <span className="mono-label text-[var(--ink-secondary)]">{role.tools}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

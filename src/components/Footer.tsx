@@ -1,0 +1,193 @@
+import React, { useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowUp, Mail } from 'lucide-react';
+import { siteConfig as defaultSiteConfig } from '../data/site';
+import { useCmsContent } from '../hooks/useCmsContent';
+import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
+import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
+import { ChamferButton, EditorialLink } from './ChamferButton';
+import { MarqueeBand } from './MarqueeBand';
+
+export function Footer() {
+  const istTime = useIstClock();
+  const navigate = useNavigate();
+  const { site } = useCmsContent();
+  const { wcag, toggleMotion, setA11yOpen, copyText, scrollToTarget } = usePortfolioState();
+  const copyrightTapsRef = useRef<number[]>([]);
+
+  const motionEnabled = !wcag.reducedMotion;
+  const emailParts = site.email.split('@');
+
+  const handleStealthCopyrightClick = (e: React.MouseEvent) => {
+    if (e.shiftKey) {
+      navigate(SECRET_DASHBOARD_PATH);
+      return;
+    }
+    const now = Date.now();
+    const recent = [...copyrightTapsRef.current.filter((t) => now - t < 2200), now];
+    copyrightTapsRef.current = recent;
+    if (recent.length >= 5) {
+      copyrightTapsRef.current = [];
+      navigate(SECRET_DASHBOARD_PATH);
+    }
+  };
+
+  return (
+    <footer id="contact" className="mt-16 border-t border-[var(--border-hairline)]">
+      {/* CTA Marquee Band */}
+      <MarqueeBand
+        text={site.homeCopy.contactMarquee}
+        separator="↗"
+        href={site.mailtoCta}
+        ariaLabel={site.homeCopy.contactMarquee}
+      />
+
+      {/* Main Contact & Location Grid */}
+      <div className="site-shell py-14 sm:py-20">
+        <div className="site-grid gap-y-12">
+          {/* Left column: Location only */}
+          <div className="col-span-4 space-y-10 sm:col-span-8 lg:col-span-4">
+            <div>
+              <p className="mono-label text-[var(--ink-tertiary)]">/ Location</p>
+              <div className="mt-3 space-y-0.5 text-[16px] text-[var(--ink-primary)]">
+                {site.locationLines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+              <p className="mt-2 font-mono-tabular text-[12px] text-[var(--ink-secondary)]">
+                {site.coordinates.lat}, {site.coordinates.lon} · {istTime} {site.coordinates.utcLabel}
+              </p>
+            </div>
+          </div>
+
+          {/* Right column: Big CTA + Single Chamfered Email Button (no image) + Numbered Socials */}
+          <div className="col-span-4 flex flex-col justify-between gap-10 sm:col-span-8 lg:col-span-7 lg:col-start-6">
+            <div>
+              <h2
+                className="font-display text-[clamp(2.4rem,5.2vw,4.75rem)] font-medium leading-[0.98] tracking-[-0.035em] text-[var(--ink-primary)]"
+                data-spec="footer-cta-heading"
+              >
+                {site.homeCopy.contactHeading}
+              </h2>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <ChamferButton href={site.mailtoCta} variant="primary" size="lg" icon="arrow-up-right">
+                  {site.homeCopy.contactCta}
+                </ChamferButton>
+                <ChamferButton
+                  href={site.contra.href}
+                  external
+                  variant="secondary"
+                  size="lg"
+                  icon="arrow-up-right"
+                >
+                  {site.contra.label}
+                </ChamferButton>
+              </div>
+
+              {/* Single Email Chamfered Button (no image) */}
+              <div className="mt-7">
+                <button
+                  type="button"
+                  onClick={() => copyText(site.email, `Copied ${site.email}`)}
+                  title="Click to copy email address"
+                  className="chamfer-btn group inline-flex max-w-full cursor-pointer items-center gap-3 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2.5 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-[var(--ink-tertiary)] transition-colors group-hover:text-[var(--ink-primary)]" />
+                  <span className="truncate font-mono-tabular text-[13px] text-[var(--ink-primary)]">
+                    <span>{emailParts[0]}</span>
+                    <span className="text-[var(--ink-tertiary)]">@</span>
+                    <span>{emailParts[1] || ''}</span>
+                  </span>
+                  <span className="ml-2 hidden border-l border-[var(--border-hairline)] pl-3 mono-label text-[var(--ink-tertiary)] group-hover:text-[var(--ink-primary)] sm:inline">
+                    Click to copy
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Numbered Socials 01-05 + 06 Laws of UX */}
+            <div className="border-t border-[var(--border-hairline)] pt-6">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+                {site.socials.map((item) => (
+                  <a
+                    key={`${item.index}-${item.label}`}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
+                  >
+                    <span className="editorial-link text-[14.5px] text-[var(--ink-primary)]">
+                      {item.label}
+                    </span>
+                    <span className="mono-label text-[var(--ink-tertiary)]">{item.index}</span>
+                  </a>
+                ))}
+                <Link
+                  to={defaultSiteConfig.extraFooterRoute.href}
+                  className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
+                >
+                  <span className="editorial-link text-[14.5px] text-[var(--ink-primary)]">
+                    {defaultSiteConfig.extraFooterRoute.label}
+                  </span>
+                  <span className="mono-label text-[var(--ink-tertiary)]">
+                    {defaultSiteConfig.extraFooterRoute.index}
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Metadata & Controls Bar */}
+        <div className="mt-14 flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mono-label text-[var(--ink-secondary)]">
+            <span>
+              {site.footerTagline[0]} · {site.footerTagline[1]}
+            </span>
+            <span aria-hidden="true">/</span>
+            <span onClick={handleStealthCopyrightClick} className="select-none">
+              {site.copyrightLines[0]} {site.copyrightLines[1]}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <button
+              type="button"
+              onClick={toggleMotion}
+              aria-pressed={motionEnabled}
+              className="cursor-pointer mono-label text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--ink-secondary)]"
+            >
+              motion: {motionEnabled ? 'on' : 'off'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setA11yOpen(true)}
+              className="editorial-link cursor-pointer mono-label text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            >
+              Accessibility
+            </button>
+
+            <EditorialLink to="/analytics" className="mono-label text-[var(--ink-secondary)]">
+              Analytics
+            </EditorialLink>
+
+            <EditorialLink to={SECRET_DASHBOARD_PATH} className="mono-label text-[var(--ink-secondary)]">
+              Vault
+            </EditorialLink>
+
+            <button
+              type="button"
+              onClick={() => scrollToTarget(0)}
+              className="inline-flex cursor-pointer items-center gap-1.5 mono-label text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
+            >
+              <span>Back to top</span>
+              <ArrowUp className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
