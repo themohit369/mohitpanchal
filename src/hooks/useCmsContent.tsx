@@ -122,7 +122,7 @@ export const DEFAULT_SITE_SECTION: CmsSiteSection = {
   footerTagline: [...defaultSiteConfig.footerTagline],
   copyrightLines: [...defaultSiteConfig.copyrightLines],
   gaTrackingId: defaultSiteConfig.gaTrackingId || '',
-  authorizedOwners: ['mohitp846@gmail.com', 'redshiftculture@gmail.com'],
+  authorizedOwners: ['mohitp846@gmail.com'],
   homeCopy: {
     ...defaultHomeCopy,
     heroLines: [...defaultHomeCopy.heroLines],
@@ -679,7 +679,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
       if (!cleaned || !cleaned.includes('@')) {
         throw new Error('Please enter a valid email address.');
       }
-      const current = site.authorizedOwners || ['mohitp846@gmail.com', 'redshiftculture@gmail.com'];
+      const current = site.authorizedOwners || ['mohitp846@gmail.com'];
       if (current.map((e) => e.toLowerCase()).includes(cleaned)) {
         throw new Error('This email is already an authorized owner.');
       }
@@ -697,7 +697,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
       if (cleaned === OWNER_EMAIL.toLowerCase()) {
         throw new Error('Cannot delete primary system owner (mohitp846@gmail.com).');
       }
-      const current = site.authorizedOwners || ['mohitp846@gmail.com', 'redshiftculture@gmail.com'];
+      const current = site.authorizedOwners || ['mohitp846@gmail.com'];
       const updatedList = current.filter((e) => e.toLowerCase() !== cleaned);
       const nextSite = { ...site, authorizedOwners: updatedList };
       setSite(nextSite);

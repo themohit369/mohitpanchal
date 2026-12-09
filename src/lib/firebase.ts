@@ -4,7 +4,7 @@ import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export const OWNER_EMAIL = 'mohitp846@gmail.com';
-export const OWNER_EMAILS = new Set(['mohitp846@gmail.com', 'redshiftculture@gmail.com']);
+export const OWNER_EMAILS = new Set(['mohitp846@gmail.com']);
 export const SECRET_DASHBOARD_PATH = '/vault-369';
 
 const app = initializeApp({

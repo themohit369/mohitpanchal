@@ -281,7 +281,7 @@ export function OwnerDashboardPage() {
             Studio Vault — Authorized Access Only
           </h1>
           <p className="mt-2 text-[15px] leading-[1.55] text-[var(--ink-secondary)]">
-            This dashboard is strictly locked to Mohit Panchal&apos;s authorized Google accounts (`mohitp846@gmail.com` / `redshiftculture@gmail.com`).
+            This dashboard is strictly locked to Mohit Panchal&apos;s authorized Google account (`mohitp846@gmail.com`).
           </p>
 
           {authError && (
@@ -312,7 +312,7 @@ export function OwnerDashboardPage() {
 
   const authorizedOwnersList = draftSite.authorizedOwners && draftSite.authorizedOwners.length > 0
     ? draftSite.authorizedOwners
-    : ['mohitp846@gmail.com', 'redshiftculture@gmail.com'];
+    : ['mohitp846@gmail.com'];
 
   const tabs: { id: TabId; label: string }[] = [
     { id: 'appearance', label: '01 · Fonts, Colors & Logo' },
