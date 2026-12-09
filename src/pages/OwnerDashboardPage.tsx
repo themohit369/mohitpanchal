@@ -857,6 +857,78 @@ export function OwnerDashboardPage() {
                       }))
                     }
                   />
+                  {/* Hero Portrait Image */}
+                  <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                    <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                      <span className="mono-label text-[var(--ink-primary)]">
+                        Hero Portrait Image
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadImage(draftSite.homeCopy.aboutTeaser.image.src, 'mohit-panchal-hero.png')}
+                          className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-1 mono-label hover:border-[var(--border-strong)]"
+                        >
+                          <Download className="h-3 w-3" /> Download
+                        </button>
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-2.5 py-1 mono-label hover:border-[var(--border-strong)]">
+                          <Upload className="h-3 w-3" />
+                          <span>Upload</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const reader = new FileReader();
+                              reader.onload = () => {
+                                const base64 = reader.result as string;
+                                setDraftSite((s) => ({
+                                  ...s,
+                                  homeCopy: {
+                                    ...s.homeCopy,
+                                    aboutTeaser: {
+                                      ...s.homeCopy.aboutTeaser,
+                                      image: { ...s.homeCopy.aboutTeaser.image, src: base64, srcSm: base64 },
+                                    },
+                                  },
+                                }));
+                                showToast('Hero portrait uploaded & previous replaced');
+                              };
+                              reader.readAsDataURL(file);
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex items-center gap-4">
+                      <div className="h-20 w-16 shrink-0 overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+                        <img
+                          src={draftSite.homeCopy.aboutTeaser.image.src}
+                          alt="Hero portrait preview"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={draftSite.homeCopy.aboutTeaser.image.src}
+                        onChange={(e) =>
+                          setDraftSite((s) => ({
+                            ...s,
+                            homeCopy: {
+                              ...s.homeCopy,
+                              aboutTeaser: {
+                                ...s.homeCopy.aboutTeaser,
+                                image: { ...s.homeCopy.aboutTeaser.image, src: e.target.value, srcSm: e.target.value },
+                              },
+                            },
+                          }))
+                        }
+                        className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[12.5px] text-[var(--ink-primary)]"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
