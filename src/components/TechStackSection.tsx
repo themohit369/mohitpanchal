@@ -20,7 +20,14 @@ function getToolGlyph(name: string, groupIndex: string) {
     return PenTool;
   }
   if (lower.includes('react') || lower.includes('html') || lower.includes('css')) return Code2;
-  if (lower.includes('ai')) return Sparkles;
+  if (
+    lower.includes('ai') ||
+    lower.includes('claude') ||
+    lower.includes('gemini') ||
+    lower.includes('chatgpt') ||
+    lower.includes('muse')
+  )
+    return Sparkles;
   if (lower.includes('design system')) return Layers;
   if (lower.includes('accessibility') || lower.includes('wcag')) return Compass;
   if (groupIndex === '02') return Blocks;
@@ -154,7 +161,7 @@ export function TechStackSection() {
                     const inner = (
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-start gap-3">
-                          <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-150 group-hover:border-[var(--ink-primary)] group-hover:bg-[var(--accent)] group-hover:text-[var(--accent-fg)]">
+                          <span className="mt-0.5 inline-flex shrink-0 items-center justify-center text-[var(--ink-primary)]">
                             <Icon className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0">

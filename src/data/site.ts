@@ -387,9 +387,19 @@ export const toolsStackData: ToolCategoryGroup[] = [
     index: '03',
     name: 'Workflow',
     tools: [
-      { name: 'AI-assisted workflows' },
       { name: 'Design Systems' },
       { name: 'WCAG Accessibility' },
+    ],
+  },
+  {
+    index: '04',
+    name: 'AI Tools',
+    tools: [
+      { name: 'Claude', href: 'https://claude.ai' },
+      { name: 'Gemini', href: 'https://gemini.google.com' },
+      { name: 'ChatGPT', href: 'https://chatgpt.com' },
+      { name: 'Muse', href: 'https://muse.ai' },
+      { name: 'Google AI Studio', href: 'https://aistudio.google.com' },
     ],
   },
 ];
