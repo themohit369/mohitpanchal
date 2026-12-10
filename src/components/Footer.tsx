@@ -130,17 +130,32 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
                   >
-                    <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
+                    <span className="inline-flex items-baseline gap-1.5 text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
                       {item.label}
+                      <span
+                        aria-hidden="true"
+                        className="text-[11px] leading-none opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      >
+                        ↗
+                      </span>
                     </span>
                     <span className="mono-label text-[var(--ink-tertiary)]">{String(i + 1).padStart(2, '0')}</span>
                   </a>
                 ))}
                 {(site.extraFooterLinks ?? []).map((item, i) => {
                   const num = String(footerSocials.length + i + 1).padStart(2, '0');
+                  // Page links get a plain right arrow on hover; external
+                  // page links get the top-right arrow, like the socials.
+                  const arrow = item.isInternal ? '→' : '↗';
                   const label = (
-                    <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
+                    <span className="inline-flex items-baseline gap-1.5 text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
                       {item.label}
+                      <span
+                        aria-hidden="true"
+                        className="text-[11px] leading-none opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      >
+                        {arrow}
+                      </span>
                     </span>
                   );
                   const number = <span className="mono-label text-[var(--ink-tertiary)]">{num}</span>;
@@ -178,6 +193,30 @@ export function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link
+              to="/legal-notice"
+              className="group inline-flex cursor-pointer items-baseline gap-1.5 mono-label text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
+            >
+              Legal Notice
+              <span
+                aria-hidden="true"
+                className="text-[10px] leading-none opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              >
+                →
+              </span>
+            </Link>
+            <Link
+              to="/privacy-policy"
+              className="group inline-flex cursor-pointer items-baseline gap-1.5 mono-label text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
+            >
+              Privacy Policy
+              <span
+                aria-hidden="true"
+                className="text-[10px] leading-none opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              >
+                →
+              </span>
+            </Link>
             <button
               type="button"
               onClick={() => setA11yOpen(true)}

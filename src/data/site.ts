@@ -90,8 +90,6 @@ export const siteConfig = {
     { label: 'Laws of UX', index: '06', href: '/laws-of-ux', isInternal: true },
     { label: 'Resume', index: '07', href: '/resume', isInternal: true },
     { label: 'Atomic Design', index: '08', href: '/atomic-design', isInternal: true },
-    { label: 'Legal Notice', index: '09', href: '/legal-notice', isInternal: true },
-    { label: 'Privacy Policy', index: '10', href: '/privacy-policy', isInternal: true },
   ] as SocialLink[],
   extraFooterRoute: {
     label: 'Laws of UX',
