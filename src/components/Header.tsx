@@ -6,7 +6,7 @@ import { usePortfolioState } from '../hooks/usePortfolioState';
 import { AmbientSound } from './AmbientSound';
 import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
 
-type NavKey = 'start' | 'work' | 'about' | 'stack' | 'laws' | 'resume' | 'contact';
+type NavKey = 'start' | 'work' | 'about' | 'stack' | 'resume' | 'contact';
 
 export function Header() {
   const { pathname } = useLocation();
@@ -58,10 +58,6 @@ export function Header() {
         setActiveSection('about');
         return;
       }
-      if (pathname.startsWith('/laws-of-ux')) {
-        setActiveSection('laws');
-        return;
-      }
       if (pathname.startsWith('/resume')) {
         setActiveSection('resume');
         return;
@@ -96,31 +92,23 @@ export function Header() {
   }, [pathname]);
 
   const handleNavClick = (key: NavKey, href: string, sectionId?: string) => {
-    const wasMenuOpen = mobileOpen;
     setMobileOpen(false);
-    // Scroll helper: while the mobile menu is open, Lenis is stopped by the
-    // scroll lock — and Lenis drops scrollTo outright while stopped, so a
-    // scroll fired synchronously here never happens (the page stays put,
-    // e.g. mid-Work). Defer past the menu-close restart — the same 80ms
-    // settle delay the hash effect in App.tsx uses.
-    const scroll = (target: string | number, offset: number) => {
-      if (wasMenuOpen) window.setTimeout(() => scrollToTarget(target, offset), 80);
-      else scrollToTarget(target, offset);
-    };
+    // scrollToTarget waits (via rAF) for Lenis to restart after the
+    // menu-close scroll lock releases, so no fixed delay is needed here.
     if (key === 'start') {
       if (pathname === '/') {
-        scroll(0, 0);
+        scrollToTarget(0, 0);
       } else {
         navigate('/');
       }
       return;
     }
     if (sectionId && pathname === '/') {
-      scroll(`#${sectionId}`, -64);
+      scrollToTarget(`#${sectionId}`, -64);
       return;
     }
     if (sectionId && key === 'contact') {
-      scroll(`#${sectionId}`, -24);
+      scrollToTarget(`#${sectionId}`, -24);
       return;
     }
     navigate(href);
@@ -130,7 +118,6 @@ export function Header() {
     { key: 'work', label: 'Work', href: '/work', sectionId: pathname === '/' ? 'selected-work' : undefined },
     { key: 'about', label: 'About', href: '/about', sectionId: pathname === '/' ? 'about-teaser' : undefined },
     { key: 'stack', label: 'Tech Stack', href: '/#tech-stack', sectionId: pathname === '/' ? 'tech-stack' : undefined },
-    { key: 'laws', label: 'Laws of UX', href: '/laws-of-ux' },
     { key: 'contact', label: 'Contact', href: '#contact', sectionId: 'contact' },
   ];
 
@@ -139,7 +126,6 @@ export function Header() {
     { key: 'work', label: 'WORK', href: '/work', sectionId: pathname === '/' ? 'selected-work' : undefined },
     { key: 'about', label: 'ABOUT', href: '/about', sectionId: pathname === '/' ? 'about-teaser' : undefined },
     { key: 'stack', label: 'TECH STACK', href: '/#tech-stack', sectionId: pathname === '/' ? 'tech-stack' : undefined },
-    { key: 'laws', label: 'LAWS OF UX', href: '/laws-of-ux' },
     { key: 'resume', label: 'RESUME', href: '/resume' },
     { key: 'contact', label: 'CONTACT', href: '#contact', sectionId: 'contact' },
   ];

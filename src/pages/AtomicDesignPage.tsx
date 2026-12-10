@@ -1,15 +1,13 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, BookOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
   atomicChapters,
-  atomicIntro,
   atomicMapping,
   atomicPrinciples,
-  atomicQuote,
   atomicStages,
 } from '../data/atomicDesign';
 import { useSeoHead } from '../hooks/usePortfolioState';
-import { RevealLines } from '../components/Reveal';
 import { ChamferButton } from '../components/ChamferButton';
 
 export function AtomicDesignPage() {
@@ -25,46 +23,75 @@ export function AtomicDesignPage() {
   const activeStage = atomicStages.find((s) => s.id === stageId) || atomicStages[0];
 
   return (
-    <div className="animate-mp-route py-12 sm:py-16">
+    <div className="animate-mp-route py-10 sm:py-14">
       <div className="site-shell">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
-          <span className="mono-label text-[var(--ink-primary)]">/07 · Atomic Design</span>
-          <span className="mono-label text-[var(--ink-secondary)]">
-            5 Stages · 5 Chapters · 5 Principles
+        {/* Top bar — Back to Portfolio / Brad Frost label (no Export button) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 mono-label text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+          >
+            <ArrowUpLeft className="h-3.5 w-3.5" />
+            <span>Back to Portfolio</span>
+          </Link>
+          <span className="mono-label text-[var(--ink-tertiary)]">
+            Brad Frost · Atomic Design Manual
           </span>
         </div>
 
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
-            <RevealLines
-              as="h1"
-              lines={['Atomic Design.']}
-              className="font-display text-[clamp(2.5rem,5.5vw,4.9rem)] font-medium leading-[0.96] tracking-[-0.036em] text-[var(--ink-primary)]"
-              dataSpec="atomic-heading"
-            />
-            <p className="mt-4 max-w-2xl text-[17px] leading-[1.55] text-[var(--ink-secondary)]">
-              {atomicIntro}
-            </p>
+        {/* Hero */}
+        <p className="mt-10 mono-label text-[var(--ink-tertiary)]">
+          <span className="text-[var(--available-green)]">/07</span>{' '}
+          Design Systems &amp; Architecture Methodology
+        </p>
+        <h1 className="mt-4 font-display text-[clamp(2.5rem,5.5vw,4.5rem)] font-medium leading-[0.98] tracking-[-0.035em] text-[var(--ink-primary)]">
+          Atomic Design
+          <br />
+          Methodology &amp; Manual
+        </h1>
+        <p className="mt-5 max-w-2xl text-[16px] leading-[1.55] text-[var(--ink-secondary)] sm:text-[17px]">
+          Crafting modular, living design systems from the atomic level up — not as isolated
+          canvas pages, but as hierarchical user interface ecosystems.
+        </p>
+
+        {/* Attribution card */}
+        <div className="mt-10 rounded-lg border border-[var(--border-hairline)] bg-white p-5 shadow-[0_1px_2px_rgba(33,34,36,0.06)] sm:p-6 dark:bg-[var(--bg-elevated)] dark:shadow-none">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[var(--accent)] text-[var(--accent-fg)]">
+                <BookOpen className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="mono-label text-[var(--ink-tertiary)]">
+                  Foundational Attribution &amp; Credits
+                </p>
+                <h2 className="mt-1 font-display text-[19px] font-medium leading-[1.2] tracking-[-0.01em] text-[var(--ink-primary)]">
+                  Original Work by Brad Frost (2016)
+                </h2>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <ChamferButton
+                href="https://atomicdesign.bradfrost.com/"
+                external
+                variant="secondary"
+                size="sm"
+                icon="arrow-up-right"
+              >
+                Read Original Book Free
+              </ChamferButton>
+              <ChamferButton
+                href="https://bradfrost.com/"
+                external
+                variant="secondary"
+                size="sm"
+                icon="arrow-up-right"
+              >
+                bradfrost.com
+              </ChamferButton>
+            </div>
           </div>
-        </div>
-
-        {/* Brad Frost quote */}
-        <blockquote className="mt-8 border-l-2 border-[var(--accent)] pl-5">
-          <p className="max-w-3xl text-[19px] font-medium leading-[1.45] text-[var(--ink-primary)]">
-            &ldquo;{atomicQuote.text}&rdquo;
-          </p>
-          <p className="mt-2 mono-label text-[var(--ink-tertiary)]">— {atomicQuote.credit}</p>
-        </blockquote>
-
-        {/* Attribution & source buttons (no export option — the PDF comes later) */}
-        <div className="mt-10 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-8">
-          <p className="mono-label text-[var(--ink-tertiary)]">
-            Foundational Attribution &amp; Credits
-          </p>
-          <h2 className="mt-3 font-display text-[clamp(1.5rem,2.5vw,2rem)] font-medium leading-[1.1] tracking-[-0.02em] text-[var(--ink-primary)]">
-            Original Work by Brad Frost (2016)
-          </h2>
-          <p className="mt-3 max-w-3xl text-[15.5px] leading-[1.6] text-[var(--ink-secondary)]">
+          <p className="mt-4 border-t border-[var(--border-hairline)] pt-4 text-[15px] leading-[1.6] text-[var(--ink-secondary)]">
             All core methodology, chemical terminology, and structural principles originate from
             Brad Frost&rsquo;s book &ldquo;Atomic Design&rdquo;. This guide is an editorial study
             guide and interactive systems translation curated by Mohit Panchal for product
@@ -74,48 +101,32 @@ export function AtomicDesignPage() {
             License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) ·
             Curator: Mohit Panchal · 10+ Years UI/UX Craft
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ChamferButton
-              href="https://atomicdesign.bradfrost.com/"
-              external
-              variant="primary"
-              size="md"
-              icon="arrow-up-right"
-            >
-              Read Original Book Free
-            </ChamferButton>
-            <ChamferButton
-              href="https://bradfrost.com/"
-              external
-              variant="secondary"
-              size="md"
-              icon="arrow-up-right"
-            >
-              bradfrost.com
-            </ChamferButton>
-          </div>
         </div>
 
         {/* Interactive Experience — The 5 Atomic Stages */}
-        <section className="mt-16">
+        <section className="mt-12 sm:mt-14">
           <p className="mono-label text-[var(--ink-tertiary)]">Interactive Experience</p>
-          <h2 className="mt-2 font-display text-[clamp(1.8rem,3.5vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--ink-primary)]">
+          <h2 className="mt-2 font-display text-[clamp(1.6rem,3vw,2.25rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--ink-primary)]">
             The 5 Atomic Stages in Living Color
           </h2>
-          <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-[var(--ink-secondary)]">
+          <p className="mt-3 max-w-2xl text-[15.5px] leading-[1.55] text-[var(--ink-secondary)]">
             Step through Atoms, Molecules, Organisms, Templates, and Pages to witness a modern
             interface assemble itself from foundational design tokens into production
             deliverables.
           </p>
 
+          <p className="mt-8 mono-label text-[var(--ink-primary)]">
+            Interactive Architecture Simulator
+          </p>
+
           {/* Stage selector */}
-          <div className="mt-8 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {atomicStages.map((stage) => (
               <button
                 key={stage.id}
                 type="button"
                 onClick={() => setStageId(stage.id)}
-                className={`cursor-pointer border px-4 py-2 mono-label transition-colors ${
+                className={`cursor-pointer border px-3.5 py-2 mono-label transition-colors ${
                   stageId === stage.id
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -127,31 +138,34 @@ export function AtomicDesignPage() {
           </div>
 
           {/* Active stage detail */}
-          <div className="mt-8 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-10">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
+          <div className="mt-6 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-8">
+            <p className="mono-label text-[var(--ink-tertiary)]">
+              The 5 Atomic Stages in Action
+            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
               <span className="mono-label text-[var(--ink-tertiary)]">
                 Stage {activeStage.index} · {activeStage.kicker}
               </span>
               <span className="mono-label text-[var(--ink-secondary)]">{activeStage.name}</span>
             </div>
 
-            <h3 className="mt-5 font-display text-[clamp(2rem,3.5vw,3rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[var(--ink-primary)]">
+            <h3 className="mt-5 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[var(--ink-primary)]">
               {activeStage.name}
             </h3>
-            <p className="mt-4 text-[19px] font-medium leading-[1.45] text-[var(--ink-primary)]">
+            <p className="mt-3 text-[17px] font-medium leading-[1.45] text-[var(--ink-primary)]">
               {activeStage.definition}
             </p>
 
-            <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="border-t border-[var(--border-hairline)] pt-4">
                 <p className="mono-label text-[var(--ink-primary)]">Chemistry Analogy</p>
-                <p className="mt-2 text-[15px] leading-[1.6] text-[var(--ink-secondary)]">
+                <p className="mt-2 text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
                   {activeStage.chemistry}
                 </p>
               </div>
               <div className="border-t border-[var(--border-hairline)] pt-4">
                 <p className="mono-label text-[var(--ink-primary)]">UI Definition</p>
-                <p className="mt-2 text-[15px] leading-[1.6] text-[var(--ink-secondary)]">
+                <p className="mt-2 text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
                   {activeStage.uiDefinition}
                 </p>
               </div>
@@ -159,36 +173,74 @@ export function AtomicDesignPage() {
                 <p className="mono-label text-[var(--ink-primary)]">
                   Mohit&rsquo;s Systems Lens
                 </p>
-                <p className="mt-2 text-[15px] leading-[1.6] text-[var(--ink-secondary)]">
+                <p className="mt-2 text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
                   {activeStage.lens}
                 </p>
               </div>
               <div className="border-t border-[var(--border-hairline)] pt-4">
                 <p className="mono-label text-[var(--ink-primary)]">Key Principle</p>
-                <p className="mt-2 text-[15px] leading-[1.6] text-[var(--ink-secondary)]">
+                <p className="mt-2 text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
                   {activeStage.principle}
                 </p>
               </div>
             </div>
 
+            {/* Live render output — token swatches + primitive button (Atoms) */}
+            {activeStage.id === 'atoms' && (
+              <div className="mt-6 border-t border-[var(--border-hairline)] pt-5">
+                <p className="mono-label text-[var(--ink-tertiary)]">
+                  Live Render Output · Interactive Component Preview
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-5">
+                  <span className="inline-flex items-center gap-2 font-mono-tabular text-[12.5px] text-[var(--ink-secondary)]">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-4 w-4 rounded-sm border border-[var(--border-hairline)]"
+                      style={{ backgroundColor: '#b2ffe1' }}
+                    />
+                    var(--accent) #b2ffe1
+                  </span>
+                  <span className="inline-flex items-center gap-2 font-mono-tabular text-[12.5px] text-[var(--ink-secondary)]">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-4 w-4 rounded-sm border border-[var(--border-hairline)]"
+                      style={{ backgroundColor: '#212224' }}
+                    />
+                    var(--ink-primary) #212224
+                  </span>
+                  <span className="inline-flex items-center gap-2 font-mono-tabular text-[12.5px] text-[var(--ink-secondary)]">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-4 w-4 rounded-sm border border-[var(--border-hairline)]"
+                      style={{ backgroundColor: '#d2d5d9' }}
+                    />
+                    var(--bg-canvas) #d2d5d9
+                  </span>
+                  <span className="inline-flex items-center bg-[var(--accent)] px-3 py-1.5 font-mono-tabular text-[12px] text-[var(--accent-fg)]">
+                    Button Atom
+                  </span>
+                </div>
+              </div>
+            )}
+
             {/* Real-world examples */}
-            <div className="mt-7 border-t border-[var(--border-hairline)] pt-5">
+            <div className="mt-6 border-t border-[var(--border-hairline)] pt-5">
               <p className="mono-label text-[var(--ink-tertiary)]">Real-world Examples</p>
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {activeStage.examples.map((ex) => (
                   <div
                     key={ex.title}
                     className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4"
                   >
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="font-display text-[16px] font-medium text-[var(--ink-primary)]">
+                      <p className="font-display text-[15.5px] font-medium text-[var(--ink-primary)]">
                         {ex.title}
                       </p>
                       <span className="shrink-0 mono-label text-[var(--ink-tertiary)]">
                         {ex.tag}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[14px] leading-[1.55] text-[var(--ink-secondary)]">
+                    <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[var(--ink-secondary)]">
                       {ex.text}
                     </p>
                   </div>
@@ -197,11 +249,11 @@ export function AtomicDesignPage() {
             </div>
 
             {/* Code */}
-            <div className="mt-7 border-t border-[var(--border-hairline)] pt-5">
+            <div className="mt-6 border-t border-[var(--border-hairline)] pt-5">
               <p className="mono-label text-[var(--ink-tertiary)]">
                 {activeStage.code.lang === 'css' ? 'CSS Tokens' : 'Code'} — {activeStage.name}
               </p>
-              <pre className="mt-3 overflow-x-auto border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 font-mono-tabular text-[13px] leading-[1.6] text-[var(--ink-primary)]">
+              <pre className="mt-3 overflow-x-auto border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 font-mono-tabular text-[12.5px] leading-[1.6] text-[var(--ink-primary)]">
                 {activeStage.code.code}
               </pre>
             </div>
@@ -209,12 +261,12 @@ export function AtomicDesignPage() {
         </section>
 
         {/* Practitioner Principles */}
-        <section className="mt-16">
+        <section className="mt-12 sm:mt-14">
           <p className="mono-label text-[var(--ink-tertiary)]">Practical Product Thinking</p>
-          <h2 className="mt-2 font-display text-[clamp(1.8rem,3.5vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--ink-primary)]">
+          <h2 className="mt-2 font-display text-[clamp(1.6rem,3vw,2.25rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--ink-primary)]">
             Hamare Tarike Se: Why Page-Based Design Fails in SaaS
           </h2>
-          <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-[var(--ink-secondary)]">
+          <p className="mt-3 max-w-2xl text-[15.5px] leading-[1.55] text-[var(--ink-secondary)]">
             Over 10+ years of designing complex software products, WordPress plugin suites, and
             enterprise design systems, one rule has proven absolute: users do not experience pages
             in isolation; they experience a continuous, living ecosystem of design tokens and
@@ -222,13 +274,13 @@ export function AtomicDesignPage() {
           </p>
           <div className="mt-8 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
             {atomicPrinciples.map((p) => (
-              <div key={p.index} className="grid grid-cols-[auto_1fr] gap-4 py-6 sm:gap-8">
+              <div key={p.index} className="grid grid-cols-[auto_1fr] gap-4 py-5 sm:gap-8">
                 <span className="mono-label pt-1 text-[var(--ink-tertiary)]">{p.index}</span>
                 <div>
-                  <h3 className="font-display text-[clamp(1.25rem,2vw,1.6rem)] font-medium leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)]">
+                  <h3 className="font-display text-[clamp(1.2rem,2vw,1.5rem)] font-medium leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)]">
                     {p.title}
                   </h3>
-                  <p className="mt-2 max-w-3xl text-[15.5px] leading-[1.6] text-[var(--ink-secondary)]">
+                  <p className="mt-2 max-w-3xl text-[15px] leading-[1.6] text-[var(--ink-secondary)]">
                     {p.text}
                   </p>
                 </div>
@@ -238,16 +290,16 @@ export function AtomicDesignPage() {
         </section>
 
         {/* System Translation — mapping table */}
-        <section className="mt-16">
+        <section className="mt-12 sm:mt-14">
           <p className="mono-label text-[var(--ink-tertiary)]">System Translation</p>
-          <h2 className="mt-2 font-display text-[clamp(1.8rem,3.5vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--ink-primary)]">
+          <h2 className="mt-2 font-display text-[clamp(1.6rem,3vw,2.25rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--ink-primary)]">
             Mapping Atomic Hierarchy to Modern React &amp; Figma
           </h2>
-          <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-[var(--ink-secondary)]">
+          <p className="mt-3 max-w-2xl text-[15.5px] leading-[1.55] text-[var(--ink-secondary)]">
             How Brad Frost&rsquo;s 2016 chemical taxonomy translates into contemporary 2026
             production workflows.
           </p>
-          <div className="mt-8 overflow-x-auto border border-[var(--border-hairline)]">
+          <div className="mt-6 overflow-x-auto border border-[var(--border-hairline)]">
             <table className="w-full min-w-[720px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
@@ -289,30 +341,30 @@ export function AtomicDesignPage() {
         </section>
 
         {/* Book chapters */}
-        <section className="mt-16">
+        <section className="mt-12 sm:mt-14">
           <p className="mono-label text-[var(--ink-tertiary)]">Complete Literary Guide</p>
-          <h2 className="mt-2 font-display text-[clamp(1.8rem,3.5vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--ink-primary)]">
+          <h2 className="mt-2 font-display text-[clamp(1.6rem,3vw,2.25rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--ink-primary)]">
             Brad Frost&rsquo;s Book: Chapter Summaries &amp; Architectural Notes
           </h2>
-          <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-[var(--ink-secondary)]">
+          <p className="mt-3 max-w-2xl text-[15.5px] leading-[1.55] text-[var(--ink-secondary)]">
             A comprehensive distillation of the five book chapters published on
             atomicdesign.bradfrost.com.
           </p>
-          <div className="mt-8 space-y-6">
+          <div className="mt-6 space-y-5">
             {atomicChapters.map((chapter) => (
               <article
                 key={chapter.number}
-                className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-8"
+                className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-7"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-[clamp(1.4rem,2.5vw,1.9rem)] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
+                  <h3 className="font-display text-[clamp(1.3rem,2.5vw,1.75rem)] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
                     Chapter {chapter.number} · {chapter.title}
                   </h3>
                   <span className="mono-label text-[var(--ink-tertiary)]">
                     {chapter.number} / 05
                   </span>
                 </div>
-                <p className="mt-3 max-w-3xl text-[15.5px] leading-[1.6] text-[var(--ink-secondary)]">
+                <p className="mt-3 max-w-3xl text-[15px] leading-[1.6] text-[var(--ink-secondary)]">
                   {chapter.summary}
                 </p>
                 <p className="mt-5 mono-label text-[var(--ink-primary)]">
@@ -322,7 +374,7 @@ export function AtomicDesignPage() {
                   {chapter.concepts.map((concept) => (
                     <li
                       key={concept}
-                      className="flex gap-2 text-[15px] leading-[1.55] text-[var(--ink-secondary)]"
+                      className="flex gap-2 text-[14.5px] leading-[1.55] text-[var(--ink-secondary)]"
                     >
                       <span aria-hidden="true" className="text-[var(--ink-tertiary)]">›</span>
                       <span>{concept}</span>
@@ -333,7 +385,7 @@ export function AtomicDesignPage() {
                   <p className="mono-label text-[var(--ink-primary)]">
                     Mohit&rsquo;s Production Commentary
                   </p>
-                  <p className="mt-2 max-w-3xl text-[15px] leading-[1.6] text-[var(--ink-secondary)]">
+                  <p className="mt-2 max-w-3xl text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
                     {chapter.commentary}
                   </p>
                 </div>
@@ -341,7 +393,7 @@ export function AtomicDesignPage() {
             ))}
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="https://atomicdesign.bradfrost.com/"
               target="_blank"
