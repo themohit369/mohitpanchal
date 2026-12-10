@@ -144,11 +144,11 @@ export const homeCopy = {
     body: "Over the past 10+ years, I've helped startups, SaaS companies, and product teams design digital experiences that feel effortless, intentional, and meaningful. My approach combines product thinking, UI/UX design, interface craft, and front-end awareness to create products that work clearly in the real world. I'm based in India and open to remote product design roles and select freelance collaborations worldwide.",
     cta: 'More about me',
     image: {
-      src: '/images/about-portrait.webp',
-      srcSm: '/images/about-portrait-sm.webp',
+      src: '/images/mohit-hero.png',
+      srcSm: '/images/mohit-hero-sm.png',
       alt: 'Portrait of Mohit Panchal, UI/UX Designer and Product Designer in Rajasthan, India',
-      width: 960,
-      height: 1200,
+      width: 825,
+      height: 780,
     },
   },
   experienceSection: {

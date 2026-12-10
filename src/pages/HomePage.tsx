@@ -145,7 +145,7 @@ export function HomePage() {
             {/* Right Wide Portrait Frame with Live IST Clock & Coordinates */}
             <div className="col-span-4 sm:col-span-8 lg:col-span-5">
               <Reveal delay={140}>
-                <PortraitFrame aspectClass="aspect-[4/4.35]" priority heroEffect />
+                <PortraitFrame aspectClass="aspect-[4/4.35]" priority />
               </Reveal>
             </div>
           </div>

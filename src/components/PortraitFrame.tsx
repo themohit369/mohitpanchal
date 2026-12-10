@@ -6,13 +6,9 @@ import { formatUtcLabel } from '../lib/timezone';
 export function PortraitFrame({
   aspectClass = 'aspect-[4/4.3]',
   priority = true,
-  heroEffect = false,
 }: {
   aspectClass?: string;
   priority?: boolean;
-  // Pascal-style hero treatment: diagonal (parallelogram) clip + halftone
-  // dot dissolve at the edges, face stays clean. Hero only — About stays plain.
-  heroEffect?: boolean;
 }) {
   const { site } = useCmsContent();
   const istTime = useIstClock(site.coordinates.timezone);
@@ -63,11 +59,6 @@ export function PortraitFrame({
         onMouseEnter={() => setHovered(true)}
         onMouseMove={handleMouseMove}
         onMouseLeave={resetPointer}
-        style={
-          heroEffect
-            ? { clipPath: 'polygon(5% 0, 100% 0, 95% 100%, 0 100%)' }
-            : undefined
-        }
         className={`chamfer-card group relative w-full cursor-pointer overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)] select-none ${aspectClass}`}
       >
         <img
@@ -83,24 +74,6 @@ export function PortraitFrame({
           style={transformStyle}
           className="h-full w-full object-cover object-top will-change-transform"
         />
-
-        {/* Pascal-style halftone: fine dot grid, dense at the edges, fading to
-            clear over the centre of the face so it stays readable. */}
-        {heroEffect && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle, rgba(0, 0, 0, 0.55) 1px, transparent 1.2px)',
-              backgroundSize: '4px 4px',
-              WebkitMaskImage:
-                'radial-gradient(ellipse 65% 58% at 50% 40%, transparent 52%, black 88%)',
-              maskImage:
-                'radial-gradient(ellipse 65% 58% at 50% 40%, transparent 52%, black 88%)',
-            }}
-          />
-        )}
 
         {/* Subtle corner frame hairline cue */}
         <div

@@ -1784,10 +1784,11 @@ export function OwnerDashboardPage() {
                     </p>
                     <div className="mt-4 space-y-3">
                       {(draftSite.socials ?? []).map((s, i) => (
-                        <div key={i} className="flex flex-wrap items-start gap-2">
-                          <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
+                        <div key={i} className="space-y-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
+                              {String(i + 1).padStart(2, '0')}
+                            </span>
                           <input
                             type="text"
                             value={s.label}
@@ -1796,19 +1797,6 @@ export function OwnerDashboardPage() {
                             onChange={(e) => {
                               const next = (draftSite.socials ?? []).map((item, j) =>
                                 j === i ? { ...item, label: e.target.value } : item
-                              );
-                              setDraftSite((prev) => ({ ...prev, socials: next }));
-                            }}
-                            className="w-32 shrink-0 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)] sm:w-36"
-                          />
-                          <input
-                            type="url"
-                            value={s.href}
-                            placeholder="https://…"
-                            aria-label={`Social link ${i + 1} URL`}
-                            onChange={(e) => {
-                              const next = (draftSite.socials ?? []).map((item, j) =>
-                                j === i ? { ...item, href: e.target.value } : item
                               );
                               setDraftSite((prev) => ({ ...prev, socials: next }));
                             }}
@@ -1843,6 +1831,20 @@ export function OwnerDashboardPage() {
                           >
                             <Trash2 className="h-3 w-3" /> Delete
                           </button>
+                          </div>
+                          <input
+                            type="url"
+                            value={s.href}
+                            placeholder="https://…"
+                            aria-label={`Social link ${i + 1} URL`}
+                            onChange={(e) => {
+                              const next = (draftSite.socials ?? []).map((item, j) =>
+                                j === i ? { ...item, href: e.target.value } : item
+                              );
+                              setDraftSite((prev) => ({ ...prev, socials: next }));
+                            }}
+                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                          />
                         </div>
                       ))}
                     </div>
