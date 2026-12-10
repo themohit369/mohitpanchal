@@ -268,6 +268,7 @@ const SYSTEM_FONTS = new Set([
   // Locally hosted custom fonts (have an @font-face rule in index.css) —
   // never request these from Google Fonts.
   'apk avionica',
+  'aircord',
 ]);
 
 function applyAppearanceToDom(appearance: CmsAppearance) {

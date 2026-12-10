@@ -12,7 +12,6 @@ import {
   Lock,
   LogOut,
   MapPin,
-  Moon,
   MousePointerClick,
   Palette,
   Plus,
@@ -20,7 +19,6 @@ import {
   Save,
   Search,
   ShieldCheck,
-  Sun,
   Trash2,
   Upload,
   UserCheck,
@@ -36,6 +34,7 @@ import {
   CmsAppearance,
   CmsSectionId,
   CmsSiteSection,
+  DEFAULT_ABOUT_SECTION,
   DEFAULT_APPEARANCE,
   DEFAULT_SITE_SECTION,
   useCmsContent,
@@ -50,6 +49,33 @@ import {
   formatUtcLabel,
   isValidTimezone,
 } from '../lib/timezone';
+
+// Per-field reset: a tiny ghost icon that appears next to a field label only
+// when that field's draft value differs from its default. Clicking it resets
+// just that one field — never the whole tab or section. It renders null when
+// hidden, so it never shifts layout.
+function FieldReset({
+  show,
+  onReset,
+  label,
+}: {
+  show: boolean;
+  onReset: () => void;
+  label?: string;
+}) {
+  if (!show) return null;
+  return (
+    <button
+      type="button"
+      onClick={onReset}
+      title={label ? `Reset ${label} to default` : 'Reset to default'}
+      aria-label={label ? `Reset ${label} to default` : 'Reset to default'}
+      className="shrink-0 cursor-pointer text-[var(--ink-tertiary)] transition-colors hover:text-[var(--ink-primary)]"
+    >
+      <RotateCcw className="h-3 w-3" />
+    </button>
+  );
+}
 
 type TabId =
   | 'appearance'
@@ -77,7 +103,6 @@ const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] 
   { label: 'Mint Accent Color', tab: 'appearance', keywords: 'accent mint color' },
   { label: 'Cloud Background & Texture', tab: 'appearance', keywords: 'cloud background texture gradient grain noise hero footer' },
   { label: 'Light Mode Canvas Background', tab: 'appearance', keywords: 'background light canvas color' },
-  { label: 'Dark Mode Canvas Background', tab: 'appearance', keywords: 'background dark canvas color' },
   { label: 'Website Logo', tab: 'appearance', keywords: 'logo brand image' },
   { label: 'Buttons & Link Colors', tab: 'appearance', keywords: 'button link color border underline' },
   { label: 'Site Name', tab: 'site', keywords: 'site brand name identity' },
@@ -182,7 +207,7 @@ export function OwnerDashboardPage() {
     robots: 'noindex, nofollow, noarchive',
   });
 
-  const { showToast, theme, toggleTheme } = usePortfolioState();
+  const { showToast } = usePortfolioState();
   const {
     appearance,
     site,
@@ -736,16 +761,6 @@ export function OwnerDashboardPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-6">
         <div className="chamfer-card max-w-md w-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-8 text-center shadow-2xl">
-          <div className="flex justify-end mb-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-2.5 py-1 mono-label text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-            >
-              {theme === 'dark' ? <Sun className="h-3 w-3 text-[var(--ink-primary)]" /> : <Moon className="h-3 w-3" />}
-              <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
-            </button>
-          </div>
           <ShieldCheck className="mx-auto h-12 w-12 text-[var(--ink-primary)]" />
           <h1 className="mt-4 font-display text-2xl font-medium tracking-tight text-[var(--ink-primary)]">
             Studio Vault — Authorized Access Only
@@ -812,25 +827,6 @@ export function OwnerDashboardPage() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Dashboard Theme Switcher */}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inline-flex cursor-pointer items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 mono-label text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
-            title="Switch between Light and Dark mode"
-          >
-            {theme === 'dark' ? (
-              <>
-                <Sun className="h-3.5 w-3.5 text-[var(--ink-primary)]" />
-                <span>Theme: Dark</span>
-              </>
-            ) : (
-              <>
-                <Moon className="h-3.5 w-3.5" />
-                <span>Theme: Light</span>
-              </>
-            )}
-          </button>
-
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
@@ -977,9 +973,18 @@ export function OwnerDashboardPage() {
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
                   {/* Accent Color (#b2ffe1) */}
                   <div className="space-y-2.5">
-                    <label className="block mono-label text-[var(--ink-primary)]">
-                      Signature Mint / Accent Color
-                    </label>
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block mono-label text-[var(--ink-primary)]">
+                        Signature Mint / Accent Color
+                      </label>
+                      <FieldReset
+                        show={draftAppearance.mintAccent !== DEFAULT_APPEARANCE.mintAccent}
+                        onReset={() =>
+                          setDraftAppearance((p) => ({ ...p, mintAccent: DEFAULT_APPEARANCE.mintAccent }))
+                        }
+                        label="Signature Mint / Accent Color"
+                      />
+                    </div>
                     <div className="flex items-center gap-3">
                       <input
                         type="color"
@@ -1016,9 +1021,18 @@ export function OwnerDashboardPage() {
 
                   {/* Light Canvas Background */}
                   <div className="space-y-2.5">
-                    <label className="block mono-label text-[var(--ink-primary)]">
-                      Light Mode Canvas Background
-                    </label>
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block mono-label text-[var(--ink-primary)]">
+                        Light Mode Canvas Background
+                      </label>
+                      <FieldReset
+                        show={draftAppearance.lightBg !== DEFAULT_APPEARANCE.lightBg}
+                        onReset={() =>
+                          setDraftAppearance((p) => ({ ...p, lightBg: DEFAULT_APPEARANCE.lightBg }))
+                        }
+                        label="Light Mode Canvas Background"
+                      />
+                    </div>
                     <div className="flex items-center gap-3">
                       <input
                         type="color"
@@ -1039,30 +1053,6 @@ export function OwnerDashboardPage() {
                     </p>
                   </div>
 
-                  {/* Dark Canvas Background */}
-                  <div className="space-y-2.5">
-                    <label className="block mono-label text-[var(--ink-primary)]">
-                      Dark Mode Canvas Background
-                    </label>
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="color"
-                        value={draftAppearance.darkBg}
-                        onChange={(e) => setDraftAppearance((p) => ({ ...p, darkBg: e.target.value }))}
-                        className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
-                      />
-                      <input
-                        type="text"
-                        value={draftAppearance.darkBg}
-                        onChange={(e) => setDraftAppearance((p) => ({ ...p, darkBg: e.target.value }))}
-                        placeholder="#0D0E11"
-                        className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
-                      />
-                    </div>
-                    <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
-                      Default: #0D0E11 (Deep architectural slate)
-                    </p>
-                  </div>
                 </div>
 
                 {/* Live Preview Box */}
@@ -1139,6 +1129,9 @@ export function OwnerDashboardPage() {
                     onBorderChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBorder: v }))}
                     borderHover={draftAppearance.primaryBtnBorderHover}
                     onBorderHoverChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBorderHover: v }))}
+                    defaultBorderOn={DEFAULT_APPEARANCE.primaryBtnBorderOn}
+                    defaultBorder={DEFAULT_APPEARANCE.primaryBtnBorder}
+                    defaultBorderHover={DEFAULT_APPEARANCE.primaryBtnBorderHover}
                   />
                 </div>
 
@@ -1178,6 +1171,9 @@ export function OwnerDashboardPage() {
                     onBorderChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBorder: v }))}
                     borderHover={draftAppearance.secondaryBtnBorderHover}
                     onBorderHoverChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBorderHover: v }))}
+                    defaultBorderOn={DEFAULT_APPEARANCE.secondaryBtnBorderOn}
+                    defaultBorder={DEFAULT_APPEARANCE.secondaryBtnBorder}
+                    defaultBorderHover={DEFAULT_APPEARANCE.secondaryBtnBorderHover}
                   />
                 </div>
 
@@ -1211,6 +1207,9 @@ export function OwnerDashboardPage() {
                     onBorderChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnBorder: v }))}
                     borderHover={draftAppearance.subtleBtnBorderHover}
                     onBorderHoverChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnBorderHover: v }))}
+                    defaultBorderOn={DEFAULT_APPEARANCE.subtleBtnBorderOn}
+                    defaultBorder={DEFAULT_APPEARANCE.subtleBtnBorder}
+                    defaultBorderHover={DEFAULT_APPEARANCE.subtleBtnBorderHover}
                   />
                 </div>
 
@@ -1250,12 +1249,14 @@ export function OwnerDashboardPage() {
                       label="Body Link Underline"
                       checked={draftAppearance.bodyLinkUnderline}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyLinkUnderline: v }))}
+                      defaultValue={DEFAULT_APPEARANCE.bodyLinkUnderline}
                       hint="The line that slides in under a link on hover."
                     />
                     <AppearanceToggleField
                       label="Footer Link Underline"
                       checked={draftAppearance.footerLinkUnderline}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, footerLinkUnderline: v }))}
+                      defaultValue={DEFAULT_APPEARANCE.footerLinkUnderline}
                       hint="The line that slides in under a footer link on hover."
                     />
                   </div>
@@ -1346,9 +1347,18 @@ export function OwnerDashboardPage() {
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 {/* Display Font */}
                 <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
-                  <label className="block mono-label text-[var(--ink-primary)]">
-                    Display / Heading Font
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block mono-label text-[var(--ink-primary)]">
+                      Display / Heading Font
+                    </label>
+                    <FieldReset
+                      show={draftAppearance.displayFont !== DEFAULT_APPEARANCE.displayFont}
+                      onReset={() =>
+                        setDraftAppearance((p) => ({ ...p, displayFont: DEFAULT_APPEARANCE.displayFont }))
+                      }
+                      label="Display / Heading Font"
+                    />
+                  </div>
                   <div className="mt-2.5">
                     <FontPicker
                       value={draftAppearance.displayFont}
@@ -1376,7 +1386,16 @@ export function OwnerDashboardPage() {
 
                 {/* Body Font */}
                 <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
-                  <label className="block mono-label text-[var(--ink-primary)]">Body Copy Font</label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block mono-label text-[var(--ink-primary)]">Body Copy Font</label>
+                    <FieldReset
+                      show={draftAppearance.bodyFont !== DEFAULT_APPEARANCE.bodyFont}
+                      onReset={() =>
+                        setDraftAppearance((p) => ({ ...p, bodyFont: DEFAULT_APPEARANCE.bodyFont }))
+                      }
+                      label="Body Copy Font"
+                    />
+                  </div>
                   <div className="mt-2.5">
                     <FontPicker
                       value={draftAppearance.bodyFont}
@@ -1404,9 +1423,18 @@ export function OwnerDashboardPage() {
 
                 {/* Mono Font */}
                 <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
-                  <label className="block mono-label text-[var(--ink-primary)]">
-                    Monospace / UI Labels Font
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block mono-label text-[var(--ink-primary)]">
+                      Monospace / UI Labels Font
+                    </label>
+                    <FieldReset
+                      show={draftAppearance.monoFont !== DEFAULT_APPEARANCE.monoFont}
+                      onReset={() =>
+                        setDraftAppearance((p) => ({ ...p, monoFont: DEFAULT_APPEARANCE.monoFont }))
+                      }
+                      label="Monospace / UI Labels Font"
+                    />
+                  </div>
                   <div className="mt-2.5">
                     <FontPicker
                       value={draftAppearance.monoFont}
@@ -1430,19 +1458,28 @@ export function OwnerDashboardPage() {
                       </button>
                     ))}
                   </div>
-                  <label className="mt-3 flex cursor-pointer items-center gap-2.5 pt-1">
-                    <input
-                      type="checkbox"
-                      checked={draftAppearance.monoUppercase === true}
-                      onChange={(e) =>
-                        setDraftAppearance((p) => ({ ...p, monoUppercase: e.target.checked }))
+                  <div className="mt-3 flex items-center justify-between gap-2 pt-1">
+                    <label className="flex cursor-pointer items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={draftAppearance.monoUppercase === true}
+                        onChange={(e) =>
+                          setDraftAppearance((p) => ({ ...p, monoUppercase: e.target.checked }))
+                        }
+                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                      />
+                      <span className="mono-label text-[var(--ink-primary)]">
+                        Mono labels in capitals (UPPERCASE)
+                      </span>
+                    </label>
+                    <FieldReset
+                      show={draftAppearance.monoUppercase !== DEFAULT_APPEARANCE.monoUppercase}
+                      onReset={() =>
+                        setDraftAppearance((p) => ({ ...p, monoUppercase: DEFAULT_APPEARANCE.monoUppercase }))
                       }
-                      className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                      label="Mono labels in capitals"
                     />
-                    <span className="mono-label text-[var(--ink-primary)]">
-                      Mono labels in capitals (UPPERCASE)
-                    </span>
-                  </label>
+                  </div>
                 </div>
               </div>
 
@@ -1460,20 +1497,32 @@ export function OwnerDashboardPage() {
                       intensity sirf gradient on hone par badal sakte ho.
                     </p>
                   </div>
-                  <label className="flex cursor-pointer items-center gap-2.5">
-                    <input
-                      type="checkbox"
-                      checked={draftAppearance.cloudBackground.enabled === true}
-                      onChange={(e) =>
+                  <div className="flex items-center gap-2">
+                    <label className="flex cursor-pointer items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={draftAppearance.cloudBackground.enabled === true}
+                        onChange={(e) =>
+                          setDraftAppearance((p) => ({
+                            ...p,
+                            cloudBackground: { ...p.cloudBackground, enabled: e.target.checked },
+                          }))
+                        }
+                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                      />
+                      <span className="mono-label text-[var(--ink-primary)]">Gradient On</span>
+                    </label>
+                    <FieldReset
+                      show={draftAppearance.cloudBackground.enabled !== DEFAULT_APPEARANCE.cloudBackground.enabled}
+                      onReset={() =>
                         setDraftAppearance((p) => ({
                           ...p,
-                          cloudBackground: { ...p.cloudBackground, enabled: e.target.checked },
+                          cloudBackground: { ...p.cloudBackground, enabled: DEFAULT_APPEARANCE.cloudBackground.enabled },
                         }))
                       }
-                      className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                      label="Gradient On"
                     />
-                    <span className="mono-label text-[var(--ink-primary)]">Gradient On</span>
-                  </label>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
@@ -1485,7 +1534,19 @@ export function OwnerDashboardPage() {
                     ] as const
                   ).map(([key, label, placeholder]) => (
                     <div key={key} className="space-y-2.5">
-                      <label className="block mono-label text-[var(--ink-primary)]">{label}</label>
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="block mono-label text-[var(--ink-primary)]">{label}</label>
+                        <FieldReset
+                          show={draftAppearance.cloudBackground[key] !== DEFAULT_APPEARANCE.cloudBackground[key]}
+                          onReset={() =>
+                            setDraftAppearance((p) => ({
+                              ...p,
+                              cloudBackground: { ...p.cloudBackground, [key]: DEFAULT_APPEARANCE.cloudBackground[key] },
+                            }))
+                          }
+                          label={label}
+                        />
+                      </div>
                       <div className="flex items-center gap-3">
                         <input
                           type="color"
@@ -1521,7 +1582,19 @@ export function OwnerDashboardPage() {
                   <div className="space-y-2.5">
                     <label className="flex items-center justify-between mono-label text-[var(--ink-primary)]">
                       <span>Intensity (halka ↔ gehra)</span>
-                      <span className="font-mono-tabular">{draftAppearance.cloudBackground.opacity}%</span>
+                      <span className="flex items-center gap-2">
+                        <span className="font-mono-tabular">{draftAppearance.cloudBackground.opacity}%</span>
+                        <FieldReset
+                          show={draftAppearance.cloudBackground.opacity !== DEFAULT_APPEARANCE.cloudBackground.opacity}
+                          onReset={() =>
+                            setDraftAppearance((p) => ({
+                              ...p,
+                              cloudBackground: { ...p.cloudBackground, opacity: DEFAULT_APPEARANCE.cloudBackground.opacity },
+                            }))
+                          }
+                          label="Cloud Intensity"
+                        />
+                      </span>
                     </label>
                     <input
                       type="range"
@@ -1539,36 +1612,60 @@ export function OwnerDashboardPage() {
                     />
                   </div>
                   <div className="space-y-2.5">
-                    <label className="flex cursor-pointer items-center gap-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="flex cursor-pointer items-center gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={draftAppearance.cloudBackground.grain === true}
+                          onChange={(e) =>
+                            setDraftAppearance((p) => ({
+                              ...p,
+                              cloudBackground: { ...p.cloudBackground, grain: e.target.checked },
+                            }))
+                          }
+                          className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                        />
+                        <span className="mono-label text-[var(--ink-primary)]">
+                          Grain / Noise ({draftAppearance.cloudBackground.grainOpacity}%)
+                        </span>
+                      </label>
+                      <FieldReset
+                        show={draftAppearance.cloudBackground.grain !== DEFAULT_APPEARANCE.cloudBackground.grain}
+                        onReset={() =>
+                          setDraftAppearance((p) => ({
+                            ...p,
+                            cloudBackground: { ...p.cloudBackground, grain: DEFAULT_APPEARANCE.cloudBackground.grain },
+                          }))
+                        }
+                        label="Grain / Noise"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
                       <input
-                        type="checkbox"
-                        checked={draftAppearance.cloudBackground.grain === true}
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={draftAppearance.cloudBackground.grainOpacity}
                         onChange={(e) =>
                           setDraftAppearance((p) => ({
                             ...p,
-                            cloudBackground: { ...p.cloudBackground, grain: e.target.checked },
+                            cloudBackground: { ...p.cloudBackground, grainOpacity: Number(e.target.value) },
                           }))
                         }
-                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                        disabled={draftAppearance.cloudBackground.grain !== true}
+                        className="w-full accent-[var(--accent)] disabled:opacity-40"
                       />
-                      <span className="mono-label text-[var(--ink-primary)]">
-                        Grain / Noise ({draftAppearance.cloudBackground.grainOpacity}%)
-                      </span>
-                    </label>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={draftAppearance.cloudBackground.grainOpacity}
-                      onChange={(e) =>
-                        setDraftAppearance((p) => ({
-                          ...p,
-                          cloudBackground: { ...p.cloudBackground, grainOpacity: Number(e.target.value) },
-                        }))
-                      }
-                      disabled={draftAppearance.cloudBackground.grain !== true}
-                      className="w-full accent-[var(--accent)] disabled:opacity-40"
-                    />
+                      <FieldReset
+                        show={draftAppearance.cloudBackground.grainOpacity !== DEFAULT_APPEARANCE.cloudBackground.grainOpacity}
+                        onReset={() =>
+                          setDraftAppearance((p) => ({
+                            ...p,
+                            cloudBackground: { ...p.cloudBackground, grainOpacity: DEFAULT_APPEARANCE.cloudBackground.grainOpacity },
+                          }))
+                        }
+                        label="Grain Opacity"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1578,8 +1675,15 @@ export function OwnerDashboardPage() {
                 {/* Dark Ink Logo (shown on light canvas) */}
                 <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
                   <div className="flex items-center justify-between">
-                    <span className="mono-label text-[var(--ink-primary)]">
+                    <span className="flex items-center gap-2 mono-label text-[var(--ink-primary)]">
                       Light Mode Logo (Dark Ink)
+                      <FieldReset
+                        show={draftAppearance.logoDark !== DEFAULT_APPEARANCE.logoDark}
+                        onReset={() =>
+                          setDraftAppearance((p) => ({ ...p, logoDark: DEFAULT_APPEARANCE.logoDark }))
+                        }
+                        label="Light Mode Logo"
+                      />
                     </span>
                     <div className="flex items-center gap-2">
                       <button
@@ -1620,50 +1724,6 @@ export function OwnerDashboardPage() {
                   </div>
                 </div>
 
-                {/* Light Ink Logo (shown on dark canvas) */}
-                <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="mono-label text-[var(--ink-primary)]">
-                      Dark Mode Logo (Light Ink)
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadImage(draftAppearance.logoLight, 'logo-light.svg')}
-                        className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-1 mono-label hover:border-[var(--border-strong)]"
-                        title="Download current logo"
-                      >
-                        <Download className="h-3 w-3" /> Download
-                      </button>
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-2.5 py-1 mono-label hover:border-[var(--border-strong)]">
-                        <Upload className="h-3 w-3" />
-                        <span>Upload</span>
-                        <input
-                          type="file"
-                          accept=".svg,image/*"
-                          className="hidden"
-                          onChange={(e) => handleImageUpload(setDraftAppearance, 'logoLight', e)}
-                        />
-                      </label>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex items-center gap-4">
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center border border-[var(--border-hairline)] bg-[#0A0A0A] p-2">
-                      <img
-                        src={draftAppearance.logoLight}
-                        alt="Dark mode logo preview"
-                        className="h-10 w-10 object-contain"
-                      />
-                    </div>
-                    <input
-                      type="text"
-                      value={draftAppearance.logoLight}
-                      onChange={(e) => setDraftAppearance((p) => ({ ...p, logoLight: e.target.value }))}
-                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[12.5px] text-[var(--ink-primary)]"
-                    />
-                  </div>
-                </div>
               </div>
 
               <SectionActionBar
@@ -1695,51 +1755,65 @@ export function OwnerDashboardPage() {
                     <FieldInput
                       label="Site / Brand Name"
                       value={draftSite.name}
+                      defaultValue={DEFAULT_SITE_SECTION.name}
                       onChange={(v) => setDraftSite((s) => ({ ...s, name: v }))}
                     />
-                    <label className="flex cursor-pointer items-center gap-2.5 pt-1">
-                      <input
-                        type="checkbox"
-                        checked={draftSite.showSiteName}
-                        onChange={(e) => setDraftSite((s) => ({ ...s, showSiteName: e.target.checked }))}
-                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <label className="flex cursor-pointer items-center gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={draftSite.showSiteName}
+                          onChange={(e) => setDraftSite((s) => ({ ...s, showSiteName: e.target.checked }))}
+                          className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                        />
+                        <span className="mono-label text-[var(--ink-primary)]">
+                          Show brand name next to logo in header
+                        </span>
+                      </label>
+                      <FieldReset
+                        show={draftSite.showSiteName !== DEFAULT_SITE_SECTION.showSiteName}
+                        onReset={() => setDraftSite((s) => ({ ...s, showSiteName: DEFAULT_SITE_SECTION.showSiteName }))}
+                        label="Show brand name next to logo"
                       />
-                      <span className="mono-label text-[var(--ink-primary)]">
-                        Show brand name next to logo in header
-                      </span>
-                    </label>
+                    </div>
                   </div>
                   <FieldInput
                     label="Email Address"
                     value={draftSite.email}
+                    defaultValue={DEFAULT_SITE_SECTION.email}
                     onChange={(v) => setDraftSite((s) => ({ ...s, email: v }))}
                   />
                   <FieldInput
                     label="Mailto CTA Link"
                     value={draftSite.mailtoCta}
+                    defaultValue={DEFAULT_SITE_SECTION.mailtoCta}
                     onChange={(v) => setDraftSite((s) => ({ ...s, mailtoCta: v }))}
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <FieldInput
                       label="Phone Display"
                       value={draftSite.phoneDisplay}
+                      defaultValue={DEFAULT_SITE_SECTION.phoneDisplay}
                       onChange={(v) => setDraftSite((s) => ({ ...s, phoneDisplay: v }))}
                     />
                     <FieldInput
                       label="Phone Href"
                       value={draftSite.phoneHref}
+                      defaultValue={DEFAULT_SITE_SECTION.phoneHref}
                       onChange={(v) => setDraftSite((s) => ({ ...s, phoneHref: v }))}
                     />
                   </div>
                   <FieldInput
                     label="Resume PDF URL"
                     value={draftSite.resumeHref}
+                    defaultValue={DEFAULT_SITE_SECTION.resumeHref}
                     onChange={(v) => setDraftSite((s) => ({ ...s, resumeHref: v }))}
                   />
                   <FieldTextarea
                     label="Copyright Lines (one per line)"
                     rows={2}
                     value={draftSite.copyrightLines.join('\n')}
+                    defaultValue={DEFAULT_SITE_SECTION.copyrightLines.join('\n')}
                     onChange={(v) =>
                       setDraftSite((s) => ({
                         ...s,
@@ -1809,6 +1883,7 @@ export function OwnerDashboardPage() {
                         <FieldInput
                           label="Location line 1"
                           value={draftSite.locationLines[0] ?? ''}
+                          defaultValue={DEFAULT_SITE_SECTION.locationLines[0] ?? ''}
                           onChange={(v) =>
                             setDraftSite((s) => ({
                               ...s,
@@ -1819,6 +1894,7 @@ export function OwnerDashboardPage() {
                         <FieldInput
                           label="Location line 2"
                           value={draftSite.locationLines[1] ?? ''}
+                          defaultValue={DEFAULT_SITE_SECTION.locationLines[1] ?? ''}
                           onChange={(v) =>
                             setDraftSite((s) => ({
                               ...s,
@@ -1867,6 +1943,7 @@ export function OwnerDashboardPage() {
                         <FieldInput
                           label="City"
                           value={draftSite.coordinates.city}
+                          defaultValue={DEFAULT_SITE_SECTION.coordinates.city}
                           onChange={(v) =>
                             setDraftSite((s) => ({
                               ...s,
@@ -1877,6 +1954,7 @@ export function OwnerDashboardPage() {
                         <FieldInput
                           label="Latitude"
                           value={draftSite.coordinates.lat}
+                          defaultValue={DEFAULT_SITE_SECTION.coordinates.lat}
                           onChange={(v) =>
                             setDraftSite((s) => ({
                               ...s,
@@ -1887,6 +1965,7 @@ export function OwnerDashboardPage() {
                         <FieldInput
                           label="Longitude"
                           value={draftSite.coordinates.lon}
+                          defaultValue={DEFAULT_SITE_SECTION.coordinates.lon}
                           onChange={(v) =>
                             setDraftSite((s) => ({
                               ...s,
@@ -1898,11 +1977,23 @@ export function OwnerDashboardPage() {
 
                       {/* Timezone */}
                       <div>
-                        <div className="flex items-center gap-2">
-                          <Globe className="h-4 w-4 text-[var(--ink-primary)]" />
-                          <label className="block mono-label text-[var(--ink-primary)]">
-                            Timezone
-                          </label>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <Globe className="h-4 w-4 text-[var(--ink-primary)]" />
+                            <label className="block mono-label text-[var(--ink-primary)]">
+                              Timezone
+                            </label>
+                          </div>
+                          <FieldReset
+                            show={draftSite.coordinates.timezone !== DEFAULT_SITE_SECTION.coordinates.timezone}
+                            onReset={() =>
+                              setDraftSite((s) => ({
+                                ...s,
+                                coordinates: { ...s.coordinates, timezone: DEFAULT_SITE_SECTION.coordinates.timezone },
+                              }))
+                            }
+                            label="Timezone"
+                          />
                         </div>
                         <div className="mt-1.5">
                           <input
@@ -1955,6 +2046,7 @@ export function OwnerDashboardPage() {
                   <FieldInput
                     label="Hero Eyebrow"
                     value={draftSite.homeCopy.eyebrow}
+                    defaultValue={DEFAULT_SITE_SECTION.homeCopy.eyebrow}
                     onChange={(v) =>
                       setDraftSite((s) => ({ ...s, homeCopy: { ...s.homeCopy, eyebrow: v } }))
                     }
@@ -1962,6 +2054,7 @@ export function OwnerDashboardPage() {
                   <FieldInput
                     label="Availability Badge"
                     value={draftSite.homeCopy.availability}
+                    defaultValue={DEFAULT_SITE_SECTION.homeCopy.availability}
                     onChange={(v) =>
                       setDraftSite((s) => ({ ...s, homeCopy: { ...s.homeCopy, availability: v } }))
                     }
@@ -1970,6 +2063,7 @@ export function OwnerDashboardPage() {
                     label="Hero Lines (one line per title block)"
                     rows={2}
                     value={draftSite.homeCopy.heroLines.join('\n')}
+                    defaultValue={DEFAULT_SITE_SECTION.homeCopy.heroLines.join('\n')}
                     onChange={(v) =>
                       setDraftSite((s) => ({
                         ...s,
@@ -1984,6 +2078,7 @@ export function OwnerDashboardPage() {
                     label="Hero Lead Paragraph"
                     rows={3}
                     value={draftSite.homeCopy.heroLead}
+                    defaultValue={DEFAULT_SITE_SECTION.homeCopy.heroLead}
                     onChange={(v) =>
                       setDraftSite((s) => ({
                         ...s,
@@ -1994,6 +2089,7 @@ export function OwnerDashboardPage() {
                   <FieldInput
                     label="Contact CTA"
                     value={draftSite.homeCopy.contactCta}
+                    defaultValue={DEFAULT_SITE_SECTION.homeCopy.contactCta}
                     onChange={(v) =>
                       setDraftSite((s) => ({
                         ...s,
@@ -2004,8 +2100,29 @@ export function OwnerDashboardPage() {
                   {/* Hero Portrait Image */}
                   <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
                     <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                      <span className="mono-label text-[var(--ink-primary)]">
+                      <span className="flex items-center gap-2 mono-label text-[var(--ink-primary)]">
                         Hero Portrait Image
+                        <FieldReset
+                          show={
+                            draftSite.homeCopy.aboutTeaser.image.src !==
+                              DEFAULT_SITE_SECTION.homeCopy.aboutTeaser.image.src ||
+                            draftSite.homeCopy.aboutTeaser.image.srcSm !==
+                              DEFAULT_SITE_SECTION.homeCopy.aboutTeaser.image.srcSm
+                          }
+                          onReset={() =>
+                            setDraftSite((s) => ({
+                              ...s,
+                              homeCopy: {
+                                ...s.homeCopy,
+                                aboutTeaser: {
+                                  ...s.homeCopy.aboutTeaser,
+                                  image: { ...DEFAULT_SITE_SECTION.homeCopy.aboutTeaser.image },
+                                },
+                              },
+                            }))
+                          }
+                          label="Hero Portrait Image"
+                        />
                       </span>
                       <div className="flex items-center gap-2">
                         <button
@@ -2664,8 +2781,24 @@ export function OwnerDashboardPage() {
                 {/* About Portrait Image */}
                 <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
                   <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                    <span className="mono-label text-[var(--ink-primary)]">
+                    <span className="flex items-center gap-2 mono-label text-[var(--ink-primary)]">
                       Mohit Panchal — Portrait Photo
+                      <FieldReset
+                        show={
+                          draftAbout.aboutCopy.portrait.src !== DEFAULT_ABOUT_SECTION.aboutCopy.portrait.src ||
+                          draftAbout.aboutCopy.portrait.srcSm !== DEFAULT_ABOUT_SECTION.aboutCopy.portrait.srcSm
+                        }
+                        onReset={() =>
+                          setDraftAbout((a) => ({
+                            ...a,
+                            aboutCopy: {
+                              ...a.aboutCopy,
+                              portrait: { ...DEFAULT_ABOUT_SECTION.aboutCopy.portrait },
+                            },
+                          }))
+                        }
+                        label="Portrait Photo"
+                      />
                     </span>
                     <div className="flex items-center gap-2">
                       <button
@@ -2735,8 +2868,27 @@ export function OwnerDashboardPage() {
                 {/* Book Cover Image */}
                 <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
                   <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                    <span className="mono-label text-[var(--ink-primary)]">
+                    <span className="flex items-center gap-2 mono-label text-[var(--ink-primary)]">
                       Book Cover Artwork
+                      <FieldReset
+                        show={
+                          draftAbout.aboutCopy.book.cover.src !== DEFAULT_ABOUT_SECTION.aboutCopy.book.cover.src ||
+                          draftAbout.aboutCopy.book.cover.srcSm !== DEFAULT_ABOUT_SECTION.aboutCopy.book.cover.srcSm
+                        }
+                        onReset={() =>
+                          setDraftAbout((a) => ({
+                            ...a,
+                            aboutCopy: {
+                              ...a.aboutCopy,
+                              book: {
+                                ...a.aboutCopy.book,
+                                cover: { ...DEFAULT_ABOUT_SECTION.aboutCopy.book.cover },
+                              },
+                            },
+                          }))
+                        }
+                        label="Book Cover Artwork"
+                      />
                     </span>
                     <div className="flex items-center gap-2">
                       <button
@@ -2817,6 +2969,7 @@ export function OwnerDashboardPage() {
                   <FieldInput
                     label="About Headline"
                     value={draftAbout.aboutCopy.heading}
+                    defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.heading}
                     onChange={(v) =>
                       setDraftAbout((a) => ({ ...a, aboutCopy: { ...a.aboutCopy, heading: v } }))
                     }
@@ -2824,6 +2977,7 @@ export function OwnerDashboardPage() {
                   <FieldInput
                     label="Location Note"
                     value={draftAbout.aboutCopy.resumeLocationNote}
+                    defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.resumeLocationNote}
                     onChange={(v) =>
                       setDraftAbout((a) => ({
                         ...a,
@@ -2835,6 +2989,7 @@ export function OwnerDashboardPage() {
                     label="About Intro"
                     rows={3}
                     value={draftAbout.aboutCopy.intro}
+                    defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.intro}
                     onChange={(v) =>
                       setDraftAbout((a) => ({ ...a, aboutCopy: { ...a.aboutCopy, intro: v } }))
                     }
@@ -2843,6 +2998,7 @@ export function OwnerDashboardPage() {
                     label="Resume Summary"
                     rows={3}
                     value={draftAbout.aboutCopy.resumeSummary}
+                    defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.resumeSummary}
                     onChange={(v) =>
                       setDraftAbout((a) => ({
                         ...a,
@@ -2854,6 +3010,7 @@ export function OwnerDashboardPage() {
                     label="Skills (comma separated)"
                     rows={2}
                     value={draftAbout.aboutCopy.skills.join(', ')}
+                    defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.skills.join(', ')}
                     onChange={(v) =>
                       setDraftAbout((a) => ({
                         ...a,
@@ -2876,6 +3033,7 @@ export function OwnerDashboardPage() {
                     <FieldInput
                       label="Degree"
                       value={draftAbout.aboutCopy.education.degree}
+                      defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.education.degree}
                       onChange={(v) =>
                         setDraftAbout((a) => ({
                           ...a,
@@ -2889,6 +3047,7 @@ export function OwnerDashboardPage() {
                     <FieldInput
                       label="Period"
                       value={draftAbout.aboutCopy.education.period}
+                      defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.education.period}
                       onChange={(v) =>
                         setDraftAbout((a) => ({
                           ...a,
@@ -2904,6 +3063,7 @@ export function OwnerDashboardPage() {
                   <FieldInput
                     label="Book Title"
                     value={draftAbout.aboutCopy.book.title}
+                    defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.book.title}
                     onChange={(v) =>
                       setDraftAbout((a) => ({
                         ...a,
@@ -2917,6 +3077,7 @@ export function OwnerDashboardPage() {
                   <FieldInput
                     label="Book Tagline"
                     value={draftAbout.aboutCopy.book.tagline}
+                    defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.book.tagline}
                     onChange={(v) =>
                       setDraftAbout((a) => ({
                         ...a,
@@ -2931,6 +3092,7 @@ export function OwnerDashboardPage() {
                     label="Book Description"
                     rows={3}
                     value={draftAbout.aboutCopy.book.description}
+                    defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.book.description}
                     onChange={(v) =>
                       setDraftAbout((a) => ({
                         ...a,
@@ -2944,6 +3106,7 @@ export function OwnerDashboardPage() {
                   <FieldInput
                     label="Book Preview PDF URL"
                     value={draftAbout.aboutCopy.book.previewHref}
+                    defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.book.previewHref}
                     onChange={(v) =>
                       setDraftAbout((a) => ({
                         ...a,
@@ -3241,6 +3404,7 @@ export function OwnerDashboardPage() {
                     <FieldInput
                       label="Google Analytics Measurement ID"
                       value={draftSite.gaTrackingId || ''}
+                      defaultValue={DEFAULT_SITE_SECTION.gaTrackingId ?? ''}
                       placeholder="e.g. G-XXXXXXXXXX"
                       onChange={(v) => setDraftSite((s) => ({ ...s, gaTrackingId: v }))}
                     />
@@ -3251,6 +3415,7 @@ export function OwnerDashboardPage() {
                   <FieldInput
                     label="Canonical Site URL"
                     value={draftSite.siteUrl}
+                    defaultValue={DEFAULT_SITE_SECTION.siteUrl}
                     onChange={(v) => setDraftSite((s) => ({ ...s, siteUrl: v }))}
                   />
                 </div>
@@ -3293,6 +3458,7 @@ export function OwnerDashboardPage() {
                     <FieldInput
                       label="Home SEO Title"
                       value={draftSite.seoHome.title}
+                      defaultValue={DEFAULT_SITE_SECTION.seoHome.title}
                       onChange={(v) =>
                         setDraftSite((s) => ({ ...s, seoHome: { ...s.seoHome, title: v } }))
                       }
@@ -3301,6 +3467,7 @@ export function OwnerDashboardPage() {
                       label="Meta Description"
                       rows={3}
                       value={draftSite.seoHome.description}
+                      defaultValue={DEFAULT_SITE_SECTION.seoHome.description}
                       onChange={(v) =>
                         setDraftSite((s) => ({ ...s, seoHome: { ...s.seoHome, description: v } }))
                       }
@@ -3312,6 +3479,7 @@ export function OwnerDashboardPage() {
                     <FieldInput
                       label="OG Social Title"
                       value={draftSite.seoHome.ogTitle}
+                      defaultValue={DEFAULT_SITE_SECTION.seoHome.ogTitle}
                       onChange={(v) =>
                         setDraftSite((s) => ({ ...s, seoHome: { ...s.seoHome, ogTitle: v } }))
                       }
@@ -3320,6 +3488,7 @@ export function OwnerDashboardPage() {
                       label="OG Social Description"
                       rows={3}
                       value={draftSite.seoHome.ogDescription}
+                      defaultValue={DEFAULT_SITE_SECTION.seoHome.ogDescription}
                       onChange={(v) =>
                         setDraftSite((s) => ({ ...s, seoHome: { ...s.seoHome, ogDescription: v } }))
                       }
@@ -3835,16 +4004,30 @@ function FieldInput({
   onChange,
   type = 'text',
   placeholder,
+  defaultValue,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   type?: string;
   placeholder?: string;
+  // When provided, a per-field reset icon appears next to the label whenever
+  // the draft value differs from this default; clicking it restores only
+  // this field via onChange.
+  defaultValue?: string;
 }) {
   return (
     <div>
-      <label className="block mono-label text-[var(--ink-secondary)]">{label}</label>
+      <div className="flex items-center justify-between gap-2">
+        <label className="block mono-label text-[var(--ink-secondary)]">{label}</label>
+        {defaultValue !== undefined ? (
+          <FieldReset
+            show={value !== defaultValue}
+            onReset={() => onChange(defaultValue)}
+            label={label}
+          />
+        ) : null}
+      </div>
       <input
         type={type}
         value={value}
@@ -3864,15 +4047,26 @@ function AppearanceColorField({
   value,
   onChange,
   placeholder,
+  // All button/link color defaults are '' (empty = theme default), so this
+  // defaults to '' and every call site gets a per-field reset for free.
+  defaultValue = '',
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  defaultValue?: string;
 }) {
   return (
     <div className="space-y-2.5">
-      <label className="block mono-label text-[var(--ink-primary)]">{label}</label>
+      <div className="flex items-center justify-between gap-2">
+        <label className="block mono-label text-[var(--ink-primary)]">{label}</label>
+        <FieldReset
+          show={value !== defaultValue}
+          onReset={() => onChange(defaultValue)}
+          label={label}
+        />
+      </div>
       <div className="flex items-center gap-3">
         <input
           type="color"
@@ -3912,23 +4106,36 @@ function AppearanceToggleField({
   checked,
   onChange,
   hint,
+  defaultValue,
 }: {
   label: string;
   checked: boolean;
   onChange: (value: boolean) => void;
   hint?: string;
+  // When provided, a per-field reset icon appears at the right end of the
+  // toggle row whenever the draft value differs from this default.
+  defaultValue?: boolean;
 }) {
   return (
     <div className="space-y-2.5">
-      <label className="flex cursor-pointer items-center gap-2.5 pt-1">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-          className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
-        />
-        <span className="mono-label text-[var(--ink-primary)]">{label}</span>
-      </label>
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <label className="flex cursor-pointer items-center gap-2.5">
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={(e) => onChange(e.target.checked)}
+            className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+          />
+          <span className="mono-label text-[var(--ink-primary)]">{label}</span>
+        </label>
+        {defaultValue !== undefined ? (
+          <FieldReset
+            show={checked !== defaultValue}
+            onReset={() => onChange(defaultValue)}
+            label={label}
+          />
+        ) : null}
+      </div>
       {hint ? (
         <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">{hint}</p>
       ) : null}
@@ -3943,6 +4150,9 @@ function ButtonBorderControl({
   onBorderChange,
   borderHover,
   onBorderHoverChange,
+  defaultBorderOn,
+  defaultBorder = '',
+  defaultBorderHover = '',
 }: {
   borderOn: boolean;
   onBorderOnChange: (value: boolean) => void;
@@ -3950,6 +4160,10 @@ function ButtonBorderControl({
   onBorderChange: (value: string) => void;
   borderHover: string;
   onBorderHoverChange: (value: string) => void;
+  // Per-field defaults for the reset icons (border colors default to '').
+  defaultBorderOn?: boolean;
+  defaultBorder?: string;
+  defaultBorderHover?: string;
 }) {
   return (
     <div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
@@ -3957,6 +4171,7 @@ function ButtonBorderControl({
         label="Border"
         checked={borderOn}
         onChange={onBorderOnChange}
+        defaultValue={defaultBorderOn}
         hint={
           borderOn
             ? 'Border is on — set its colors below, or leave them empty for the theme hairline.'
@@ -3973,12 +4188,14 @@ function ButtonBorderControl({
           value={border}
           onChange={onBorderChange}
           placeholder="#c9ccd0"
+          defaultValue={defaultBorder}
         />
         <AppearanceColorField
           label="Hover Border Color"
           value={borderHover}
           onChange={onBorderHoverChange}
           placeholder="#8a8f96"
+          defaultValue={defaultBorderHover}
         />
       </div>
     </div>
@@ -3990,15 +4207,29 @@ function FieldTextarea({
   value,
   onChange,
   rows = 3,
+  defaultValue,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   rows?: number;
+  // When provided, a per-field reset icon appears next to the label whenever
+  // the draft value differs from this default; clicking it restores only
+  // this field via onChange.
+  defaultValue?: string;
 }) {
   return (
     <div>
-      <label className="block mono-label text-[var(--ink-secondary)]">{label}</label>
+      <div className="flex items-center justify-between gap-2">
+        <label className="block mono-label text-[var(--ink-secondary)]">{label}</label>
+        {defaultValue !== undefined ? (
+          <FieldReset
+            show={value !== defaultValue}
+            onReset={() => onChange(defaultValue)}
+            label={label}
+          />
+        ) : null}
+      </div>
       <textarea
         rows={rows}
         value={value}
