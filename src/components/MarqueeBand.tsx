@@ -81,7 +81,7 @@ export function MarqueeBand({
       <div ref={halfRef} className="flex shrink-0 items-center gap-8 pr-8">
         {items.map((_, idx) => (
           <span key={`a-${idx}`} className="inline-flex shrink-0 items-center gap-8">
-            <span className="text-[clamp(2rem,4.8vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--marquee-text,var(--ink-primary))]" style={{ fontFamily: 'var(--font-marquee)' }}>
+            <span className="text-[clamp(2rem,4.8vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--marquee-text,var(--ink-primary))]" style={{ fontFamily: 'var(--font-marquee, var(--font-display))' }}>
               {text}
             </span>
             <span className="mono-label text-[var(--ink-tertiary)]">{separator}</span>
@@ -93,7 +93,7 @@ export function MarqueeBand({
       <div className="flex shrink-0 items-center gap-8 pr-8" aria-hidden="true">
         {items.map((_, idx) => (
           <span key={`b-${idx}`} className="inline-flex shrink-0 items-center gap-8">
-            <span className="text-[clamp(2rem,4.8vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--marquee-text,var(--ink-primary))]" style={{ fontFamily: 'var(--font-marquee)' }}>
+            <span className="text-[clamp(2rem,4.8vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--marquee-text,var(--ink-primary))]" style={{ fontFamily: 'var(--font-marquee, var(--font-display))' }}>
               {text}
             </span>
             <span className="mono-label text-[var(--ink-tertiary)]">{separator}</span>

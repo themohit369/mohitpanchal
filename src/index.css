@@ -68,6 +68,7 @@
 
   /* Typography: Google Sans Flex (variable) + SF Mono */
   --font-display: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
+  --font-marquee: var(--font-display);
   --font-sans: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
   --font-mono: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace;
 
