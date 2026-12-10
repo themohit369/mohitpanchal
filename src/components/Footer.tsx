@@ -200,9 +200,9 @@ export function Footer() {
               onClick={() => setA11yOpen(true)}
               aria-label="Accessibility"
               title="Accessibility"
-              className="inline-flex cursor-pointer items-center text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+              className="inline-flex cursor-pointer items-center text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
             >
-              <Accessibility className="h-4 w-4" />
+              <Accessibility className="h-5 w-5" strokeWidth={2.5} />
             </button>
             <span onClick={handleStealthCopyrightClick} className="select-none">
               {site.copyrightLines.join(' ')}
