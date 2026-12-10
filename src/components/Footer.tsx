@@ -171,10 +171,6 @@ export function Footer() {
         {/* Bottom Metadata & Controls Bar */}
         <div className="mt-14 flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mono-label text-[var(--ink-secondary)]">
-            <span>
-              {site.footerTagline[0]} · {site.footerTagline[1]}
-            </span>
-            <span aria-hidden="true">/</span>
             <span onClick={handleStealthCopyrightClick} className="select-none">
               {site.copyrightLines.join(' ')}
             </span>
