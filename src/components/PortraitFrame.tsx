@@ -3,12 +3,25 @@ import { useCmsContent } from '../hooks/useCmsContent';
 import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
 import { formatUtcLabel } from '../lib/timezone';
 
+export interface PortraitImage {
+  src: string;
+  srcSm: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
 export function PortraitFrame({
   aspectClass = 'aspect-[4/4.3]',
   priority = true,
+  // Hero passes nothing (uses the hero portrait); the About page passes its
+  // own portrait so the two are independent — changing the hero photo must
+  // never change the About photo.
+  image,
 }: {
   aspectClass?: string;
   priority?: boolean;
+  image?: PortraitImage;
 }) {
   const { site } = useCmsContent();
   const istTime = useIstClock(site.coordinates.timezone);
@@ -17,7 +30,7 @@ export function PortraitFrame({
   const [zoomed, setZoomed] = useState(false);
   const [hovered, setHovered] = useState(false);
 
-  const portraitImg = site.homeCopy.aboutTeaser.image;
+  const portraitImg = image ?? site.homeCopy.aboutTeaser.image;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (wcag.reducedMotion) return;

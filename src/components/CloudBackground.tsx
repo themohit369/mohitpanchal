@@ -30,21 +30,42 @@ export default function CloudBackground({ variant }: { variant: 'hero' | 'footer
       ? { top: -80, left: 0, right: 0, bottom: 0 }
       : { top: 0, left: 0, right: 0, bottom: 0 };
 
-  const wash: React.CSSProperties = {
-    backgroundImage: [
-      // Pascal-style pastel aurora: mint strongest top-right, pale sky blue
-      // across the top-centre, fainter lavender along the left and centre.
-      // Colour lives at the top and dissolves well before the section ends.
-      'radial-gradient(ellipse 56% 50% at 84% 0%, var(--cloud-c1), transparent 70%)',
-      'radial-gradient(ellipse 64% 46% at 50% 4%, var(--cloud-c3), transparent 72%)',
-      'radial-gradient(ellipse 44% 40% at 12% 22%, var(--cloud-c2), transparent 70%)',
-      'radial-gradient(ellipse 40% 36% at 54% 38%, var(--cloud-c2), transparent 72%)',
-      'radial-gradient(ellipse 36% 32% at 30% 8%, var(--cloud-c3), transparent 72%)',
-    ].join(', '),
-    filter: 'blur(64px)',
-    transform: 'scale(1.15)',
-    opacity: 'var(--cloud-opacity, 0.5)',
-  };
+  // Footer mirrors the hero vertically: the footer mask is opaque at the
+  // BOTTOM (fading upward), so the blobs must sit at the bottom too —
+  // hero blobs live at the top, where the footer mask is transparent, which
+  // is why the footer wash looked so faint. Footer is also a touch stronger
+  // (1.35x the dashboard opacity) so the colours read clearly.
+  const wash: React.CSSProperties =
+    variant === 'hero'
+      ? {
+          backgroundImage: [
+            // Pascal-style pastel aurora: mint strongest top-right, pale sky blue
+            // across the top-centre, fainter lavender along the left and centre.
+            // Colour lives at the top and dissolves well before the section ends.
+            'radial-gradient(ellipse 56% 50% at 84% 0%, var(--cloud-c1), transparent 70%)',
+            'radial-gradient(ellipse 64% 46% at 50% 4%, var(--cloud-c3), transparent 72%)',
+            'radial-gradient(ellipse 44% 40% at 12% 22%, var(--cloud-c2), transparent 70%)',
+            'radial-gradient(ellipse 40% 36% at 54% 38%, var(--cloud-c2), transparent 72%)',
+            'radial-gradient(ellipse 36% 32% at 30% 8%, var(--cloud-c3), transparent 72%)',
+          ].join(', '),
+          filter: 'blur(64px)',
+          transform: 'scale(1.15)',
+          opacity: 'var(--cloud-opacity, 0.5)',
+        }
+      : {
+          backgroundImage: [
+            // Same aurora, mirrored to the bottom: mint strongest bottom-right,
+            // sky blue across the bottom-centre, lavender along the left/centre.
+            'radial-gradient(ellipse 56% 50% at 84% 100%, var(--cloud-c1), transparent 70%)',
+            'radial-gradient(ellipse 64% 46% at 50% 96%, var(--cloud-c3), transparent 72%)',
+            'radial-gradient(ellipse 44% 40% at 12% 78%, var(--cloud-c2), transparent 70%)',
+            'radial-gradient(ellipse 40% 36% at 54% 62%, var(--cloud-c2), transparent 72%)',
+            'radial-gradient(ellipse 36% 32% at 30% 92%, var(--cloud-c3), transparent 72%)',
+          ].join(', '),
+          filter: 'blur(64px)',
+          transform: 'scale(1.15)',
+          opacity: 'calc(var(--cloud-opacity, 0.5) * 1.35)',
+        };
 
   return (
     <div

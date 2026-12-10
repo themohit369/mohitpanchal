@@ -288,11 +288,11 @@ export function HomePage() {
               <Reveal delay={120}>
                 <div className="chamfer-card overflow-hidden border border-[var(--border-hairline)]">
                   <ResponsiveImage
-                    src={homeCopy.aboutTeaser.image.src}
-                    srcSm={homeCopy.aboutTeaser.image.srcSm}
-                    alt={homeCopy.aboutTeaser.image.alt}
-                    width={homeCopy.aboutTeaser.image.width}
-                    height={homeCopy.aboutTeaser.image.height}
+                    src={about.aboutCopy.portrait.src}
+                    srcSm={about.aboutCopy.portrait.srcSm}
+                    alt={about.aboutCopy.portrait.alt}
+                    width={about.aboutCopy.portrait.width}
+                    height={about.aboutCopy.portrait.height}
                     sizes="(max-width: 1023px) 92vw, 32vw"
                     imgClassName="object-cover object-top"
                   />

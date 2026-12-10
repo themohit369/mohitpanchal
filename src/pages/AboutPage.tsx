@@ -68,7 +68,7 @@ export function AboutPage() {
             </div>
 
             <div className="col-span-4 sm:col-span-8 lg:col-span-4 lg:col-start-9">
-              <PortraitFrame aspectClass="aspect-[4/4.6]" priority />
+              <PortraitFrame aspectClass="aspect-[4/4.6]" priority image={aboutCopy.portrait} />
             </div>
           </div>
         </div>
