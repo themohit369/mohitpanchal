@@ -199,7 +199,7 @@ export function Header() {
           headerHidden && !mobileOpen ? '-translate-y-full' : 'translate-y-0'
         } ${
           scrolled || mobileOpen
-            ? 'border-b border-[var(--border-hairline)] bg-[var(--glass-bg)] backdrop-blur-xl'
+            ? 'border-b border-[var(--border-hairline)] bg-[var(--glass-bg)] backdrop-blur-2xl'
             : 'border-b border-transparent bg-transparent'
         }`}
         data-spec="header-bar"
@@ -266,15 +266,19 @@ export function Header() {
             >
               <span>Inspect mode</span>
               <span
-                className={`relative inline-flex h-4 w-7 items-center rounded-full border transition-colors ${
+                className={`relative inline-flex h-4 w-7 items-center border transition-colors ${
                   inspectMode
                     ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)]'
                     : 'border-[var(--border-strong)] bg-transparent'
                 }`}
+                style={{
+                  clipPath:
+                    'polygon(4px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 3px 100%, 0 calc(100% - 3px), 0 4px)',
+                }}
                 aria-hidden="true"
               >
                 <span
-                  className={`block h-2.5 w-2.5 rounded-full transition-transform ${
+                  className={`block h-2.5 w-2.5 transition-transform ${
                     inspectMode
                       ? 'translate-x-4 bg-[var(--bg-canvas)]'
                       : 'translate-x-0.5 bg-[var(--ink-primary)]'
