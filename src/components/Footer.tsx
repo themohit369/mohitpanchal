@@ -17,8 +17,6 @@ export function Footer() {
   const copyrightTapsRef = useRef<number[]>([]);
   const vaultTapsRef = useRef<number[]>([]);
 
-  const emailParts = site.email.split('@');
-
   const handleStealthCopyrightClick = (e: React.MouseEvent) => {
     if (e.shiftKey) {
       navigate(SECRET_DASHBOARD_PATH);
@@ -33,7 +31,7 @@ export function Footer() {
     }
   };
 
-  // Stealth Vault entry: hold Shift and click the "V" 4 times (within ~2s).
+  // Stealth Vault entry: hold Shift and click the "||" separator 4 times (within ~2s).
   // Plain clicks do nothing — the Vault stays hidden.
   const handleStealthVaultClick = (e: React.MouseEvent) => {
     if (!e.shiftKey) {
@@ -62,7 +60,7 @@ export function Footer() {
       {/* Main Contact & Location Grid */}
       <div className="site-shell py-14 sm:py-20">
         <div className="site-grid gap-y-12">
-          {/* Left column: Location only */}
+          {/* Left column: Location + Email (quiet copy line) */}
           <div className="col-span-4 space-y-10 sm:col-span-8 lg:col-span-4">
             <div>
               <p className="mono-label text-[var(--ink-tertiary)]">/ Location</p>
@@ -76,9 +74,23 @@ export function Footer() {
                 {formatUtcLabel(site.coordinates.timezone, site.coordinates.utcLabel)}
               </p>
             </div>
+
+            {/* Email — quiet text line, tap to copy (not a button, so it doesn't compete with Let's Connect) */}
+            <button
+              type="button"
+              onClick={() => copyText(site.email, `Copied ${site.email}`)}
+              title="Click to copy email address"
+              className="group flex cursor-pointer items-center gap-2.5 text-left"
+            >
+              <Mail className="h-4 w-4 shrink-0 text-[var(--ink-tertiary)] transition-colors group-hover:text-[var(--ink-primary)]" />
+              <span className="font-mono-tabular text-[13px] text-[var(--ink-primary)]">{site.email}</span>
+              <span className="mono-label text-[var(--ink-tertiary)] group-hover:text-[var(--ink-primary)]">
+                Copy
+              </span>
+            </button>
           </div>
 
-          {/* Right column: Big CTA + Single Chamfered Email Button (no image) + Numbered Socials */}
+          {/* Right column: Big CTA + Buy Me a Coffee icon + Numbered Socials */}
           <div className="col-span-4 flex flex-col justify-between gap-10 sm:col-span-8 lg:col-span-7 lg:col-start-6">
             <div>
               <h2
@@ -101,33 +113,13 @@ export function Footer() {
                 >
                   {site.contra.label}
                 </ChamferButton>
-              </div>
-
-              {/* Single Email Chamfered Button (no image) + Buy Me a Coffee icon */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => copyText(site.email, `Copied ${site.email}`)}
-                  title="Click to copy email address"
-                  className="chamfer-btn group inline-flex max-w-full cursor-pointer items-center gap-3 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2.5 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
-                >
-                  <Mail className="h-4 w-4 shrink-0 text-[var(--ink-tertiary)] transition-colors group-hover:text-[var(--ink-primary)]" />
-                  <span className="truncate font-mono-tabular text-[13px] text-[var(--ink-primary)]">
-                    <span>{emailParts[0]}</span>
-                    <span className="text-[var(--ink-tertiary)]">@</span>
-                    <span>{emailParts[1] || ''}</span>
-                  </span>
-                  <span className="ml-2 hidden border-l border-[var(--border-hairline)] pl-3 mono-label text-[var(--ink-tertiary)] group-hover:text-[var(--ink-primary)] sm:inline">
-                    Click to copy
-                  </span>
-                </button>
                 <a
                   href="https://buymeacoffee.com/mohitpanchal"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Buy Me a Coffee"
                   title="Buy Me a Coffee"
-                  className="chamfer-btn inline-flex cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[var(--ink-tertiary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)]"
+                  className="chamfer-btn inline-flex h-12 cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 text-[var(--ink-tertiary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)]"
                 >
                   <Coffee className="h-4 w-4 shrink-0" />
                 </a>
@@ -184,7 +176,7 @@ export function Footer() {
             </span>
             <span aria-hidden="true">/</span>
             <span onClick={handleStealthCopyrightClick} className="select-none">
-              {site.copyrightLines[0]} {site.copyrightLines[1]}
+              {site.copyrightLines.join(' ')}
             </span>
           </div>
 
@@ -204,7 +196,7 @@ export function Footer() {
               title="Vault"
               className="cursor-pointer mono-label text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
             >
-              V
+              <span aria-hidden="true">||</span>
             </button>
 
             <button

@@ -75,7 +75,7 @@ export const siteConfig = {
     isInternal: true,
   } as SocialLink,
   footerTagline: ['India', 'Working worldwide'],
-  copyrightLines: ['© 2026 Mohit Panchal.', 'Designed with Love ♥'],
+  copyrightLines: ['© 2026 Mohit Panchal'],
 };
 
 export const seoConfig = {
@@ -163,7 +163,7 @@ export const homeCopy = {
   },
   contactMarquee: "Have a project in mind? Let's talk",
   contactHeading: "Let's work together.",
-  contactCta: 'Drop me a line',
+  contactCta: "Let's Connect",
 };
 
 export const aboutCopy = {
