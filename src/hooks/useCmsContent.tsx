@@ -16,7 +16,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  limit,
   query,
   serverTimestamp,
   setDoc,
@@ -742,10 +741,14 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
     if (!currentUser || !currentUser.email || !OWNER_EMAILS.has(currentUser.email.toLowerCase())) return;
     const path = 'cms_audit';
     try {
+      // NOTE: no limit() here on purpose. A limit() without an orderBy()
+      // returns an arbitrary (in practice oldest-first) set of documents,
+      // so once the log passed 25 entries the newest saves stopped showing
+      // and the trail froze at the 25th-oldest entry. We fetch this owner's
+      // entries, sort newest-first in code, and keep the latest 25.
       const q = query(
         collection(db, path),
-        where('actorUid', '==', currentUser.uid),
-        limit(25)
+        where('actorUid', '==', currentUser.uid)
       );
       const snap = await getDocs(q);
       const rows: CmsAuditRecord[] = snap.docs
@@ -760,7 +763,8 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
             createdAtMs: ts && typeof ts.toMillis === 'function' ? ts.toMillis() : Date.now(),
           };
         })
-        .sort((a, b) => b.createdAtMs - a.createdAtMs);
+        .sort((a, b) => b.createdAtMs - a.createdAtMs)
+        .slice(0, 25);
       setAuditEntries(rows);
     } catch (error) {
       handleFirestoreError(error, OperationType.LIST, path);
