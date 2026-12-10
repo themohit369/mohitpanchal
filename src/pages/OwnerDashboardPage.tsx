@@ -57,12 +57,14 @@ type TabId =
   | 'about'
   | 'testimonials'
   | 'settings'
-  | 'changelog';
+  | 'changelog'
+  | 'socials';
 
-// `cms_sections/site` is shared by TWO Vault tabs, so a reset must be
+// `cms_sections/site` is shared by THREE Vault tabs, so a reset must be
 // field-scoped: resetting Tab 02 used to delete the whole `site` document,
 // which also wiped Tab 07's measurement ID, SEO and access settings.
-// Tab 02 owns the identity/hero fields, Tab 07 owns the SEO/analytics ones.
+// Tab 02 owns the identity/hero fields, Tab 07 owns the SEO/analytics ones,
+// Tab 09 owns the social links.
 const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
   'name',
   'showSiteName',
@@ -72,7 +74,6 @@ const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
   'phoneHref',
   'resumeHref',
   'homeCopy',
-  'socials',
   // Fields the Vault never edits — always code defaults, safe to include.
   'locationLines',
   'coordinates',
@@ -80,6 +81,8 @@ const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
   'footerTagline',
   'copyrightLines',
 ];
+
+const SITE_SOCIAL_FIELDS: (keyof CmsSiteSection)[] = ['socials'];
 
 const SITE_SEO_FIELDS: (keyof CmsSiteSection)[] = [
   'siteUrl',
@@ -306,6 +309,10 @@ export function OwnerDashboardPage() {
     else if (activeTab === 'settings')
       void runSave('SEO, Analytics & Access', () =>
         saveSite(draftSite, `Updated SEO, GA (${draftSite.gaTrackingId || 'none'}), and access settings`)
+      );
+    else if (activeTab === 'socials')
+      void runSave('Social Links', () =>
+        saveSite(draftSite, `Updated ${(draftSite.socials ?? []).length} social links`)
       );
     // changelog has nothing to save.
   };
@@ -747,6 +754,7 @@ export function OwnerDashboardPage() {
     { id: 'testimonials', label: `06 · Testimonials (${draftTestimonials.length})` },
     { id: 'settings', label: `07 · SEO, Analytics & Access (${authorizedOwnersList.length})` },
     { id: 'changelog', label: `08 · Changelog & Revert (${auditEntries.length})` },
+    { id: 'socials', label: `09 · Social Links (${(draftSite.socials ?? []).length})` },
   ];
 
   return (
@@ -1773,98 +1781,6 @@ export function OwnerDashboardPage() {
                       }))
                     }
                   />
-                  {/* Social Links — hero "Let's connect:" + footer numbered links */}
-                  <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
-                    <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                      <span className="mono-label text-[var(--ink-primary)]">Social Links</span>
-                      <span className="mono-label text-[var(--ink-secondary)]">Hero &amp; footer</span>
-                    </div>
-                    <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
-                      These links show in the hero under &ldquo;Let&rsquo;s connect:&rdquo; and as numbered links in the footer. The number is set automatically in order. Use the &ldquo;Show in&rdquo; dropdown on each link to show it in the hero, in the footer, or in both.
-                    </p>
-                    <div className="mt-4 space-y-3">
-                      {(draftSite.socials ?? []).map((s, i) => (
-                        <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
-                          <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
-                          <div className="min-w-0 flex-1 space-y-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <input
-                                type="text"
-                                value={s.label}
-                                placeholder="Label (e.g. LinkedIn)"
-                                aria-label={`Social link ${i + 1} label`}
-                                onChange={(e) => {
-                                  const next = (draftSite.socials ?? []).map((item, j) =>
-                                    j === i ? { ...item, label: e.target.value } : item
-                                  );
-                                  setDraftSite((prev) => ({ ...prev, socials: next }));
-                                }}
-                                className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                              />
-                              <select
-                                value={s.showIn ?? 'both'}
-                                aria-label={`Show social link ${i + 1} in`}
-                                onChange={(e) => {
-                                  const v = e.target.value as 'both' | 'hero' | 'footer';
-                                  const next = (draftSite.socials ?? []).map((item, j) =>
-                                    j === i ? { ...item, showIn: v } : item
-                                  );
-                                  setDraftSite((prev) => ({ ...prev, socials: next }));
-                                }}
-                                className="w-36 shrink-0 cursor-pointer border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2 py-2 text-[13px] text-[var(--ink-primary)]"
-                              >
-                                <option value="both">Hero + Footer</option>
-                                <option value="hero">Hero only</option>
-                                <option value="footer">Footer only</option>
-                              </select>
-                              <button
-                                type="button"
-                                aria-label={`Delete social link ${s.label || i + 1}`}
-                                onClick={() => {
-                                  const next = (draftSite.socials ?? [])
-                                    .filter((_, j) => j !== i)
-                                    .map((item, j) => ({ ...item, index: String(j + 1).padStart(2, '0') }));
-                                  setDraftSite((prev) => ({ ...prev, socials: next }));
-                                }}
-                                className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                              >
-                                <Trash2 className="h-3 w-3" /> Delete
-                              </button>
-                            </div>
-                            <input
-                              type="url"
-                              value={s.href}
-                              placeholder="https://…"
-                              aria-label={`Social link ${i + 1} URL`}
-                              onChange={(e) => {
-                                const next = (draftSite.socials ?? []).map((item, j) =>
-                                  j === i ? { ...item, href: e.target.value } : item
-                                );
-                                setDraftSite((prev) => ({ ...prev, socials: next }));
-                              }}
-                              className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const current = draftSite.socials ?? [];
-                        const next = [
-                          ...current,
-                          { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), showIn: 'both' as const },
-                        ];
-                        setDraftSite((prev) => ({ ...prev, socials: next }));
-                      }}
-                      className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-                    >
-                      <Plus className="h-3 w-3" /> Add Social Link
-                    </button>
-                  </div>
                   {/* Hero Portrait Image */}
                   <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
                     <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
@@ -3112,11 +3028,11 @@ export function OwnerDashboardPage() {
               </div>
 
               {/* Reversion Cards — Stable Grid with min-w-0.
-                  `site` is split in two on purpose: Identity & Hero (Tab 02)
-                  and SEO, Analytics & Access (Tab 07) are separate concerns
-                  that happen to live in one Firestore document, so each gets
-                  its own card and its own field-scoped reset. The numbers
-                  match the Vault tab numbers, so nothing is forced together. */}
+                  `site` is split in three on purpose: Identity & Hero (Tab 02),
+                  SEO, Analytics & Access (Tab 07) and Social Links (Tab 09) are
+                  separate concerns that happen to live in one Firestore document,
+                  so each gets its own card and its own field-scoped reset. The
+                  numbers match the Vault tab numbers, so nothing is forced together. */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
                 {(
                   [
@@ -3140,6 +3056,14 @@ export function OwnerDashboardPage() {
                       fields: SITE_SEO_FIELDS,
                       otherLabel: 'identity and hero content',
                       resetLabel: 'SEO, Analytics & Access',
+                    },
+                    {
+                      key: 'site-socials',
+                      label: '09 · Social Links',
+                      sectionId: 'site',
+                      fields: SITE_SOCIAL_FIELDS,
+                      otherLabel: 'identity, hero, SEO, analytics and access settings',
+                      resetLabel: 'Social Links',
                     },
                   ] as {
                     key: string;
@@ -3219,6 +3143,123 @@ export function OwnerDashboardPage() {
                   )}
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* =====================================================================
+              TAB 9: SOCIAL LINKS
+             ===================================================================== */}
+          {activeTab === 'socials' && (
+            <div className="space-y-8">
+              {/* Social Links — hero "Let's connect:" + footer numbered links */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <span className="mono-label text-[var(--ink-primary)]">Social Links</span>
+                  <span className="mono-label text-[var(--ink-secondary)]">Hero &amp; footer</span>
+                </div>
+                <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
+                  These links show in the hero under &ldquo;Let&rsquo;s connect:&rdquo; and as numbered links in the footer. The number is set automatically in order. Use the &ldquo;Show in&rdquo; dropdown on each link to show it in the hero, in the footer, or in both.
+                </p>
+                <div className="mt-4 space-y-3">
+                  {(draftSite.socials ?? []).map((s, i) => (
+                    <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
+                      <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="text"
+                            value={s.label}
+                            placeholder="Label (e.g. LinkedIn)"
+                            aria-label={`Social link ${i + 1} label`}
+                            onChange={(e) => {
+                              const next = (draftSite.socials ?? []).map((item, j) =>
+                                j === i ? { ...item, label: e.target.value } : item
+                              );
+                              setDraftSite((prev) => ({ ...prev, socials: next }));
+                            }}
+                            className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                          />
+                          <select
+                            value={s.showIn ?? 'both'}
+                            aria-label={`Show social link ${i + 1} in`}
+                            onChange={(e) => {
+                              const v = e.target.value as 'both' | 'hero' | 'footer';
+                              const next = (draftSite.socials ?? []).map((item, j) =>
+                                j === i ? { ...item, showIn: v } : item
+                              );
+                              setDraftSite((prev) => ({ ...prev, socials: next }));
+                            }}
+                            className="w-36 shrink-0 cursor-pointer border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2 py-2 text-[13px] text-[var(--ink-primary)]"
+                          >
+                            <option value="both">Hero + Footer</option>
+                            <option value="hero">Hero only</option>
+                            <option value="footer">Footer only</option>
+                          </select>
+                          <button
+                            type="button"
+                            aria-label={`Delete social link ${s.label || i + 1}`}
+                            onClick={() => {
+                              const next = (draftSite.socials ?? [])
+                                .filter((_, j) => j !== i)
+                                .map((item, j) => ({ ...item, index: String(j + 1).padStart(2, '0') }));
+                              setDraftSite((prev) => ({ ...prev, socials: next }));
+                            }}
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                          >
+                            <Trash2 className="h-3 w-3" /> Delete
+                          </button>
+                        </div>
+                        <input
+                          type="url"
+                          value={s.href}
+                          placeholder="https://…"
+                          aria-label={`Social link ${i + 1} URL`}
+                          onChange={(e) => {
+                            const next = (draftSite.socials ?? []).map((item, j) =>
+                              j === i ? { ...item, href: e.target.value } : item
+                            );
+                            setDraftSite((prev) => ({ ...prev, socials: next }));
+                          }}
+                          className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const current = draftSite.socials ?? [];
+                    const next = [
+                      ...current,
+                      { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), showIn: 'both' as const },
+                    ];
+                    setDraftSite((prev) => ({ ...prev, socials: next }));
+                  }}
+                  className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <Plus className="h-3 w-3" /> Add Social Link
+                </button>
+              </div>
+
+              <SectionActionBar
+                saving={savingSection === 'site'}
+                hasOverride={existsOnServer.site}
+                onSave={() =>
+                  void runSave('Social Links', () =>
+                    saveSite(draftSite, `Updated ${(draftSite.socials ?? []).length} social links`)
+                  )
+                }
+                onReset={() =>
+                  void handleResetSiteFields(
+                    SITE_SOCIAL_FIELDS,
+                    'Social Links',
+                    'identity, hero, SEO, analytics and access settings'
+                  )
+                }
+              />
             </div>
           )}
         </div>
