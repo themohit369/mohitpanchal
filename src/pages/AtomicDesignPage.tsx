@@ -485,7 +485,7 @@ export function AtomicDesignPage() {
               </button>
             </div>
 
-            <div className="mt-4 flex-1 overflow-y-auto border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+            <div className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
               <pre className="font-mono text-[11.5px] leading-[1.5] text-[var(--ink-primary)] whitespace-pre-wrap break-words overflow-x-hidden">
                 <code className="whitespace-pre-wrap break-words">{generateMarkdownExport()}</code>
               </pre>
