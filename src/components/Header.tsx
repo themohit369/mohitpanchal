@@ -199,7 +199,7 @@ export function Header() {
           headerHidden && !mobileOpen ? '-translate-y-full' : 'translate-y-0'
         } ${
           scrolled || mobileOpen
-            ? 'border-b border-[var(--border-hairline)] bg-[var(--glass-bg)] backdrop-blur-md'
+            ? 'border-b border-[var(--border-hairline)] bg-[var(--glass-bg)] backdrop-blur-xl'
             : 'border-b border-transparent bg-transparent'
         }`}
         data-spec="header-bar"

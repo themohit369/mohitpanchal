@@ -62,7 +62,7 @@
   --redline: #f24822;
   --available-green: #00c077;
 
-  --glass-bg: rgba(210, 213, 217, 0.95);
+  --glass-bg: rgba(210, 213, 217, 0.82);
   --glass-surface: rgba(228, 230, 233, 0.92);
   --glass-border: rgba(33, 34, 36, 0.14);
 
@@ -170,7 +170,7 @@
   --redline: #f24822;
   --available-green: #00c077;
 
-  --glass-bg: rgba(13, 14, 17, 0.94);
+  --glass-bg: rgba(13, 14, 17, 0.8);
   --glass-surface: rgba(24, 26, 31, 0.92);
   --glass-border: rgba(229, 231, 235, 0.14);
 }
@@ -454,12 +454,11 @@ footer .editorial-link::after {
 .animate-mp-route {
   animation: none;
 }
-/* Hold the page hidden until fonts are ready (or the 1s safety timeout). */
-html:not(.fonts-ready) .animate-mp-route {
-  animation: none;
-  opacity: 0;
-}
-/* Staggered reveal: sections unfold one after another, not all at once. */
+/* NOTE: Do NOT hide .animate-mp-route until fonts are ready. The
+   fonts-ready gate script lives in index.html, which is not deployed
+   on its own; hiding here left the live site blank (opacity 0) when
+   the gate never ran. The entrance animation below still plays once
+   fonts-ready is present. */
 html.fonts-ready .animate-mp-route > * {
   animation: mp-route-in 560ms var(--ease-route) both;
 }
