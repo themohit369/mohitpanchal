@@ -195,7 +195,7 @@ export function Header() {
       </a>
 
       <header
-        className={`sticky top-0 z-50 transition-all duration-300 ${
+        className={`sticky top-0 z-50 transition-[transform,background-color,border-color,backdrop-filter] duration-300 ${
           headerHidden && !mobileOpen ? '-translate-y-full' : 'translate-y-0'
         } ${
           scrolled || mobileOpen
