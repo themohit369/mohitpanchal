@@ -1860,7 +1860,7 @@ export function OwnerDashboardPage() {
                         ];
                         setDraftSite((prev) => ({ ...prev, socials: next }));
                       }}
-                      className="mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                      className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
                     >
                       <Plus className="h-3 w-3" /> Add Social Link
                     </button>
