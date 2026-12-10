@@ -54,6 +54,7 @@ export interface CmsAppearance {
   displayFont: string;
   bodyFont: string;
   monoFont: string;
+  monoUppercase: boolean;
   logoLight: string;
   logoDark: string;
   lightBg: string;
@@ -131,6 +132,7 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   displayFont: 'Google Sans Flex',
   bodyFont: 'Google Sans Flex',
   monoFont: 'SF Mono',
+  monoUppercase: false,
   logoLight: defaultSiteConfig.logos.light,
   logoDark: defaultSiteConfig.logos.dark,
   lightBg: '#D2D5D9',
@@ -260,6 +262,9 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
       ? '"SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace'
       : `"${appearance.monoFont.trim()}", "SF Mono", ui-monospace, monospace`
   );
+
+  // Mono labels in capitals when the dashboard toggle is on.
+  root.classList.toggle('mono-uppercase', appearance.monoUppercase === true);
 
   // Inject Google Fonts stylesheet for custom or preset families
   const familiesToLoad = [appearance.displayFont, appearance.bodyFont, appearance.monoFont]
@@ -496,6 +501,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
                 displayFont: String(data.displayFont || DEFAULT_APPEARANCE.displayFont),
                 bodyFont: String(data.bodyFont || DEFAULT_APPEARANCE.bodyFont),
                 monoFont: String(data.monoFont || DEFAULT_APPEARANCE.monoFont),
+                monoUppercase: data.monoUppercase === undefined ? false : Boolean(data.monoUppercase),
                 logoLight: String(data.logoLight || DEFAULT_APPEARANCE.logoLight),
                 logoDark: String(data.logoDark || DEFAULT_APPEARANCE.logoDark),
                 lightBg: String(data.lightBg || DEFAULT_APPEARANCE.lightBg),

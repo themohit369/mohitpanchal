@@ -9,6 +9,34 @@ import { formatUtcLabel } from '../lib/timezone';
 import { ChamferButton } from './ChamferButton';
 import { MarqueeBand } from './MarqueeBand';
 
+// Takeaway coffee cup with steam and a coffee bean on the sleeve.
+// Outline style, currentColor so it follows the footer ink in both themes.
+function CoffeeCupIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M8.3 6.2c-.6-1.1.6-1.7 0-2.9" />
+      <path d="M12 6.2c-.6-1.1.6-1.7 0-2.9" />
+      <path d="M15.7 6.2c-.6-1.1.6-1.7 0-2.9" />
+      <path d="M8.2 7.7h7.6l.9 1.9H7.3l.9-1.9Z" />
+      <path d="M5.9 10.6h12.2" />
+      <path d="M6.8 12.2h10.4l-1 7.4a2.2 2.2 0 0 1-2.2 1.9H10a2.2 2.2 0 0 1-2.2-1.9l-1-7.4Z" />
+      <path d="M7.3 15h9.4" />
+      <path d="M7.6 17.6h8.8" />
+      <ellipse cx="12" cy="16.3" rx="1.4" ry="1.9" transform="rotate(-25 12 16.3)" />
+      <path d="M11.1 14.8c1.1.8.8 2.1 1.8 3" />
+    </svg>
+  );
+}
+
 export function Footer() {
   const { site } = useCmsContent();
   const istTime = useIstClock(site.coordinates.timezone);
@@ -31,13 +59,12 @@ export function Footer() {
     }
   };
 
-  // Stealth Vault entry: hold Shift and click the "||" separator 4 times (within ~2s).
-  // Plain clicks do nothing — the Vault stays hidden.
-  const handleStealthVaultClick = (e: React.MouseEvent) => {
-    if (!e.shiftKey) {
-      vaultTapsRef.current = [];
-      return;
-    }
+  // Coffee cup: plain click opens Buy Me a Coffee; hold Shift and click it
+  // 4 times (within ~2s) to open the dashboard. The link looks like an
+  // ordinary coffee link — nothing in the markup names the dashboard.
+  const handleCoffeeClick = (e: React.MouseEvent) => {
+    if (!e.shiftKey) return;
+    e.preventDefault();
     const now = Date.now();
     const recent = [...vaultTapsRef.current.filter((t) => now - t < 2200), now];
     vaultTapsRef.current = recent;
@@ -185,15 +212,17 @@ export function Footer() {
               Accessibility
             </button>
 
-            <button
-              type="button"
-              onClick={handleStealthVaultClick}
-              aria-label="Vault"
-              title="Vault"
-              className="cursor-pointer mono-label text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+            <a
+              href="https://buymeacoffee.com/mohitpanchal"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Buy Me a Coffee"
+              title="Buy Me a Coffee"
+              onClick={handleCoffeeClick}
+              className="inline-flex cursor-pointer items-center text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
             >
-              <span aria-hidden="true">||</span>
-            </button>
+              <CoffeeCupIcon className="h-4 w-4" />
+            </a>
 
             <button
               type="button"

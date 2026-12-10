@@ -451,7 +451,7 @@ export function OwnerDashboardPage() {
   ) => {
     const ok = await askConfirm(
       `Reset "${label}" to default?`,
-      `Only this tab's fields will reset — ${otherLabel} stays exactly as it is.`,
+      `Only the "${label}" fields will reset — ${otherLabel} will stay exactly as it is.`,
       'Reset'
     );
     if (!ok) return;
@@ -1329,6 +1329,19 @@ export function OwnerDashboardPage() {
                       </button>
                     ))}
                   </div>
+                  <label className="mt-3 flex cursor-pointer items-center gap-2.5 pt-1">
+                    <input
+                      type="checkbox"
+                      checked={draftAppearance.monoUppercase === true}
+                      onChange={(e) =>
+                        setDraftAppearance((p) => ({ ...p, monoUppercase: e.target.checked }))
+                      }
+                      className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                    />
+                    <span className="mono-label text-[var(--ink-primary)]">
+                      Mono labels in capitals (UPPERCASE)
+                    </span>
+                  </label>
                 </div>
               </div>
 
@@ -1494,6 +1507,17 @@ export function OwnerDashboardPage() {
                     label="Resume PDF URL"
                     value={draftSite.resumeHref}
                     onChange={(v) => setDraftSite((s) => ({ ...s, resumeHref: v }))}
+                  />
+                  <FieldTextarea
+                    label="Copyright Lines (one per line)"
+                    rows={2}
+                    value={draftSite.copyrightLines.join('\n')}
+                    onChange={(v) =>
+                      setDraftSite((s) => ({
+                        ...s,
+                        copyrightLines: v.split('\n').filter((x) => x.length > 0),
+                      }))
+                    }
                   />
                   {/* Resume PDF — download / upload / delete */}
                   <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
@@ -1736,6 +1760,16 @@ export function OwnerDashboardPage() {
                       setDraftSite((s) => ({
                         ...s,
                         homeCopy: { ...s.homeCopy, heroLead: v },
+                      }))
+                    }
+                  />
+                  <FieldInput
+                    label="Contact CTA"
+                    value={draftSite.homeCopy.contactCta}
+                    onChange={(v) =>
+                      setDraftSite((s) => ({
+                        ...s,
+                        homeCopy: { ...s.homeCopy, contactCta: v },
                       }))
                     }
                   />
@@ -2985,22 +3019,49 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
-              {/* Reversion Cards — Stable Grid with min-w-0 */}
+              {/* Reversion Cards — Stable Grid with min-w-0.
+                  `site` is split in two on purpose: Identity & Hero (Tab 02)
+                  and SEO, Analytics & Access (Tab 07) are separate concerns
+                  that happen to live in one Firestore document, so each gets
+                  its own card and its own field-scoped reset. The numbers
+                  match the Vault tab numbers, so nothing is forced together. */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
                 {(
                   [
-                    { id: 'appearance', label: '01 · Fonts, Colors & Logo' },
-                    { id: 'site', label: '02 · Identity, Hero & SEO' },
-                    { id: 'experience', label: '03 · Career & Experience' },
-                    { id: 'projects', label: '04 · Portfolio Projects' },
-                    { id: 'about', label: '05 · About, Skills & Book' },
-                    { id: 'testimonials', label: '06 · Testimonials' },
-                  ] as { id: CmsSectionId; label: string }[]
+                    { key: 'appearance', label: '01 · Fonts, Colors & Logo', sectionId: 'appearance' },
+                    {
+                      key: 'site-identity',
+                      label: '02 · Identity & Hero',
+                      sectionId: 'site',
+                      fields: SITE_IDENTITY_FIELDS,
+                      otherLabel: 'SEO, analytics and access settings',
+                      resetLabel: 'Identity & Hero',
+                    },
+                    { key: 'experience', label: '03 · Career & Experience', sectionId: 'experience' },
+                    { key: 'projects', label: '04 · Portfolio Projects', sectionId: 'projects' },
+                    { key: 'about', label: '05 · About, Skills & Book', sectionId: 'about' },
+                    { key: 'testimonials', label: '06 · Testimonials', sectionId: 'testimonials' },
+                    {
+                      key: 'site-seo',
+                      label: '07 · SEO, Analytics & Access',
+                      sectionId: 'site',
+                      fields: SITE_SEO_FIELDS,
+                      otherLabel: 'identity and hero content',
+                      resetLabel: 'SEO, Analytics & Access',
+                    },
+                  ] as {
+                    key: string;
+                    label: string;
+                    sectionId: CmsSectionId;
+                    fields?: (keyof CmsSiteSection)[];
+                    otherLabel?: string;
+                    resetLabel?: string;
+                  }[]
                 ).map((sec) => {
-                  const activeOverride = existsOnServer[sec.id];
+                  const activeOverride = existsOnServer[sec.sectionId];
                   return (
                     <div
-                      key={sec.id}
+                      key={sec.key}
                       className="flex flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 min-w-0 overflow-hidden"
                     >
                       <div className="min-w-0">
@@ -3014,8 +3075,16 @@ export function OwnerDashboardPage() {
                       <div className="mt-6 border-t border-[var(--border-hairline)] pt-4">
                         <button
                           type="button"
-                          disabled={!activeOverride || savingSection === sec.id}
-                          onClick={() => void handleResetSection(sec.id)}
+                          disabled={!activeOverride || savingSection === sec.sectionId}
+                          onClick={() =>
+                            sec.fields
+                              ? void handleResetSiteFields(
+                                  sec.fields,
+                                  sec.resetLabel ?? sec.label,
+                                  sec.otherLabel ?? ''
+                                )
+                              : void handleResetSection(sec.sectionId)
+                          }
                           className="chamfer-btn inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-[var(--redline)] bg-[var(--redline)]/10 px-3.5 py-2.5 mono-label text-[var(--redline)] hover:bg-[var(--redline)] hover:text-white disabled:opacity-30"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
