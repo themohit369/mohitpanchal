@@ -190,33 +190,21 @@ export function Footer() {
             <span onClick={handleStealthCopyrightClick} className="select-none">
               {site.copyrightLines.join(' ')}
             </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link
               to="/legal-notice"
-              className="group inline-flex cursor-pointer items-baseline gap-1.5 mono-label text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
+              className="editorial-link cursor-pointer text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
             >
               Legal Notice
-              <span
-                aria-hidden="true"
-                className="text-[10px] leading-none opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-              >
-                →
-              </span>
             </Link>
             <Link
               to="/privacy-policy"
-              className="group inline-flex cursor-pointer items-baseline gap-1.5 mono-label text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
+              className="editorial-link cursor-pointer text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
             >
               Privacy Policy
-              <span
-                aria-hidden="true"
-                className="text-[10px] leading-none opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-              >
-                →
-              </span>
             </Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <button
               type="button"
               onClick={() => setA11yOpen(true)}
