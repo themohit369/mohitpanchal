@@ -73,7 +73,7 @@
 
   /* Spacing & Layout */
   --pad: clamp(16px, 4.5vw, 56px);
-  --content-max: 1520px;
+  --content-max: 1680px;
   --section-py: clamp(56px, 7vw, 112px);
 
   /* Radii & Chamfered Shapes (reference geometry) */
