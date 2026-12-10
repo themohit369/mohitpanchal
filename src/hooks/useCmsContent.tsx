@@ -141,7 +141,7 @@ export interface CmsAuditRecord {
 }
 
 export const DEFAULT_APPEARANCE: CmsAppearance = {
-  displayFont: 'APK Avionica',
+  displayFont: 'Google Sans Flex',
   bodyFont: 'Google Sans Flex',
   monoFont: 'SF Mono',
   monoUppercase: false,
