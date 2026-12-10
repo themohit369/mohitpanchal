@@ -116,17 +116,14 @@ export function Footer() {
                 >
                   <Coffee className="h-4 w-4 shrink-0" />
                 </a>
-                <ChamferButton
-                  variant="secondary"
-                  size="lg"
-                  icon="none"
+                <button
+                  type="button"
                   onClick={() => scrollToTarget(0)}
-                  className="ml-auto"
-                  ariaLabel="Back to top"
+                  className="ml-auto inline-flex cursor-pointer items-center gap-1.5 mono-label text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
                 >
-                  Back to top
-                  <ArrowUp className="h-3.5 w-3.5 shrink-0" />
-                </ChamferButton>
+                  <span>Back to top</span>
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </button>
               </div>
             </div>
 
