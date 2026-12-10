@@ -205,7 +205,7 @@ export function Footer() {
               className="inline-flex items-center text-[var(--ink-secondary)]"
               aria-hidden="true"
             >
-              <HandMetal className="h-5 w-5" />
+              <HandMetal className="h-3.5 w-3.5" />
             </span>
           </div>
 
@@ -233,7 +233,7 @@ export function Footer() {
               <img
                 src="/images/accessibility.png"
                 alt=""
-                className="theme-invert-img h-5 w-5"
+                className="h-3.5 w-3.5"
               />
             </button>
           </div>
