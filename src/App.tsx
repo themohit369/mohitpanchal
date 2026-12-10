@@ -17,6 +17,9 @@ const WorkPage = lazy(() => import('./pages/WorkPage').then((m) => ({ default: m
 const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
 const LawsOfUxPage = lazy(() => import('./pages/LawsOfUxPage').then((m) => ({ default: m.LawsOfUxPage })));
+const AtomicDesignPage = lazy(() =>
+  import('./pages/AtomicDesignPage').then((m) => ({ default: m.AtomicDesignPage })),
+);
 const ResumePage = lazy(() => import('./pages/ResumePage').then((m) => ({ default: m.ResumePage })));
 const OwnerDashboardPage = lazy(() =>
   import('./pages/OwnerDashboardPage').then((m) => ({ default: m.OwnerDashboardPage })),
@@ -116,6 +119,7 @@ function AppShell() {
             <Route path="/work/:slug" element={<CaseStudyPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/laws-of-ux" element={<LawsOfUxPage />} />
+            <Route path="/atomic-design" element={<AtomicDesignPage />} />
             <Route path="/resume" element={<ResumePage />} />
             <Route path={SECRET_DASHBOARD_PATH} element={<OwnerDashboardPage />} />
             <Route path="*" element={<NotFoundPage />} />

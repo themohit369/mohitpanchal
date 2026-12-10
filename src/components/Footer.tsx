@@ -190,6 +190,15 @@ export function Footer() {
                   </span>
                   <span className="mono-label text-[var(--ink-tertiary)]">07</span>
                 </Link>
+                <Link
+                  to="/atomic-design"
+                  className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
+                >
+                  <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
+                    Atomic Design
+                  </span>
+                  <span className="mono-label text-[var(--ink-tertiary)]">08</span>
+                </Link>
               </div>
             </div>
           </div>
