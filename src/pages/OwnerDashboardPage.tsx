@@ -101,7 +101,7 @@ const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] 
   { label: 'Mono Font', tab: 'appearance', keywords: 'font mono monospace code' },
   { label: 'Mono labels in capitals (UPPERCASE)', tab: 'appearance', keywords: 'uppercase capital mono labels caps' },
   { label: 'Mint Accent Color', tab: 'appearance', keywords: 'accent mint color' },
-  { label: 'Background & Gradients', tab: 'appearance', keywords: 'background canvas cloud gradient grain noise texture hero footer light color' },
+  { label: 'Background & Gradients', tab: 'appearance', keywords: 'background canvas card box surface elevated cloud gradient grain noise texture hero footer light color' },
   { label: 'Website Logo', tab: 'appearance', keywords: 'logo brand image' },
   { label: 'Buttons & Link Colors', tab: 'appearance', keywords: 'button link color border underline' },
   { label: 'Site Name', tab: 'site', keywords: 'site brand name identity' },
@@ -946,7 +946,7 @@ export function OwnerDashboardPage() {
               TAB 1: FONTS, COLORS & LOGO (with Mint Accent #b2ffe1 customization)
              ===================================================================== */}
           {activeTab === 'appearance' && (
-            <div className="space-y-8">
+            <div className="space-y-6">
               {/* Mint & Palette Customizer */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
@@ -956,7 +956,7 @@ export function OwnerDashboardPage() {
                       <h2 className="font-display text-xl font-medium">Mint &amp; Brand Accent Colors</h2>
                     </div>
                     <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                      Customize the signature mint accent color (<code className="font-mono-tabular">#b2ffe1</code>) and canvas backgrounds.
+                      Customize the signature mint accent color (<code className="font-mono-tabular">#b2ffe1</code>).
                     </p>
                   </div>
                   {/* Live preview chip */}
@@ -969,7 +969,7 @@ export function OwnerDashboardPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                   {/* Accent Color (#b2ffe1) */}
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -1018,29 +1018,27 @@ export function OwnerDashboardPage() {
                     </div>
                   </div>
 
-
-                </div>
-
-                {/* Live Preview Box */}
-                <div className="mt-4 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-                  <span className="mono-label text-[var(--ink-tertiary)] block mb-2">Live Theme Preview:</span>
-                  <div className="flex flex-wrap items-center gap-4">
-                    <button
-                      type="button"
-                      className="chamfer-btn px-4 py-2 mono-label font-medium"
-                      style={{ backgroundColor: draftAppearance.mintAccent, color: '#212224' }}
-                    >
-                      Sample Chamfer Button
-                    </button>
-                    <span
-                      className="px-2.5 py-1 mono-label text-[12px] border border-black/20"
-                      style={{ backgroundColor: draftAppearance.mintAccent, color: '#212224' }}
-                    >
-                      Tag Highlight
-                    </span>
-                    <span className="text-[14px] text-[var(--ink-primary)]">
-                      Highlighted element in <strong style={{ color: draftAppearance.mintAccent }}>accent color</strong>
-                    </span>
+                  {/* Live Preview Box */}
+                  <div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+                    <span className="mono-label text-[var(--ink-tertiary)] block mb-2">Live Theme Preview:</span>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <button
+                        type="button"
+                        className="chamfer-btn px-4 py-2 mono-label font-medium"
+                        style={{ backgroundColor: draftAppearance.mintAccent, color: '#212224' }}
+                      >
+                        Sample Chamfer Button
+                      </button>
+                      <span
+                        className="px-2.5 py-1 mono-label text-[12px] border border-black/20"
+                        style={{ backgroundColor: draftAppearance.mintAccent, color: '#212224' }}
+                      >
+                        Tag Highlight
+                      </span>
+                      <span className="text-[14px] text-[var(--ink-primary)]">
+                        Highlighted element in <strong style={{ color: draftAppearance.mintAccent }}>accent color</strong>
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1457,9 +1455,9 @@ export function OwnerDashboardPage() {
                       <h2 className="font-display text-xl font-medium">Background &amp; Gradients</h2>
                     </div>
                     <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                      Website background color and a soft cloudy wash (like TypeSafe) — light in
+                      Canvas and card background colors, plus a soft cloudy wash (like TypeSafe) — light in
                       the hero, light in the footer, nothing in between. Grain always stays on
-                      even when the gradient is off; colors and intensity can only change while
+                      even when the gradient is off; cloud colors and intensity can only change while
                       the gradient is on.
                     </p>
                   </div>
@@ -1523,6 +1521,49 @@ export function OwnerDashboardPage() {
                   <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
                     Default: #D2D5D9 (Pascal mineral grey paper)
                   </p>
+                </div>
+
+                {/* Card Backgrounds — box / card surface colors */}
+                <div className="space-y-2.5 border-b border-[var(--border-hairline)] pb-5">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    {(
+                      [
+                        ['cardBg', 'Card Background', '#C6CACF', 'Boxes, image frames, tech stack tiles, testimonial cards'],
+                        ['elevatedBg', 'Elevated Background', '#E4E6E9', 'Raised panels and dashboard cards'],
+                      ] as const
+                    ).map(([key, label, placeholder, hint]) => (
+                      <div key={key} className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="block mono-label text-[var(--ink-primary)]">{label}</label>
+                          <FieldReset
+                            show={draftAppearance[key] !== DEFAULT_APPEARANCE[key]}
+                            onReset={() =>
+                              setDraftAppearance((p) => ({ ...p, [key]: DEFAULT_APPEARANCE[key] }))
+                            }
+                            label={label}
+                          />
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="color"
+                            value={draftAppearance[key]}
+                            onChange={(e) => setDraftAppearance((p) => ({ ...p, [key]: e.target.value }))}
+                            className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
+                          />
+                          <input
+                            type="text"
+                            value={draftAppearance[key]}
+                            onChange={(e) => setDraftAppearance((p) => ({ ...p, [key]: e.target.value }))}
+                            placeholder={placeholder}
+                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
+                          />
+                        </div>
+                        <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
+                          Default: {placeholder} — {hint}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
@@ -3395,7 +3436,7 @@ export function OwnerDashboardPage() {
                     <h2 className="font-display text-xl font-medium">Google Analytics &amp; SEO Configuration</h2>
                   </div>
                   <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                    Connect Google Analytics tracking telemetry and optimize search engine metadata.
+                    Connect Google Analytics and optimize search engine metadata.
                   </p>
                 </div>
 

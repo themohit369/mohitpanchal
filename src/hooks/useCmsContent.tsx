@@ -56,6 +56,8 @@ export interface CmsAppearance {
   monoUppercase: boolean;
   logoDark: string;
   lightBg: string;
+  cardBg: string;
+  elevatedBg: string;
   mintAccent: string;
   // Button & link colors. Empty string = use the site theme token (the live
   // look today); a hex value overrides it.
@@ -147,6 +149,8 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   monoUppercase: false,
   logoDark: defaultSiteConfig.logos.dark,
   lightBg: '#D2D5D9',
+  cardBg: '#C6CACF',
+  elevatedBg: '#E4E6E9',
   mintAccent: '#b2ffe1',
   primaryBtnBg: '',
   primaryBtnHover: '',
@@ -352,6 +356,15 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   }
   const lightBg = /^#[0-9a-fA-F]{6}$/.test(appearance.lightBg) ? appearance.lightBg : '#D2D5D9';
   const mint = /^#[0-9a-fA-F]{6}$/i.test(appearance.mintAccent) ? appearance.mintAccent : '#b2ffe1';
+  const cardBg = /^#[0-9a-fA-F]{6}$/.test(appearance.cardBg) ? appearance.cardBg : '#C6CACF';
+  const elevatedBg = /^#[0-9a-fA-F]{6}$/.test(appearance.elevatedBg) ? appearance.elevatedBg : '#E4E6E9';
+  // Hover state is a slightly darker card background, so it stays in step
+  // when the card color changes.
+  const darken = (hex: string, factor: number) => {
+    const ch = (i: number) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * factor)));
+    return `#${[ch(1), ch(3), ch(5)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+  };
+  const cardBgHover = darken(cardBg, 0.94);
 
   // Button & link colors: only override when a hex is stored; empty means
   // "use the theme token", so the site renders exactly as today by default.
@@ -403,6 +416,9 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   themeStyle.textContent = `
     :root {
       --bg-canvas: ${lightBg};
+      --bg-surface: ${cardBg};
+      --bg-surface-hover: ${cardBgHover};
+      --bg-elevated: ${elevatedBg};
       --mint: ${mint};
       --accent: ${mint};
 ${btnVars}    }
@@ -501,6 +517,8 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     monoUppercase: data.monoUppercase === undefined ? false : Boolean(data.monoUppercase),
     logoDark: String(data.logoDark || DEFAULT_APPEARANCE.logoDark),
     lightBg: String(data.lightBg || DEFAULT_APPEARANCE.lightBg),
+    cardBg: String(data.cardBg || DEFAULT_APPEARANCE.cardBg),
+    elevatedBg: String(data.elevatedBg || DEFAULT_APPEARANCE.elevatedBg),
     mintAccent: String(data.mintAccent || DEFAULT_APPEARANCE.mintAccent),
     primaryBtnBg: String(data.primaryBtnBg || ''),
     primaryBtnHover: String(data.primaryBtnHover || ''),
