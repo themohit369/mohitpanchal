@@ -24,6 +24,7 @@ import {
   Upload,
   UserCheck,
   UserPlus,
+  X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ExperienceRole } from '../data/site';
@@ -65,6 +66,44 @@ type TabId =
 // which also wiped Tab 07's measurement ID, SEO and access settings.
 // Tab 02 owns the identity/hero fields, Tab 07 owns the SEO/analytics ones,
 // Tab 09 owns the social links.
+// Dashboard search index — dashboard-only (never searches the live website).
+// Each entry is an option the owner can look up; picking one jumps to its tab.
+const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] = [
+  { label: 'Display Font', tab: 'appearance', keywords: 'font heading display typeface' },
+  { label: 'Body Font', tab: 'appearance', keywords: 'font body text typeface' },
+  { label: 'Mono Font', tab: 'appearance', keywords: 'font mono monospace code' },
+  { label: 'Mono labels in capitals (UPPERCASE)', tab: 'appearance', keywords: 'uppercase capital mono labels caps' },
+  { label: 'Mint Accent Color', tab: 'appearance', keywords: 'accent mint color' },
+  { label: 'Light Mode Canvas Background', tab: 'appearance', keywords: 'background light canvas color' },
+  { label: 'Dark Mode Canvas Background', tab: 'appearance', keywords: 'background dark canvas color' },
+  { label: 'Website Logo', tab: 'appearance', keywords: 'logo brand image' },
+  { label: 'Buttons & Link Colors', tab: 'appearance', keywords: 'button link color border underline' },
+  { label: 'Marquee Band', tab: 'appearance', keywords: 'marquee scrolling band text font speed background color' },
+  { label: 'Marquee Font', tab: 'appearance', keywords: 'marquee font' },
+  { label: 'Marquee Speed', tab: 'appearance', keywords: 'marquee speed normal hover px' },
+  { label: 'Site Name', tab: 'site', keywords: 'site brand name identity' },
+  { label: 'Email Address', tab: 'site', keywords: 'email mailto contact' },
+  { label: 'Hero Headline', tab: 'site', keywords: 'hero headline title' },
+  { label: 'Hero Lead Paragraph', tab: 'site', keywords: 'hero lead paragraph intro' },
+  { label: 'Contact CTA', tab: 'site', keywords: 'contact cta button' },
+  { label: 'Work Marquee Text', tab: 'site', keywords: 'marquee work text scrolling' },
+  { label: 'Contact Marquee Text', tab: 'site', keywords: 'marquee contact text scrolling' },
+  { label: 'Hero Portrait Image', tab: 'site', keywords: 'hero portrait photo image' },
+  { label: 'Hero Links', tab: 'site', keywords: 'hero social links lets connect' },
+  { label: 'Social Links', tab: 'socials', keywords: 'social links' },
+  { label: 'Header Links', tab: 'socials', keywords: 'header nav navigation links menu' },
+  { label: 'Footer Links', tab: 'socials', keywords: 'footer links social numbered' },
+  { label: 'Footer Page Links', tab: 'socials', keywords: 'footer page links laws resume atomic' },
+  { label: 'Projects', tab: 'projects', keywords: 'projects work portfolio password' },
+  { label: 'About', tab: 'about', keywords: 'about bio skills book portrait' },
+  { label: 'Experience', tab: 'experience', keywords: 'experience career roles jobs' },
+  { label: 'Testimonials', tab: 'testimonials', keywords: 'testimonials reviews quotes' },
+  { label: 'SEO', tab: 'settings', keywords: 'seo meta title description' },
+  { label: 'Google Analytics', tab: 'settings', keywords: 'analytics google ga tracking' },
+  { label: 'Access & Owners', tab: 'settings', keywords: 'access owners authorized email' },
+  { label: 'Changelog & Revert', tab: 'changelog', keywords: 'changelog revert history restore backup' },
+];
+
 const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
   'name',
   'showSiteName',
@@ -74,6 +113,7 @@ const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
   'phoneHref',
   'resumeHref',
   'homeCopy',
+  'homeSectionOrder',
   // Fields the Vault never edits — always code defaults, safe to include.
   'locationLines',
   'coordinates',
@@ -176,6 +216,7 @@ export function OwnerDashboardPage() {
   } = useCmsContent();
 
   const [activeTab, setActiveTab] = useState<TabId>('appearance');
+  const [dashSearch, setDashSearch] = useState('');
   const [statusError, setStatusError] = useState<string | null>(null);
 
   // Dashboard-native confirm dialog state — styled like the site, never the
@@ -825,6 +866,60 @@ export function OwnerDashboardPage() {
             <p className="px-3 py-2 mono-label text-[var(--ink-tertiary)] border-b border-[var(--border-hairline)] mb-2">
               Studio Navigation
             </p>
+            {/* Dashboard search — dashboard options only, never the live site. */}
+            <div className="px-1 pb-2">
+              <div className="flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2">
+                <Search className="h-3.5 w-3.5 shrink-0 text-[var(--ink-tertiary)]" />
+                <input
+                  type="text"
+                  value={dashSearch}
+                  placeholder="Search dashboard…"
+                  aria-label="Search dashboard options"
+                  onChange={(e) => setDashSearch(e.target.value)}
+                  className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--ink-primary)] outline-none placeholder:text-[var(--ink-tertiary)]"
+                />
+                {dashSearch && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setDashSearch('')}
+                    className="shrink-0 cursor-pointer text-[var(--ink-tertiary)] hover:text-[var(--ink-primary)]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              {dashSearch.trim() && (
+                <div className="mt-2 space-y-1">
+                  {DASHBOARD_SEARCH_INDEX.filter((item) =>
+                    `${item.label} ${item.keywords}`.toLowerCase().includes(dashSearch.trim().toLowerCase())
+                  ).slice(0, 8).map((item) => {
+                    const tabLabel = tabs.find((t) => t.id === item.tab)?.label ?? item.tab;
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(item.tab);
+                          setDashSearch('');
+                        }}
+                        className="flex w-full cursor-pointer flex-col items-start gap-0.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-left transition-colors hover:border-[var(--border-strong)]"
+                      >
+                        <span className="text-[13px] text-[var(--ink-primary)]">{item.label}</span>
+                        <span className="mono-label text-[var(--ink-tertiary)]">{tabLabel}</span>
+                      </button>
+                    );
+                  })}
+                  {DASHBOARD_SEARCH_INDEX.filter((item) =>
+                    `${item.label} ${item.keywords}`.toLowerCase().includes(dashSearch.trim().toLowerCase())
+                  ).length === 0 && (
+                    <p className="px-3 py-2 text-[13px] text-[var(--ink-secondary)]">
+                      No dashboard option matches “{dashSearch.trim()}”.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -2051,6 +2146,67 @@ export function OwnerDashboardPage() {
                 >
                   <Plus className="h-3 w-3" /> Add Hero Link
                 </button>
+              </div>
+
+              {/* Homepage Sections — reorder the homepage sections (Hero, Work, About…). */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <span className="mono-label text-[var(--ink-primary)]">Homepage Sections</span>
+                  <span className="mono-label text-[var(--ink-secondary)]">Up / Down to reorder</span>
+                </div>
+                <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
+                  Move the homepage sections up or down. The live homepage follows this order (Hero first by default).
+                </p>
+                <div className="mt-4 space-y-2">
+                  {(draftSite.homeSectionOrder ?? ['hero', 'work', 'about', 'experience', 'techstack', 'testimonials']).map((key, i, arr) => {
+                    const labels: Record<string, string> = {
+                      hero: 'Hero',
+                      work: 'Selected Work',
+                      about: 'About Teaser',
+                      experience: 'Experience',
+                      techstack: 'Tech Stack',
+                      testimonials: 'Testimonials',
+                    };
+                    const move = (dir: -1 | 1) => {
+                      const next = [...arr];
+                      const j = i + dir;
+                      if (j < 0 || j >= next.length) return;
+                      [next[i], next[j]] = [next[j], next[i]];
+                      setDraftSite((prev) => ({ ...prev, homeSectionOrder: next }));
+                    };
+                    return (
+                      <div
+                        key={key}
+                        className="flex items-center justify-between gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2"
+                      >
+                        <span className="flex items-center gap-2 text-[14px] text-[var(--ink-primary)]">
+                          <span className="mono-label text-[var(--ink-tertiary)]">{String(i + 1).padStart(2, '0')}</span>
+                          {labels[key] ?? key}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            aria-label={`Move ${labels[key] ?? key} up`}
+                            disabled={i === 0}
+                            onClick={() => move(-1)}
+                            className="inline-flex cursor-pointer items-center justify-center border border-[var(--border-hairline)] p-1.5 text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Move ${labels[key] ?? key} down`}
+                            disabled={i === arr.length - 1}
+                            onClick={() => move(1)}
+                            className="inline-flex cursor-pointer items-center justify-center border border-[var(--border-hairline)] p-1.5 text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               <SectionActionBar

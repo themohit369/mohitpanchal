@@ -157,7 +157,7 @@ export function ExperienceTimeline({
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <span className="font-mono-tabular text-[12px] text-[var(--ink-secondary)]">
+                          <span className="mono-label text-[var(--ink-secondary)]">
                             {role.period}
                           </span>
                           {role.location && (

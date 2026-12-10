@@ -143,11 +143,11 @@ export function TechStackSection() {
                     <span className="font-mono-tabular text-[12px] text-[var(--ink-tertiary)]">
                       {group.index}
                     </span>
-                    <h3 className="ts-group-name font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)] sm:text-2xl">
+                    <h3 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)] sm:text-2xl">
                       {group.name}
                     </h3>
                   </div>
-                  <span className="font-mono-tabular text-[12px] text-[var(--ink-tertiary)]">
+                  <span className="mono-label text-[var(--ink-tertiary)]">
                     {String(group.tools.length).padStart(2, '0')} tools
                   </span>
                 </div>
@@ -166,11 +166,11 @@ export function TechStackSection() {
                           </span>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono-tabular text-[11px] text-[var(--ink-tertiary)]">
+                              <span className="ts-tool-meta font-mono-tabular text-[11px] text-[var(--ink-tertiary)]">
                                 {itemNumber}
                               </span>
                               {host && (
-                                <span className="truncate font-mono-tabular text-[11px] text-[var(--ink-tertiary)]">
+                                <span className="ts-tool-meta truncate font-mono-tabular text-[11px] text-[var(--ink-tertiary)]">
                                   · {host}
                                 </span>
                               )}

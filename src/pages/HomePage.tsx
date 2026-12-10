@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowDown, ArrowUpRight, Plus } from 'lucide-react';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { usePortfolioState, useSeoHead } from '../hooks/usePortfolioState';
@@ -30,8 +30,11 @@ export function HomePage() {
 
   const homeProjects = projects.filter((p) => p.showOnHome);
 
-  return (
-    <div className="animate-mp-route">
+
+  // Homepage sections (each block is the original JSX, unchanged).
+  const sections: Record<string, React.ReactNode> = {
+    hero: (
+      <>
       {/* 1. HERO */}
       <section className="pt-8 pb-14 sm:pt-14 sm:pb-20">
         <div className="site-shell">
@@ -152,6 +155,10 @@ export function HomePage() {
         </div>
       </section>
 
+      </>
+    ),
+    work: (
+      <>
       {/* Hero Selected Work Marquee */}
       <MarqueeBand text={homeCopy.workMarquee} />
 
@@ -186,6 +193,10 @@ export function HomePage() {
         </div>
       </section>
 
+      </>
+    ),
+    about: (
+      <>
       {/* 3. ABOUT TEASER */}
       <section
         id="about-teaser"
@@ -294,6 +305,10 @@ export function HomePage() {
         </div>
       </section>
 
+      </>
+    ),
+    experience: (
+      <>
       {/* 4. EXPERIENCE */}
       <ExperienceTimeline
         kicker={homeCopy.experienceSection.kicker}
@@ -303,11 +318,34 @@ export function HomePage() {
         ctaLabel={homeCopy.experienceSection.cta}
       />
 
+      </>
+    ),
+    techstack: (
+      <>
       {/* 5. TECH STACK */}
       <TechStackSection />
 
+      </>
+    ),
+    testimonials: (
+      <>
       {/* 6. TESTIMONIALS */}
       <TestimonialsCarousel />
+      </>
+    ),
+  };
+
+  // Homepage section order (from Vault Tab 02 — Homepage Sections).
+  // Falls back to the default order when the stored order is missing/incomplete.
+  const defaultOrder = ['hero', 'work', 'about', 'experience', 'techstack', 'testimonials'];
+  const storedOrder = (site.homeSectionOrder ?? []).filter((k) => defaultOrder.includes(k));
+  const homeSectionOrder = [...storedOrder, ...defaultOrder.filter((k) => !storedOrder.includes(k))];
+
+  return (
+    <div className="animate-mp-route">
+      {homeSectionOrder.map((key) => (
+        <React.Fragment key={key}>{sections[key]}</React.Fragment>
+      ))}
     </div>
   );
 }

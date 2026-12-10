@@ -124,6 +124,7 @@ export interface CmsSiteSection {
   footerTagline: string[];
   copyrightLines: string[];
   homeCopy: typeof defaultHomeCopy;
+  homeSectionOrder: string[];
   seoHome: typeof defaultSeoConfig.home;
   gaTrackingId?: string;
   authorizedOwners?: string[];
@@ -218,6 +219,7 @@ export const DEFAULT_SITE_SECTION: CmsSiteSection = {
     experienceSection: { ...defaultHomeCopy.experienceSection },
     testimonialsSection: { ...defaultHomeCopy.testimonialsSection },
   },
+  homeSectionOrder: ['hero', 'work', 'about', 'experience', 'techstack', 'testimonials'],
   seoHome: { ...defaultSeoConfig.home },
 };
 

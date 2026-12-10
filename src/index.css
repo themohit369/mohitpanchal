@@ -262,9 +262,9 @@ html[data-text-scale="xlarge"] {
   text-transform: uppercase;
 }
 
-/* Dashboard toggle: Tech Stack group names (display headings, not mono
-   labels) also render in capitals when the toggle is on. */
-.mono-uppercase .ts-group-name {
+/* Dashboard toggle: Tech Stack tool meta ("01.01 · figma.com" above each
+   tool name) also renders in capitals when the toggle is on. */
+.mono-uppercase .ts-tool-meta {
   text-transform: uppercase;
 }
 
