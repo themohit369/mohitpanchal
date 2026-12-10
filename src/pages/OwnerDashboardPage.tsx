@@ -1457,9 +1457,10 @@ export function OwnerDashboardPage() {
                       <h2 className="font-display text-xl font-medium">Background &amp; Gradients</h2>
                     </div>
                     <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                      Website ka background color aur soft cloudy wash (like TypeSafe) — hero mein halka,
-                      footer mein halka, beech mein kuch nahi. Gradient band karne par bhi grain hamesha
-                      rehta hai; colors aur intensity sirf gradient on hone par badal sakte ho.
+                      Website background color and a soft cloudy wash (like TypeSafe) — light in
+                      the hero, light in the footer, nothing in between. Grain always stays on
+                      even when the gradient is off; colors and intensity can only change while
+                      the gradient is on.
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1580,7 +1581,7 @@ export function OwnerDashboardPage() {
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                   <div className="space-y-2.5">
                     <label className="flex items-center justify-between mono-label text-[var(--ink-primary)]">
-                      <span>Intensity (halka ↔ gehra)</span>
+                      <span>Intensity (light ↔ deep)</span>
                       <span className="flex items-center gap-2">
                         <span className="font-mono-tabular">{draftAppearance.cloudBackground.opacity}%</span>
                         <FieldReset
