@@ -97,7 +97,7 @@ export function AtomicAssembler() {
           </div>
 
           <div className="border-t border-[var(--border-hairline)] pt-4">
-            <span className="mono-label text-[var(--available-green)] font-medium block">Key Principle:</span>
+            <span className="mono-label text-[var(--ink-primary)] font-medium block">Key Principle:</span>
             <p className="mt-1 text-[13.5px] text-[var(--ink-primary)] font-medium">
               {currentStage.keyTakeaway}
             </p>

@@ -135,7 +135,7 @@ export function Header() {
       return;
     }
     if (sectionId && pathname === '/') {
-      scrollToTarget(`#${sectionId}`, -64);
+      scrollToTarget(`#${sectionId}`, -88);
       return;
     }
     if (sectionId && key === 'contact') {
@@ -204,7 +204,7 @@ export function Header() {
         }`}
         data-spec="header-bar"
       >
-        <div className="site-shell flex h-14 items-center justify-between gap-4">
+        <div className="site-shell flex h-20 items-center justify-between gap-4">
           <Link
             to="/"
             onClick={handleLogoInteraction}
@@ -258,10 +258,10 @@ export function Header() {
               aria-checked={inspectMode}
               onClick={toggleInspectMode}
               title="Toggle Inspect mode (Shortcut: G)"
-              className={`hidden cursor-pointer items-center gap-2 rounded-sm border px-2.5 py-1.5 mono-label transition-colors sm:inline-flex ${
+              className={`hidden cursor-pointer items-center gap-2 bg-transparent mono-label transition-colors sm:inline-flex ${
                 inspectMode
-                  ? 'border-[var(--inspect-blue-line)] bg-[var(--inspect-blue)] text-[var(--ink-primary)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                  ? 'text-[var(--ink-primary)]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
               <span>Inspect mode</span>
@@ -320,7 +320,7 @@ export function Header() {
           aria-modal="true"
           aria-label="Mobile navigation"
           onClick={() => setMobileOpen(false)}
-          className="animate-mp-fade fixed inset-0 top-14 z-40 overflow-y-auto bg-black/20 px-4 pt-3 pb-4 backdrop-blur-[2px] md:hidden"
+          className="animate-mp-fade fixed inset-0 top-20 z-40 overflow-y-auto bg-black/20 px-4 pt-3 pb-4 backdrop-blur-[2px] md:hidden"
         >
           <div
             onClick={(e) => e.stopPropagation()}
