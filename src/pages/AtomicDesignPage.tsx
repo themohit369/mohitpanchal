@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   Code2,
@@ -25,7 +25,14 @@ export function AtomicDesignPage() {
   const [tab, setTab] = useState<AtomicTab>('assembler');
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [copiedFormat, setCopiedFormat] = useState<'json' | 'md' | null>(null);
-  const { showToast } = usePortfolioState();
+  const { showToast, setScrollLocked } = usePortfolioState();
+
+  // Freeze the background page (Lenis + body scroll) while the export modal
+  // is open, so the wheel scrolls the modal content instead of the page.
+  useEffect(() => {
+    setScrollLocked(exportModalOpen);
+    return () => setScrollLocked(false);
+  }, [exportModalOpen, setScrollLocked]);
 
   useSeoHead({
     title: 'Atomic Design by Brad Frost — Interactive Study Guide & Systems Architecture | Mohit Panchal',
