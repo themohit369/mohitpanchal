@@ -1,5 +1,14 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+
+/* Custom font, locally hosted (not on Google Fonts) — APK Avionica, supplied
+   by Mohit as a woff2 file. Lives in public/fonts so no Storage is needed. */
+@font-face {
+  font-family: 'APK Avionica';
+  src: url('/fonts/APK_Avionica.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ============================================================================
    DESIGN TOKENS — Editorial Portfolio System
@@ -113,71 +122,6 @@
   --duration-fast: 180ms;
   --duration-base: 340ms;
   --duration-slow: 540ms;
-}
-
-.dark {
-  --bg-canvas: #0d0e11;
-  --bg-surface: #15171c;
-  --bg-surface-hover: #1e2128;
-  --bg-elevated: #181a1f;
-
-  --ink-primary: #e5e7eb;
-  --ink-soft: #b8bcc4;
-  --ink-secondary: #9fa4ad;
-  --ink-tertiary: #737780;
-
-  --mint: #aeffe0;
-  --mint-hover: #96f7d2;
-  --green: #00c077;
-
-  --accent: #aeffe0;
-  --accent-fg: #141517;
-  --accent-hover: #96f7d2;
-  --accent-ink: #aeffe0;
-  --accent-soft: rgba(229, 229, 229, 0.08);
-  --accent-mark: #e5e5e5;
-
-  /* Button & link colors — customizable from Vault Tab 01 (empty = these theme defaults) */
-  --btn-primary-bg: var(--accent);
-  --btn-primary-hover: var(--accent-hover);
-  --btn-primary-text: var(--accent-fg);
-  --btn-primary-hover-text: var(--btn-primary-text);
-  --btn-primary-border: transparent;
-  --btn-primary-border-hover: transparent;
-  --btn-secondary-bg: var(--bg-elevated);
-  --btn-secondary-hover: var(--bg-surface-hover);
-  --btn-secondary-text: var(--ink-primary);
-  --btn-secondary-hover-text: var(--btn-secondary-text);
-  --btn-secondary-border: var(--border-hairline);
-  --btn-secondary-border-hover: var(--border-strong);
-  --btn-subtle-text: var(--ink-primary);
-  --btn-subtle-hover-bg: var(--accent-soft);
-  --btn-subtle-hover-text: var(--btn-subtle-text);
-  --btn-subtle-border: var(--border-hairline);
-  --btn-subtle-border-hover: var(--border-strong);
-  --link-color: var(--ink-primary);
-  --link-hover: var(--ink-secondary);
-  --footer-link-color: var(--ink-primary);
-  --footer-link-hover: var(--ink-primary);
-
-  --border-hairline: rgba(229, 231, 235, 0.14);
-  --border-strong: rgba(229, 231, 235, 0.3);
-  --guide-line: rgba(134, 171, 201, 0.24);
-
-  --focus-ring: #86abc9;
-  --inspect-blue: #233b4d;
-  --inspect-blue-line: #86abc9;
-  --redline: #f24822;
-  --available-green: #00c077;
-
-  --glass-bg: rgba(13, 14, 17, 0.6);
-  --glass-surface: rgba(24, 26, 31, 0.92);
-  --glass-border: rgba(229, 231, 235, 0.14);
-}
-
-/* Black raster icons (e.g. the Accessibility figure) flip to white in dark mode. */
-.dark .theme-invert-img {
-  filter: invert(1);
 }
 
 /* Text selection tint matching reference */
@@ -329,14 +273,6 @@ html[data-text-scale="xlarge"] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3.5' intercept='-1.1'/%3E%3CfeFuncG type='linear' slope='3.5' intercept='-1.1'/%3E%3CfeFuncB type='linear' slope='3.5' intercept='-1.1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 140px 140px;
-}
-.dark .editorial-canvas::before {
-  background-image:
-    radial-gradient(ellipse 68% 42% at 86% -6%, rgba(134, 171, 201, 0.09) 0%, transparent 65%),
-    radial-gradient(ellipse 52% 38% at 14% 8%, rgba(174, 255, 224, 0.05) 0%, transparent 60%);
-}
-.dark .editorial-canvas::after {
-  opacity: 0.13;
 }
 
 /* Cloud background (Pascal-style pastel aurora) — feathered on ALL four sides

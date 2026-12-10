@@ -54,10 +54,8 @@ export interface CmsAppearance {
   bodyFont: string;
   monoFont: string;
   monoUppercase: boolean;
-  logoLight: string;
   logoDark: string;
   lightBg: string;
-  darkBg: string;
   mintAccent: string;
   // Button & link colors. Empty string = use the site theme token (the live
   // look today); a hex value overrides it in both light and dark mode.
@@ -143,14 +141,12 @@ export interface CmsAuditRecord {
 }
 
 export const DEFAULT_APPEARANCE: CmsAppearance = {
-  displayFont: 'Google Sans Flex',
+  displayFont: 'APK Avionica',
   bodyFont: 'Google Sans Flex',
   monoFont: 'SF Mono',
   monoUppercase: false,
-  logoLight: defaultSiteConfig.logos.light,
   logoDark: defaultSiteConfig.logos.dark,
   lightBg: '#D2D5D9',
-  darkBg: '#0D0E11',
   mintAccent: '#b2ffe1',
   primaryBtnBg: '',
   primaryBtnHover: '',
@@ -269,6 +265,9 @@ const SYSTEM_FONTS = new Set([
   'ui-monospace',
   'georgia',
   'times new roman',
+  // Locally hosted custom fonts (have an @font-face rule in index.css) —
+  // never request these from Google Fonts.
+  'apk avionica',
 ]);
 
 function applyAppearanceToDom(appearance: CmsAppearance) {
@@ -333,7 +332,7 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     }
   }
 
-  // Override light/dark background & mint accent dynamically
+  // Override the light background & mint accent dynamically
   let themeStyle = document.getElementById('cms-dynamic-palette') as HTMLStyleElement | null;
   if (!themeStyle) {
     themeStyle = document.createElement('style');
@@ -341,13 +340,12 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     document.head.appendChild(themeStyle);
   }
   const lightBg = /^#[0-9a-fA-F]{6}$/.test(appearance.lightBg) ? appearance.lightBg : '#D2D5D9';
-  const darkBg = /^#[0-9a-fA-F]{6}$/.test(appearance.darkBg) ? appearance.darkBg : '#0D0E11';
   const mint = /^#[0-9a-fA-F]{6}$/i.test(appearance.mintAccent) ? appearance.mintAccent : '#b2ffe1';
 
   // Button & link colors: only override when a hex is stored; empty means
   // "use the theme token", so the site renders exactly as today by default.
   // The subtle-button hover is a translucent wash, so a stored hex is applied
-  // at 8% alpha (the dark theme's current wash strength).
+  // at 8% alpha (the light theme's wash strength).
   const isHex = (v: string | undefined) => /^#[0-9a-fA-F]{6}$/.test(v ?? '');
   const hexToRgba = (hex: string, alpha: number) => {
     const r = parseInt(hex.slice(1, 3), 16);
@@ -397,15 +395,9 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
       --mint: ${mint};
       --accent: ${mint};
 ${btnVars}    }
-    .dark {
-      --bg-canvas: ${darkBg};
-      --mint: ${mint};
-      --accent: ${mint};
-${btnVars}    }
   `;
 
-  const isDark = root.classList.contains('dark');
-  root.style.backgroundColor = isDark ? darkBg : lightBg;
+  root.style.backgroundColor = lightBg;
 }
 
 interface CmsContextValue {
@@ -496,10 +488,8 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     bodyFont: String(data.bodyFont || DEFAULT_APPEARANCE.bodyFont),
     monoFont: String(data.monoFont || DEFAULT_APPEARANCE.monoFont),
     monoUppercase: data.monoUppercase === undefined ? false : Boolean(data.monoUppercase),
-    logoLight: String(data.logoLight || DEFAULT_APPEARANCE.logoLight),
     logoDark: String(data.logoDark || DEFAULT_APPEARANCE.logoDark),
     lightBg: String(data.lightBg || DEFAULT_APPEARANCE.lightBg),
-    darkBg: String(data.darkBg || DEFAULT_APPEARANCE.darkBg),
     mintAccent: String(data.mintAccent || DEFAULT_APPEARANCE.mintAccent),
     primaryBtnBg: String(data.primaryBtnBg || ''),
     primaryBtnHover: String(data.primaryBtnHover || ''),

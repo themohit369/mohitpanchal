@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { GOOGLE_FONTS } from '../data/googleFonts';
 
+// Locally hosted custom fonts (not on Google Fonts) — shown first in the
+// picker. Each must have an @font-face rule in index.css pointing at a file
+// in public/fonts. Add new custom fonts here when a file is installed.
+export const CUSTOM_FONTS: string[] = ['APK Avionica'];
+
 /**
  * Searchable picker over the full Google Fonts catalog.
  * Same look as the dashboard's text inputs; typing filters the list,
@@ -40,18 +45,22 @@ export function FontPicker({
   }, []);
 
   const needle = query.trim().toLowerCase();
+  const allFonts = [...CUSTOM_FONTS, ...GOOGLE_FONTS];
   const filtered =
     needle === ''
-      ? GOOGLE_FONTS
-      : GOOGLE_FONTS.filter((f) => f.toLowerCase().includes(needle));
+      ? allFonts
+      : allFonts.filter((f) => f.toLowerCase().includes(needle));
   const shown = filtered;
 
   // Live preview: load the top results' font files so each option renders
   // in its own font. Only the first 20 of the current filter (plus the
   // selected value) are fetched; the rest fall back to the dashboard font
-  // until they enter the top 20.
+  // until they enter the top 20. Custom fonts are already loaded via
+  // @font-face, so they are left out of the Google Fonts request.
   useEffect(() => {
-    const names = Array.from(new Set([value, ...shown.slice(0, 20)].filter(Boolean)));
+    const names = Array.from(new Set([value, ...shown.slice(0, 20)].filter(Boolean))).filter(
+      (n) => !CUSTOM_FONTS.includes(n),
+    );
     if (names.length === 0) return;
     const href = `https://fonts.googleapis.com/css2?${names
       .map((n) => `family=${encodeURIComponent(n).replace(/%20/g, '+')}`)
