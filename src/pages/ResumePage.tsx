@@ -3,6 +3,7 @@ import { seoConfig } from '../data/site';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useSeoHead } from '../hooks/usePortfolioState';
 import { ChamferButton } from '../components/ChamferButton';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { countryFromCity, formatUtcLabel } from '../lib/timezone';
 
 // Resume body is the approved final resume text (Dec 3, 1-page PDF) —
@@ -136,6 +137,11 @@ export function ResumePage() {
     <div className="animate-mp-route">
       <section className="resume-page-section py-12 sm:py-16">
         <div className="site-shell">
+          <Breadcrumbs
+            items={[{ label: 'Home', href: '/' }, { label: 'Resume' }]}
+            className="no-print"
+          />
+
           {/* Screen-only top bar — same pattern as About/Home */}
           <div className="no-print mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
             <span className="mono-label text-[var(--ink-primary)]">/Resume</span>

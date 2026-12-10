@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpLeft, ArrowUpRight, BookOpen } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
 import {
   atomicChapters,
   atomicMapping,
@@ -8,6 +7,8 @@ import {
   atomicStages,
 } from '../data/atomicDesign';
 import { useSeoHead } from '../hooks/usePortfolioState';
+import { RevealLines } from '../components/Reveal';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ChamferButton } from '../components/ChamferButton';
 
 export function AtomicDesignPage() {
@@ -23,36 +24,42 @@ export function AtomicDesignPage() {
   const activeStage = atomicStages.find((s) => s.id === stageId) || atomicStages[0];
 
   return (
-    <div className="animate-mp-route py-10 sm:py-14">
+    <div className="animate-mp-route py-12 sm:py-16">
       <div className="site-shell">
-        {/* Top bar — Back to Portfolio / Brad Frost label (no Export button) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 mono-label text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
-          >
-            <ArrowUpLeft className="h-3.5 w-3.5" />
-            <span>Back to Portfolio</span>
-          </Link>
-          <span className="mono-label text-[var(--ink-tertiary)]">
-            Brad Frost · Atomic Design Manual
+        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Atomic Design' }]} />
+
+        {/* Top bar — same pattern as Laws of UX */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+          <span className="mono-label text-[var(--ink-primary)]">/07 · Atomic Design</span>
+          <span className="mono-label text-[var(--ink-secondary)]">
+            5 Stages · 5 Chapters · 5 Principles
           </span>
         </div>
 
-        {/* Hero */}
-        <p className="mt-10 mono-label text-[var(--ink-tertiary)]">
-          <span className="text-[var(--available-green)]">/07</span>{' '}
-          Design Systems &amp; Architecture Methodology
-        </p>
-        <h1 className="mt-4 font-display text-[clamp(2.5rem,5.5vw,4.5rem)] font-medium leading-[0.98] tracking-[-0.035em] text-[var(--ink-primary)]">
-          Atomic Design
-          <br />
-          Methodology &amp; Manual
-        </h1>
-        <p className="mt-5 max-w-2xl text-[16px] leading-[1.55] text-[var(--ink-secondary)] sm:text-[17px]">
-          Crafting modular, living design systems from the atomic level up — not as isolated
-          canvas pages, but as hierarchical user interface ecosystems.
-        </p>
+        {/* Hero — same pattern as Laws of UX: title + subtitle left, PDF button right */}
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div>
+            <RevealLines
+              as="h1"
+              lines={['Atomic Design', 'Methodology & Manual']}
+              className="font-display text-[clamp(2.5rem,5.5vw,4.5rem)] font-medium leading-[0.98] tracking-[-0.035em] text-[var(--ink-primary)]"
+            />
+            <p className="mt-4 max-w-2xl text-[16px] leading-[1.55] text-[var(--ink-secondary)] sm:text-[17px]">
+              Crafting modular, living design systems from the atomic level up — not as isolated
+              canvas pages, but as hierarchical user interface ecosystems.
+            </p>
+          </div>
+
+          <ChamferButton
+            href="/atomic-design.pdf"
+            external
+            variant="secondary"
+            size="md"
+            icon="download"
+          >
+            Download PDF Guide
+          </ChamferButton>
+        </div>
 
         {/* Attribution card */}
         <div className="mt-10 rounded-lg border border-[var(--border-hairline)] bg-white p-5 shadow-[0_1px_2px_rgba(33,34,36,0.06)] sm:p-6 dark:bg-[var(--bg-elevated)] dark:shadow-none">
