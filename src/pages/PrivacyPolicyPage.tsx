@@ -5,6 +5,9 @@ import { useSeoHead } from '../hooks/usePortfolioState';
 // Written plainly and honestly for this site: it is hosted on Vercel,
 // uses Google Analytics and Google Fonts, and keeps a small content cache
 // in the browser. There are no accounts, no forms and no newsletter.
+// Layout follows the website's own page layout (same as Laws of UX):
+// top meta row, big display heading, then each section in the site's
+// two-column grid — number + title on the left, body text on the right.
 // Structure follows the reference privacy policy
 // (pascalstrasche.com/privacy-policy), adapted to these real services.
 const SECTIONS: { num: string; title: string; body: React.ReactNode }[] = [
@@ -165,38 +168,58 @@ const SECTIONS: { num: string; title: string; body: React.ReactNode }[] = [
 export function PrivacyPolicyPage() {
   useSeoHead({
     title: 'Privacy Policy — Mohit Panchal',
-    description: 'Privacy policy for mohitpanchal.vercel.app — hosting, analytics, fonts, and your rights.',
+    description:
+      'Privacy policy for mohitpanchal.vercel.app — hosting, analytics, fonts, and your rights.',
     path: '/privacy-policy',
   });
 
   return (
-    <main className="site-shell py-[var(--section-py)]">
-      <p className="mono-label text-[var(--ink-tertiary)]">/ Legal</p>
-      <h1 className="mt-3 font-display text-[clamp(2.4rem,5.2vw,4.5rem)] font-medium leading-[0.98] tracking-[-0.035em] text-[var(--ink-primary)]">
-        Privacy Policy
-      </h1>
-      <p className="mt-4 text-[15px] text-[var(--ink-secondary)]">
-        Last updated: 10 December 2026
-      </p>
+    <main className="animate-mp-route py-12 sm:py-16">
+      <div className="site-shell">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+          <span className="mono-label text-[var(--ink-primary)]">/ Legal</span>
+          <span className="mono-label text-[var(--ink-secondary)]">
+            Last updated: 10 December 2026
+          </span>
+        </div>
 
-      <div className="mt-12 space-y-10">
-        {SECTIONS.map((s) => (
-          <section key={s.num} className="border-t border-[var(--border-hairline)] pt-6">
-            <h2 className="font-display text-xl font-medium text-[var(--ink-primary)]">
-              <span className="mono-label mr-3 text-[var(--ink-tertiary)]">{s.num}</span>
-              {s.title}
-            </h2>
-            <div className="mt-3 max-w-[68ch] text-[15.5px] leading-[1.7] text-[var(--ink-secondary)]">
-              {s.body}
-            </div>
-          </section>
-        ))}
-      </div>
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div>
+            <h1 className="font-display text-[clamp(2.5rem,5.5vw,4.9rem)] font-medium leading-[0.96] tracking-[-0.036em] text-[var(--ink-primary)]">
+              Privacy Policy
+            </h1>
+            <p className="mt-4 max-w-2xl text-[17px] leading-[1.55] text-[var(--ink-secondary)]">
+              What this website does with your data, in plain words.
+            </p>
+          </div>
+        </div>
 
-      <div className="mt-14 border-t border-[var(--border-hairline)] pt-6">
-        <Link to="/" className="editorial-link text-[15px]">
-          ← Back to home
-        </Link>
+        <div className="mt-12">
+          {SECTIONS.map((s) => (
+            <section
+              key={s.num}
+              className="site-grid gap-y-3 border-t border-[var(--border-hairline)] py-8"
+            >
+              <div className="col-span-4 sm:col-span-8 lg:col-span-4">
+                <h2 className="font-display text-xl font-medium text-[var(--ink-primary)]">
+                  <span className="mono-label mr-3 text-[var(--ink-tertiary)]">{s.num}</span>
+                  {s.title}
+                </h2>
+              </div>
+              <div className="col-span-4 sm:col-span-8 lg:col-span-7 lg:col-start-6">
+                <div className="max-w-[68ch] text-[15.5px] leading-[1.7] text-[var(--ink-secondary)]">
+                  {s.body}
+                </div>
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <div className="mt-6 border-t border-[var(--border-hairline)] pt-6">
+          <Link to="/" className="editorial-link text-[15px]">
+            ← Back to home
+          </Link>
+        </div>
       </div>
     </main>
   );
