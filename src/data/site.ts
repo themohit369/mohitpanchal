@@ -401,7 +401,7 @@ export const toolsStackData: ToolCategoryGroup[] = [
       { name: 'React', href: 'https://react.dev' },
       { name: 'HTML / CSS' },
       { name: 'Elementor', href: 'https://elementor.com' },
-      { name: 'Beaver Builder', href: 'https://www.wpbeaverbuilder.com' },
+      { name: 'Bricks Builder', href: 'https://bricksbuilder.io' },
       { name: 'Oxygen Builder', href: 'https://oxygenbuilder.com' },
       { name: 'SeedProd', href: 'https://www.seedprod.com' },
     ],

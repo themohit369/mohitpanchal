@@ -2,36 +2,57 @@ import { useState } from 'react';
 import {
   ArrowUpRight,
   Blocks,
-  Code2,
   Compass,
-  Figma,
   Layers,
-  PenTool,
-  Sparkles,
   Wrench,
 } from 'lucide-react';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { ChamferButton } from './ChamferButton';
+import { BrandIcon } from './BrandIcons';
 
-function getToolGlyph(name: string, groupIndex: string) {
+/**
+ * Tool icon — the ORIGINAL brand logo in vector form (Simple Icons SVG
+ * paths, rendered with fill=currentColor) for every brand that has one.
+ * Tools that are not brands (Design Systems, WCAG Accessibility) and the
+ * few builders without a brand mark (SeedProd, Oxygen Builder) keep a
+ * plain Lucide glyph as before.
+ */
+function ToolIcon({
+  name,
+  groupIndex,
+  className,
+}: {
+  name: string;
+  groupIndex: string;
+  className?: string;
+}) {
   const lower = name.toLowerCase();
-  if (lower.includes('figma')) return Figma;
-  if (lower.includes('photoshop') || lower.includes('illustrator') || lower.includes('xd')) {
-    return PenTool;
-  }
-  if (lower.includes('react') || lower.includes('html') || lower.includes('css')) return Code2;
-  if (
-    lower.includes('ai') ||
-    lower.includes('claude') ||
-    lower.includes('gemini') ||
-    lower.includes('chatgpt') ||
-    lower.includes('muse')
-  )
-    return Sparkles;
-  if (lower.includes('design system')) return Layers;
-  if (lower.includes('accessibility') || lower.includes('wcag')) return Compass;
-  if (groupIndex === '02') return Blocks;
-  return Wrench;
+  let slug: string | null = null;
+  if (lower.includes('figma')) slug = 'figma';
+  else if (lower.includes('photoshop')) slug = 'adobephotoshop';
+  else if (lower.includes('illustrator')) slug = 'adobeillustrator';
+  else if (lower.includes('xd')) slug = 'adobexd';
+  else if (lower.includes('creative suite') || lower.includes('creative cloud'))
+    slug = 'adobecreativecloud';
+  else if (lower.includes('canva')) slug = 'canva';
+  else if (lower.includes('react')) slug = 'react';
+  else if (lower.includes('html') || lower.includes('css')) slug = 'html5';
+  else if (lower.includes('elementor')) slug = 'elementor';
+  else if (lower.includes('bricks')) slug = 'bricks';
+  else if (lower.includes('claude')) slug = 'claude';
+  else if (lower.includes('gemini')) slug = 'googlegemini';
+  else if (lower.includes('chatgpt') || lower.includes('openai')) slug = 'openai';
+  else if (lower.includes('muse')) slug = 'meta';
+  else if (lower.includes('ai studio') || lower.includes('google ai')) slug = 'google';
+
+  if (slug) return <BrandIcon slug={slug} className={className} />;
+
+  if (lower.includes('design system'))
+    return <Layers className={className} aria-hidden="true" />;
+  if (lower.includes('accessibility') || lower.includes('wcag'))
+    return <Compass className={className} aria-hidden="true" />;
+  if (groupIndex === '02') return <Blocks className={className} aria-hidden="true" />;
+  return <Wrench className={className} aria-hidden="true" />;
 }
 
 function getHostname(href?: string): string | null {
@@ -154,7 +175,6 @@ export function TechStackSection() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {group.tools.map((tool, tIdx) => {
-                    const Icon = getToolGlyph(tool.name, group.index);
                     const host = getHostname(tool.href);
                     const itemNumber = `${group.index}.${String(tIdx + 1).padStart(2, '0')}`;
 
@@ -162,7 +182,11 @@ export function TechStackSection() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-start gap-3">
                           <span className="mt-0.5 inline-flex shrink-0 items-center justify-center text-[var(--ink-primary)]">
-                            <Icon className="h-4 w-4" aria-hidden="true" />
+                            <ToolIcon
+                              name={tool.name}
+                              groupIndex={group.index}
+                              className="h-4 w-4"
+                            />
                           </span>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
