@@ -401,15 +401,146 @@ interface CmsContextValue {
 
 const CmsContext = createContext<CmsContextValue | null>(null);
 
+// --- CMS first-paint cache (localStorage) ---
+// Why: the page first paints with the code defaults, then Firestore data
+// arrives 1-2s later and swaps in — so after a Vault update the old data
+// flashes briefly. To stop that, the last-known Firestore data is kept in
+// this browser (same origin as the site + Vault). First paint reads it
+// instantly, so the updated data shows from the very first frame — no
+// loader and no old-data flash. The background Firestore fetch still runs
+// and corrects the cache whenever the server has newer data.
+// Cache is only a first-paint shortcut; Firestore stays the source of truth.
+const CMS_CACHE_KEY = 'mohitpanchal-cms-cache-v1';
+
+type CmsCache = Partial<Record<CmsSectionId, Record<string, unknown>>>;
+
+function readCmsCache(): CmsCache {
+  try {
+    if (typeof window === 'undefined') return {};
+    const raw = window.localStorage.getItem(CMS_CACHE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as CmsCache;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return parsed;
+  } catch {
+    return {};
+  }
+}
+
+function writeCmsCacheSection(sectionId: CmsSectionId, data: Record<string, unknown>) {
+  try {
+    if (typeof window === 'undefined') return;
+    const cache = readCmsCache();
+    cache[sectionId] = data;
+    window.localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // Storage full or blocked (private mode): ignore, site still works via Firestore fetch.
+  }
+}
+
+function removeCmsCacheSection(sectionId: CmsSectionId) {
+  try {
+    if (typeof window === 'undefined') return;
+    const cache = readCmsCache();
+    delete cache[sectionId];
+    window.localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // ignore
+  }
+}
+
+// Map a raw Firestore doc (or a cached copy of one) to the appearance state.
+// Same mapping the Firestore fetch uses, so first paint and fetch agree.
+function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
+  return {
+    displayFont: String(data.displayFont || DEFAULT_APPEARANCE.displayFont),
+    bodyFont: String(data.bodyFont || DEFAULT_APPEARANCE.bodyFont),
+    monoFont: String(data.monoFont || DEFAULT_APPEARANCE.monoFont),
+    monoUppercase: data.monoUppercase === undefined ? false : Boolean(data.monoUppercase),
+    logoLight: String(data.logoLight || DEFAULT_APPEARANCE.logoLight),
+    logoDark: String(data.logoDark || DEFAULT_APPEARANCE.logoDark),
+    lightBg: String(data.lightBg || DEFAULT_APPEARANCE.lightBg),
+    darkBg: String(data.darkBg || DEFAULT_APPEARANCE.darkBg),
+    mintAccent: String(data.mintAccent || DEFAULT_APPEARANCE.mintAccent),
+    primaryBtnBg: String(data.primaryBtnBg || ''),
+    primaryBtnHover: String(data.primaryBtnHover || ''),
+    primaryBtnText: String(data.primaryBtnText || ''),
+    primaryBtnHoverText: String(data.primaryBtnHoverText || ''),
+    primaryBtnBorder: String(data.primaryBtnBorder || ''),
+    primaryBtnBorderHover: String(data.primaryBtnBorderHover || ''),
+    primaryBtnBorderOn: data.primaryBtnBorderOn === undefined ? false : Boolean(data.primaryBtnBorderOn),
+    secondaryBtnBg: String(data.secondaryBtnBg || ''),
+    secondaryBtnHover: String(data.secondaryBtnHover || ''),
+    secondaryBtnText: String(data.secondaryBtnText || ''),
+    secondaryBtnHoverText: String(data.secondaryBtnHoverText || ''),
+    secondaryBtnBorder: String(data.secondaryBtnBorder || ''),
+    secondaryBtnBorderHover: String(data.secondaryBtnBorderHover || ''),
+    secondaryBtnBorderOn: data.secondaryBtnBorderOn === undefined ? true : Boolean(data.secondaryBtnBorderOn),
+    subtleBtnText: String(data.subtleBtnText || ''),
+    subtleBtnHover: String(data.subtleBtnHover || ''),
+    subtleBtnHoverText: String(data.subtleBtnHoverText || ''),
+    subtleBtnBorder: String(data.subtleBtnBorder || ''),
+    subtleBtnBorderHover: String(data.subtleBtnBorderHover || ''),
+    subtleBtnBorderOn: data.subtleBtnBorderOn === undefined ? true : Boolean(data.subtleBtnBorderOn),
+    bodyLinkColor: String(data.bodyLinkColor || ''),
+    bodyLinkHover: String(data.bodyLinkHover || ''),
+    bodyLinkUnderline: data.bodyLinkUnderline === undefined ? true : Boolean(data.bodyLinkUnderline),
+    footerLinkColor: String(data.footerLinkColor || ''),
+    footerLinkHover: String(data.footerLinkHover || ''),
+    footerLinkUnderline: data.footerLinkUnderline === undefined ? true : Boolean(data.footerLinkUnderline),
+  };
+}
+
+function siteFromData(data: Record<string, unknown>): CmsSiteSection {
+  return {
+    ...DEFAULT_SITE_SECTION,
+    ...(data as Partial<CmsSiteSection>),
+  };
+}
+
+function aboutFromData(data: Record<string, unknown>): CmsAboutSection {
+  return {
+    aboutCopy: {
+      ...DEFAULT_ABOUT_SECTION.aboutCopy,
+      ...((data.aboutCopy as Partial<typeof defaultAboutCopy>) || {}),
+    },
+    toolsStackData: Array.isArray(data.toolsStackData)
+      ? (data.toolsStackData as ToolCategoryGroup[])
+      : DEFAULT_ABOUT_SECTION.toolsStackData,
+  };
+}
+
 export function CmsProvider({ children }: { children: React.ReactNode }) {
   const [loaded, setLoaded] = useState(false);
-  const [appearance, setAppearance] = useState<CmsAppearance>(DEFAULT_APPEARANCE);
-  const [site, setSite] = useState<CmsSiteSection>(DEFAULT_SITE_SECTION);
-  const [about, setAbout] = useState<CmsAboutSection>(DEFAULT_ABOUT_SECTION);
-  const [experience, setExperience] = useState<ExperienceRole[]>(defaultExperienceData);
-  const [projectGroups, setProjectGroups] = useState<ProjectGroup[]>(defaultProjectGroups);
-  const [projects, setProjects] = useState<ProjectItem[]>(defaultProjectsData);
-  const [testimonials, setTestimonials] = useState<TestimonialItem[]>(defaultTestimonialsData);
+  // First paint uses the last-known Firestore data from this browser when
+  // present, so a Vault update shows instantly instead of flashing the old
+  // code defaults for 1-2s. Falls back to code defaults on first visit.
+  const [cachedSections] = useState<CmsCache>(() => readCmsCache());
+  const [appearance, setAppearance] = useState<CmsAppearance>(() =>
+    cachedSections.appearance ? appearanceFromData(cachedSections.appearance) : DEFAULT_APPEARANCE
+  );
+  const [site, setSite] = useState<CmsSiteSection>(() =>
+    cachedSections.site ? siteFromData(cachedSections.site) : DEFAULT_SITE_SECTION
+  );
+  const [about, setAbout] = useState<CmsAboutSection>(() =>
+    cachedSections.about ? aboutFromData(cachedSections.about) : DEFAULT_ABOUT_SECTION
+  );
+  const [experience, setExperience] = useState<ExperienceRole[]>(() => {
+    const roles = cachedSections.experience?.roles;
+    return Array.isArray(roles) ? (roles as ExperienceRole[]) : defaultExperienceData;
+  });
+  const [projectGroups, setProjectGroups] = useState<ProjectGroup[]>(() => {
+    const groups = cachedSections.projects?.groups;
+    return Array.isArray(groups) ? (groups as ProjectGroup[]) : defaultProjectGroups;
+  });
+  const [projects, setProjects] = useState<ProjectItem[]>(() => {
+    const items = cachedSections.projects?.items;
+    return Array.isArray(items) ? (items as ProjectItem[]) : defaultProjectsData;
+  });
+  const [testimonials, setTestimonials] = useState<TestimonialItem[]>(() => {
+    const items = cachedSections.testimonials?.items;
+    return Array.isArray(items) ? (items as TestimonialItem[]) : defaultTestimonialsData;
+  });
   const [existsOnServer, setExistsOnServer] = useState<Record<CmsSectionId, boolean>>({
     appearance: false,
     site: false,
@@ -495,60 +626,15 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
             const snap = await getDoc(doc(db, 'cms_sections', sectionId));
             if (!active || !snap.exists()) return;
             nextExists[sectionId] = true;
-            const data = snap.data();
+            const data = snap.data() as Record<string, unknown>;
+            // Keep this browser's first-paint cache fresh for the next visit.
+            writeCmsCacheSection(sectionId, data);
             if (sectionId === 'appearance') {
-              setAppearance({
-                displayFont: String(data.displayFont || DEFAULT_APPEARANCE.displayFont),
-                bodyFont: String(data.bodyFont || DEFAULT_APPEARANCE.bodyFont),
-                monoFont: String(data.monoFont || DEFAULT_APPEARANCE.monoFont),
-                monoUppercase: data.monoUppercase === undefined ? false : Boolean(data.monoUppercase),
-                logoLight: String(data.logoLight || DEFAULT_APPEARANCE.logoLight),
-                logoDark: String(data.logoDark || DEFAULT_APPEARANCE.logoDark),
-                lightBg: String(data.lightBg || DEFAULT_APPEARANCE.lightBg),
-                darkBg: String(data.darkBg || DEFAULT_APPEARANCE.darkBg),
-                mintAccent: String(data.mintAccent || DEFAULT_APPEARANCE.mintAccent),
-                primaryBtnBg: String(data.primaryBtnBg || ''),
-                primaryBtnHover: String(data.primaryBtnHover || ''),
-                primaryBtnText: String(data.primaryBtnText || ''),
-                primaryBtnHoverText: String(data.primaryBtnHoverText || ''),
-                primaryBtnBorder: String(data.primaryBtnBorder || ''),
-                primaryBtnBorderHover: String(data.primaryBtnBorderHover || ''),
-                primaryBtnBorderOn: data.primaryBtnBorderOn === undefined ? false : Boolean(data.primaryBtnBorderOn),
-                secondaryBtnBg: String(data.secondaryBtnBg || ''),
-                secondaryBtnHover: String(data.secondaryBtnHover || ''),
-                secondaryBtnText: String(data.secondaryBtnText || ''),
-                secondaryBtnHoverText: String(data.secondaryBtnHoverText || ''),
-                secondaryBtnBorder: String(data.secondaryBtnBorder || ''),
-                secondaryBtnBorderHover: String(data.secondaryBtnBorderHover || ''),
-                secondaryBtnBorderOn: data.secondaryBtnBorderOn === undefined ? true : Boolean(data.secondaryBtnBorderOn),
-                subtleBtnText: String(data.subtleBtnText || ''),
-                subtleBtnHover: String(data.subtleBtnHover || ''),
-                subtleBtnHoverText: String(data.subtleBtnHoverText || ''),
-                subtleBtnBorder: String(data.subtleBtnBorder || ''),
-                subtleBtnBorderHover: String(data.subtleBtnBorderHover || ''),
-                subtleBtnBorderOn: data.subtleBtnBorderOn === undefined ? true : Boolean(data.subtleBtnBorderOn),
-                bodyLinkColor: String(data.bodyLinkColor || ''),
-                bodyLinkHover: String(data.bodyLinkHover || ''),
-                bodyLinkUnderline: data.bodyLinkUnderline === undefined ? true : Boolean(data.bodyLinkUnderline),
-                footerLinkColor: String(data.footerLinkColor || ''),
-                footerLinkHover: String(data.footerLinkHover || ''),
-                footerLinkUnderline: data.footerLinkUnderline === undefined ? true : Boolean(data.footerLinkUnderline),
-              });
+              setAppearance(appearanceFromData(data));
             } else if (sectionId === 'site') {
-              setSite({
-                ...DEFAULT_SITE_SECTION,
-                ...(data as Partial<CmsSiteSection>),
-              });
+              setSite(siteFromData(data));
             } else if (sectionId === 'about') {
-              setAbout({
-                aboutCopy: {
-                  ...DEFAULT_ABOUT_SECTION.aboutCopy,
-                  ...((data.aboutCopy as Partial<typeof defaultAboutCopy>) || {}),
-                },
-                toolsStackData: Array.isArray(data.toolsStackData)
-                  ? (data.toolsStackData as ToolCategoryGroup[])
-                  : DEFAULT_ABOUT_SECTION.toolsStackData,
-              });
+              setAbout(aboutFromData(data));
             } else if (sectionId === 'experience' && Array.isArray(data.roles)) {
               setExperience(data.roles as ExperienceRole[]);
             } else if (sectionId === 'projects') {
@@ -709,6 +795,9 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
           });
           await writeAudit(sectionId, 'update', summary);
         }
+        // Vault save succeeded: this browser's first-paint cache now holds
+        // the new data, so the site shows it instantly on the next visit.
+        writeCmsCacheSection(sectionId, cleaned);
         await loadAuditEntries();
       } catch (error) {
         handleFirestoreError(
@@ -787,6 +876,8 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
         if (existsOnServer[sectionId]) {
           await deleteDoc(doc(db, 'cms_sections', sectionId));
         }
+        // Reset means code defaults again: drop the cached copy too.
+        removeCmsCacheSection(sectionId);
         setExistsOnServer((prev) => ({ ...prev, [sectionId]: false }));
 
         if (sectionId === 'appearance') setAppearance(DEFAULT_APPEARANCE);
