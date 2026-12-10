@@ -40,7 +40,7 @@ export function HomePage() {
             <span className="mono-label text-[var(--ink-primary)]" data-spec="hero-eyebrow">
               {homeCopy.eyebrow}
             </span>
-            <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] leading-[1.3] tracking-[0.01em] text-[var(--ink-secondary)]">
+            <span className="inline-flex items-center gap-1.5 mono-label text-[var(--ink-secondary)]">
               <span
                 className="h-1.5 w-1.5 shrink-0 bg-[var(--available-green)]"
                 aria-hidden="true"
