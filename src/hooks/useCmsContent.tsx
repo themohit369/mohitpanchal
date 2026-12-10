@@ -61,18 +61,36 @@ export interface CmsAppearance {
   mintAccent: string;
   // Button & link colors. Empty string = use the site theme token (the live
   // look today); a hex value overrides it in both light and dark mode.
+  // Hover text: empty = keep the normal text color on hover. Border: empty
+  // color = theme hairline / strong; the On flag hides the border entirely
+  // (primary defaults off — it has no border today; secondary + subtle
+  // default on — they have a hairline border today).
   primaryBtnBg: string;
   primaryBtnHover: string;
   primaryBtnText: string;
+  primaryBtnHoverText: string;
+  primaryBtnBorder: string;
+  primaryBtnBorderHover: string;
+  primaryBtnBorderOn: boolean;
   secondaryBtnBg: string;
   secondaryBtnHover: string;
   secondaryBtnText: string;
+  secondaryBtnHoverText: string;
+  secondaryBtnBorder: string;
+  secondaryBtnBorderHover: string;
+  secondaryBtnBorderOn: boolean;
   subtleBtnText: string;
   subtleBtnHover: string;
+  subtleBtnHoverText: string;
+  subtleBtnBorder: string;
+  subtleBtnBorderHover: string;
+  subtleBtnBorderOn: boolean;
   bodyLinkColor: string;
   bodyLinkHover: string;
+  bodyLinkUnderline: boolean;
   footerLinkColor: string;
   footerLinkHover: string;
+  footerLinkUnderline: boolean;
 }
 
 export interface CmsSiteSection {
@@ -121,15 +139,29 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   primaryBtnBg: '',
   primaryBtnHover: '',
   primaryBtnText: '',
+  primaryBtnHoverText: '',
+  primaryBtnBorder: '',
+  primaryBtnBorderHover: '',
+  primaryBtnBorderOn: false,
   secondaryBtnBg: '',
   secondaryBtnHover: '',
   secondaryBtnText: '',
+  secondaryBtnHoverText: '',
+  secondaryBtnBorder: '',
+  secondaryBtnBorderHover: '',
+  secondaryBtnBorderOn: true,
   subtleBtnText: '',
   subtleBtnHover: '',
+  subtleBtnHoverText: '',
+  subtleBtnBorder: '',
+  subtleBtnBorderHover: '',
+  subtleBtnBorderOn: true,
   bodyLinkColor: '',
   bodyLinkHover: '',
+  bodyLinkUnderline: true,
   footerLinkColor: '',
   footerLinkHover: '',
+  footerLinkUnderline: true,
 };
 
 export const DEFAULT_SITE_SECTION: CmsSiteSection = {
@@ -281,21 +313,39 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   };
   const btnVar = (name: string, value: string | undefined) =>
     isHex(value) ? `      ${name}: ${value};\n` : '';
+  // Border: always emit so the component can rely on the var. Off =
+  // transparent (an invisible 1px border, so toggling it never shifts
+  // layout); on + hex = that color; on + empty = the theme hairline / strong.
+  const borderVar = (name: string, color: string | undefined, on: boolean, fallback: string) =>
+    !on
+      ? `      ${name}: transparent;\n`
+      : btnVar(name, color) || `      ${name}: var(${fallback});\n`;
   const btnVars =
     btnVar('--btn-primary-bg', appearance.primaryBtnBg) +
     btnVar('--btn-primary-hover', appearance.primaryBtnHover) +
     btnVar('--btn-primary-text', appearance.primaryBtnText) +
+    btnVar('--btn-primary-hover-text', appearance.primaryBtnHoverText) +
+    borderVar('--btn-primary-border', appearance.primaryBtnBorder, appearance.primaryBtnBorderOn, '--border-hairline') +
+    borderVar('--btn-primary-border-hover', appearance.primaryBtnBorderHover, appearance.primaryBtnBorderOn, '--border-strong') +
     btnVar('--btn-secondary-bg', appearance.secondaryBtnBg) +
     btnVar('--btn-secondary-hover', appearance.secondaryBtnHover) +
     btnVar('--btn-secondary-text', appearance.secondaryBtnText) +
+    btnVar('--btn-secondary-hover-text', appearance.secondaryBtnHoverText) +
+    borderVar('--btn-secondary-border', appearance.secondaryBtnBorder, appearance.secondaryBtnBorderOn, '--border-hairline') +
+    borderVar('--btn-secondary-border-hover', appearance.secondaryBtnBorderHover, appearance.secondaryBtnBorderOn, '--border-strong') +
     btnVar('--btn-subtle-text', appearance.subtleBtnText) +
+    btnVar('--btn-subtle-hover-text', appearance.subtleBtnHoverText) +
+    borderVar('--btn-subtle-border', appearance.subtleBtnBorder, appearance.subtleBtnBorderOn, '--border-hairline') +
+    borderVar('--btn-subtle-border-hover', appearance.subtleBtnBorderHover, appearance.subtleBtnBorderOn, '--border-strong') +
     (isHex(appearance.subtleBtnHover)
       ? `      --btn-subtle-hover-bg: ${hexToRgba(appearance.subtleBtnHover, 0.08)};\n`
       : '') +
     btnVar('--link-color', appearance.bodyLinkColor) +
     btnVar('--link-hover', appearance.bodyLinkHover) +
+    (appearance.bodyLinkUnderline === false ? '      --link-underline: 0;\n' : '') +
     btnVar('--footer-link-color', appearance.footerLinkColor) +
-    btnVar('--footer-link-hover', appearance.footerLinkHover);
+    btnVar('--footer-link-hover', appearance.footerLinkHover) +
+    (appearance.footerLinkUnderline === false ? '      --footer-link-underline: 0;\n' : '');
 
   themeStyle.textContent = `
     :root {
@@ -454,15 +504,29 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
                 primaryBtnBg: String(data.primaryBtnBg || ''),
                 primaryBtnHover: String(data.primaryBtnHover || ''),
                 primaryBtnText: String(data.primaryBtnText || ''),
+                primaryBtnHoverText: String(data.primaryBtnHoverText || ''),
+                primaryBtnBorder: String(data.primaryBtnBorder || ''),
+                primaryBtnBorderHover: String(data.primaryBtnBorderHover || ''),
+                primaryBtnBorderOn: data.primaryBtnBorderOn === undefined ? false : Boolean(data.primaryBtnBorderOn),
                 secondaryBtnBg: String(data.secondaryBtnBg || ''),
                 secondaryBtnHover: String(data.secondaryBtnHover || ''),
                 secondaryBtnText: String(data.secondaryBtnText || ''),
+                secondaryBtnHoverText: String(data.secondaryBtnHoverText || ''),
+                secondaryBtnBorder: String(data.secondaryBtnBorder || ''),
+                secondaryBtnBorderHover: String(data.secondaryBtnBorderHover || ''),
+                secondaryBtnBorderOn: data.secondaryBtnBorderOn === undefined ? true : Boolean(data.secondaryBtnBorderOn),
                 subtleBtnText: String(data.subtleBtnText || ''),
                 subtleBtnHover: String(data.subtleBtnHover || ''),
+                subtleBtnHoverText: String(data.subtleBtnHoverText || ''),
+                subtleBtnBorder: String(data.subtleBtnBorder || ''),
+                subtleBtnBorderHover: String(data.subtleBtnBorderHover || ''),
+                subtleBtnBorderOn: data.subtleBtnBorderOn === undefined ? true : Boolean(data.subtleBtnBorderOn),
                 bodyLinkColor: String(data.bodyLinkColor || ''),
                 bodyLinkHover: String(data.bodyLinkHover || ''),
+                bodyLinkUnderline: data.bodyLinkUnderline === undefined ? true : Boolean(data.bodyLinkUnderline),
                 footerLinkColor: String(data.footerLinkColor || ''),
                 footerLinkHover: String(data.footerLinkHover || ''),
+                footerLinkUnderline: data.footerLinkUnderline === undefined ? true : Boolean(data.footerLinkUnderline),
               });
             } else if (sectionId === 'site') {
               setSite({

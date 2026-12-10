@@ -33,11 +33,20 @@
   --btn-primary-bg: var(--accent);
   --btn-primary-hover: var(--accent-hover);
   --btn-primary-text: var(--accent-fg);
+  --btn-primary-hover-text: var(--btn-primary-text);
+  --btn-primary-border: transparent;
+  --btn-primary-border-hover: transparent;
   --btn-secondary-bg: var(--bg-elevated);
   --btn-secondary-hover: var(--bg-surface-hover);
   --btn-secondary-text: var(--ink-primary);
+  --btn-secondary-hover-text: var(--btn-secondary-text);
+  --btn-secondary-border: var(--border-hairline);
+  --btn-secondary-border-hover: var(--border-strong);
   --btn-subtle-text: var(--ink-primary);
   --btn-subtle-hover-bg: var(--accent-soft);
+  --btn-subtle-hover-text: var(--btn-subtle-text);
+  --btn-subtle-border: var(--border-hairline);
+  --btn-subtle-border-hover: var(--border-strong);
   --link-color: var(--ink-primary);
   --link-hover: var(--ink-secondary);
   --footer-link-color: var(--ink-primary);
@@ -130,11 +139,20 @@
   --btn-primary-bg: var(--accent);
   --btn-primary-hover: var(--accent-hover);
   --btn-primary-text: var(--accent-fg);
+  --btn-primary-hover-text: var(--btn-primary-text);
+  --btn-primary-border: transparent;
+  --btn-primary-border-hover: transparent;
   --btn-secondary-bg: var(--bg-elevated);
   --btn-secondary-hover: var(--bg-surface-hover);
   --btn-secondary-text: var(--ink-primary);
+  --btn-secondary-hover-text: var(--btn-secondary-text);
+  --btn-secondary-border: var(--border-hairline);
+  --btn-secondary-border-hover: var(--border-strong);
   --btn-subtle-text: var(--ink-primary);
   --btn-subtle-hover-bg: var(--accent-soft);
+  --btn-subtle-hover-text: var(--btn-subtle-text);
+  --btn-subtle-border: var(--border-hairline);
+  --btn-subtle-border-hover: var(--border-strong);
   --link-color: var(--ink-primary);
   --link-hover: var(--ink-secondary);
   --footer-link-color: var(--ink-primary);
@@ -312,6 +330,9 @@ html[data-text-scale="xlarge"] {
   bottom: -2px;
   height: 1px;
   background-color: currentColor;
+  /* Underline switch from Vault Tab 01: 1 = hover line shows (today's
+     look), 0 = no line at all. */
+  opacity: var(--link-underline, 1);
   transform: scaleX(0);
   transform-origin: right center;
   transition: transform 240ms var(--ease-editorial);
@@ -320,6 +341,10 @@ html[data-text-scale="xlarge"] {
 .editorial-link:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left center;
+}
+/* Footer links use their own underline switch. */
+footer .editorial-link::after {
+  opacity: var(--footer-link-underline, 1);
 }
 
 /* Reference-style chamfered button & arrow pass animation */

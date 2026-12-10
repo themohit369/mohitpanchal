@@ -34,6 +34,7 @@ import {
   CmsAppearance,
   CmsSectionId,
   CmsSiteSection,
+  DEFAULT_APPEARANCE,
   DEFAULT_SITE_SECTION,
   useCmsContent,
 } from '../hooks/useCmsContent';
@@ -338,6 +339,51 @@ export function OwnerDashboardPage() {
       setStatusError(msg);
       showToast(`Error: ${msg}`);
     }
+  };
+
+  // Reset only the button & link controls in this section (not the fonts,
+  // colors, logo or the rest of Tab 01). Builds from the current draft so
+  // unsaved edits elsewhere in Tab 01 survive, then saves.
+  const handleResetButtons = async () => {
+    const ok = await askConfirm(
+      'Reset buttons & links?',
+      'Revert all button and link colors, borders and underlines in this section back to theme defaults? This cannot be undone.',
+      'Reset'
+    );
+    if (!ok) return;
+    const next: CmsAppearance = {
+      ...draftAppearance,
+      primaryBtnBg: DEFAULT_APPEARANCE.primaryBtnBg,
+      primaryBtnHover: DEFAULT_APPEARANCE.primaryBtnHover,
+      primaryBtnText: DEFAULT_APPEARANCE.primaryBtnText,
+      primaryBtnHoverText: DEFAULT_APPEARANCE.primaryBtnHoverText,
+      primaryBtnBorder: DEFAULT_APPEARANCE.primaryBtnBorder,
+      primaryBtnBorderHover: DEFAULT_APPEARANCE.primaryBtnBorderHover,
+      primaryBtnBorderOn: DEFAULT_APPEARANCE.primaryBtnBorderOn,
+      secondaryBtnBg: DEFAULT_APPEARANCE.secondaryBtnBg,
+      secondaryBtnHover: DEFAULT_APPEARANCE.secondaryBtnHover,
+      secondaryBtnText: DEFAULT_APPEARANCE.secondaryBtnText,
+      secondaryBtnHoverText: DEFAULT_APPEARANCE.secondaryBtnHoverText,
+      secondaryBtnBorder: DEFAULT_APPEARANCE.secondaryBtnBorder,
+      secondaryBtnBorderHover: DEFAULT_APPEARANCE.secondaryBtnBorderHover,
+      secondaryBtnBorderOn: DEFAULT_APPEARANCE.secondaryBtnBorderOn,
+      subtleBtnText: DEFAULT_APPEARANCE.subtleBtnText,
+      subtleBtnHover: DEFAULT_APPEARANCE.subtleBtnHover,
+      subtleBtnHoverText: DEFAULT_APPEARANCE.subtleBtnHoverText,
+      subtleBtnBorder: DEFAULT_APPEARANCE.subtleBtnBorder,
+      subtleBtnBorderHover: DEFAULT_APPEARANCE.subtleBtnBorderHover,
+      subtleBtnBorderOn: DEFAULT_APPEARANCE.subtleBtnBorderOn,
+      bodyLinkColor: DEFAULT_APPEARANCE.bodyLinkColor,
+      bodyLinkHover: DEFAULT_APPEARANCE.bodyLinkHover,
+      bodyLinkUnderline: DEFAULT_APPEARANCE.bodyLinkUnderline,
+      footerLinkColor: DEFAULT_APPEARANCE.footerLinkColor,
+      footerLinkHover: DEFAULT_APPEARANCE.footerLinkHover,
+      footerLinkUnderline: DEFAULT_APPEARANCE.footerLinkUnderline,
+    };
+    setDraftAppearance(next);
+    await runSave('Buttons & links', () =>
+      saveAppearance(next, 'Reset buttons & links to theme defaults')
+    );
   };
 
   // Backup & restore: download every SAVED section as one JSON file (what
@@ -959,7 +1005,7 @@ export function OwnerDashboardPage() {
                 {/* Primary button */}
                 <div className="space-y-2.5">
                   <h3 className="mono-label text-[var(--ink-primary)]">Primary Button</h3>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     <AppearanceColorField
                       label="Background"
                       value={draftAppearance.primaryBtnBg}
@@ -978,13 +1024,27 @@ export function OwnerDashboardPage() {
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnText: v }))}
                       placeholder="#212224"
                     />
+                    <AppearanceColorField
+                      label="Hover Text"
+                      value={draftAppearance.primaryBtnHoverText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnHoverText: v }))}
+                      placeholder="#212224"
+                    />
                   </div>
+                  <ButtonBorderControl
+                    borderOn={draftAppearance.primaryBtnBorderOn}
+                    onBorderOnChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBorderOn: v }))}
+                    border={draftAppearance.primaryBtnBorder}
+                    onBorderChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBorder: v }))}
+                    borderHover={draftAppearance.primaryBtnBorderHover}
+                    onBorderHoverChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBorderHover: v }))}
+                  />
                 </div>
 
                 {/* Secondary button */}
                 <div className="space-y-2.5">
                   <h3 className="mono-label text-[var(--ink-primary)]">Secondary Button</h3>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     <AppearanceColorField
                       label="Background"
                       value={draftAppearance.secondaryBtnBg}
@@ -1003,17 +1063,37 @@ export function OwnerDashboardPage() {
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnText: v }))}
                       placeholder="#212224"
                     />
+                    <AppearanceColorField
+                      label="Hover Text"
+                      value={draftAppearance.secondaryBtnHoverText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnHoverText: v }))}
+                      placeholder="#212224"
+                    />
                   </div>
+                  <ButtonBorderControl
+                    borderOn={draftAppearance.secondaryBtnBorderOn}
+                    onBorderOnChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBorderOn: v }))}
+                    border={draftAppearance.secondaryBtnBorder}
+                    onBorderChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBorder: v }))}
+                    borderHover={draftAppearance.secondaryBtnBorderHover}
+                    onBorderHoverChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBorderHover: v }))}
+                  />
                 </div>
 
                 {/* Subtle / tertiary button */}
                 <div className="space-y-2.5">
                   <h3 className="mono-label text-[var(--ink-primary)]">Subtle / Tertiary Button</h3>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <AppearanceColorField
                       label="Text"
                       value={draftAppearance.subtleBtnText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnText: v }))}
+                      placeholder="#212224"
+                    />
+                    <AppearanceColorField
+                      label="Hover Text"
+                      value={draftAppearance.subtleBtnHoverText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnHoverText: v }))}
                       placeholder="#212224"
                     />
                     <AppearanceColorField
@@ -1023,6 +1103,14 @@ export function OwnerDashboardPage() {
                       placeholder="#212224"
                     />
                   </div>
+                  <ButtonBorderControl
+                    borderOn={draftAppearance.subtleBtnBorderOn}
+                    onBorderOnChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnBorderOn: v }))}
+                    border={draftAppearance.subtleBtnBorder}
+                    onBorderChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnBorder: v }))}
+                    borderHover={draftAppearance.subtleBtnBorderHover}
+                    onBorderHoverChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnBorderHover: v }))}
+                  />
                 </div>
 
                 {/* Links */}
@@ -1056,6 +1144,20 @@ export function OwnerDashboardPage() {
                       placeholder="#212224"
                     />
                   </div>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <AppearanceToggleField
+                      label="Body Link Underline"
+                      checked={draftAppearance.bodyLinkUnderline}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyLinkUnderline: v }))}
+                      hint="The line that slides in under a link on hover."
+                    />
+                    <AppearanceToggleField
+                      label="Footer Link Underline"
+                      checked={draftAppearance.footerLinkUnderline}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, footerLinkUnderline: v }))}
+                      hint="The line that slides in under a footer link on hover."
+                    />
+                  </div>
                 </div>
 
                 {/* Live preview (draft values, resting colors) */}
@@ -1066,10 +1168,13 @@ export function OwnerDashboardPage() {
                   <div className="flex flex-wrap items-center gap-4">
                     <button
                       type="button"
-                      className="chamfer-btn px-4 py-2 mono-label font-medium"
+                      className="chamfer-btn border px-4 py-2 mono-label font-medium"
                       style={{
                         backgroundColor: draftColorOr(draftAppearance.primaryBtnBg, '#aeffe0'),
                         color: draftColorOr(draftAppearance.primaryBtnText, '#212224'),
+                        borderColor: draftAppearance.primaryBtnBorderOn
+                          ? draftColorOr(draftAppearance.primaryBtnBorder, 'rgba(33,34,36,0.14)')
+                          : 'transparent',
                       }}
                     >
                       Primary Button
@@ -1080,6 +1185,9 @@ export function OwnerDashboardPage() {
                       style={{
                         backgroundColor: draftColorOr(draftAppearance.secondaryBtnBg, '#e4e6e9'),
                         color: draftColorOr(draftAppearance.secondaryBtnText, '#212224'),
+                        borderColor: draftAppearance.secondaryBtnBorderOn
+                          ? draftColorOr(draftAppearance.secondaryBtnBorder, 'rgba(33,34,36,0.14)')
+                          : 'transparent',
                       }}
                     >
                       Secondary Button
@@ -1087,26 +1195,49 @@ export function OwnerDashboardPage() {
                     <button
                       type="button"
                       className="chamfer-btn border border-[var(--border-hairline)] px-4 py-2 mono-label font-medium"
-                      style={{ color: draftColorOr(draftAppearance.subtleBtnText, '#212224') }}
+                      style={{
+                        color: draftColorOr(draftAppearance.subtleBtnText, '#212224'),
+                        borderColor: draftAppearance.subtleBtnBorderOn
+                          ? draftColorOr(draftAppearance.subtleBtnBorder, 'rgba(33,34,36,0.14)')
+                          : 'transparent',
+                      }}
                     >
                       Subtle Button
                     </button>
                     <span
-                      className="text-[14px] underline"
-                      style={{ color: draftColorOr(draftAppearance.bodyLinkColor, '#212224') }}
+                      className="text-[14px]"
+                      style={{
+                        color: draftColorOr(draftAppearance.bodyLinkColor, '#212224'),
+                        textDecoration: draftAppearance.bodyLinkUnderline ? 'underline' : 'none',
+                      }}
                     >
                       Body link
                     </span>
                     <span
                       className="text-[14px]"
-                      style={{ color: draftColorOr(draftAppearance.footerLinkColor, '#212224') }}
+                      style={{
+                        color: draftColorOr(draftAppearance.footerLinkColor, '#212224'),
+                        textDecoration: draftAppearance.footerLinkUnderline ? 'underline' : 'none',
+                      }}
                     >
                       Footer link
                     </span>
                   </div>
                   <p className="mt-3 text-[12px] text-[var(--ink-tertiary)]">
-                    Preview shows resting colors only. Save Tab 01 to apply them to the live site.
+                    Preview shows resting colors, borders and underlines. Hover colors apply on
+                    hover after you Save Tab 01.
                   </p>
+                </div>
+
+                {/* Reset only this section's button & link controls */}
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => void handleResetButtons()}
+                    className="cursor-pointer border border-[var(--border-hairline)] px-3 py-1.5 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                  >
+                    Reset buttons &amp; links to defaults
+                  </button>
                 </div>
               </div>
 
@@ -3056,6 +3187,84 @@ function AppearanceColorField({
           Theme default{placeholder ? ` (${placeholder})` : ''} — leave empty to keep it.
         </p>
       ) : null}
+    </div>
+  );
+}
+
+function AppearanceToggleField({
+  label,
+  checked,
+  onChange,
+  hint,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  hint?: string;
+}) {
+  return (
+    <div className="space-y-2.5">
+      <label className="flex cursor-pointer items-center gap-2.5 pt-1">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+        />
+        <span className="mono-label text-[var(--ink-primary)]">{label}</span>
+      </label>
+      {hint ? (
+        <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function ButtonBorderControl({
+  borderOn,
+  onBorderOnChange,
+  border,
+  onBorderChange,
+  borderHover,
+  onBorderHoverChange,
+}: {
+  borderOn: boolean;
+  onBorderOnChange: (value: boolean) => void;
+  border: string;
+  onBorderChange: (value: string) => void;
+  borderHover: string;
+  onBorderHoverChange: (value: string) => void;
+}) {
+  return (
+    <div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+      <AppearanceToggleField
+        label="Border"
+        checked={borderOn}
+        onChange={onBorderOnChange}
+        hint={
+          borderOn
+            ? 'Border is on — set its colors below, or leave them empty for the theme hairline.'
+            : 'Border is off — the button has no visible border.'
+        }
+      />
+      <div
+        className={`mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 ${
+          borderOn ? '' : 'pointer-events-none opacity-40'
+        }`}
+      >
+        <AppearanceColorField
+          label="Border Color"
+          value={border}
+          onChange={onBorderChange}
+          placeholder="#c9ccd0"
+        />
+        <AppearanceColorField
+          label="Hover Border Color"
+          value={borderHover}
+          onChange={onBorderHoverChange}
+          placeholder="#8a8f96"
+        />
+      </div>
     </div>
   );
 }

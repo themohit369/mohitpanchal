@@ -113,13 +113,16 @@ export function ChamferButton({
   /* Reference style: primary = mint fill (--accent #aeffe0) + dark ink + grey bevelled arrow chip;
      secondary = light elevated grey (--bg-elevated #e5e5e5) + dark ink.
      Colors come from the Vault Tab 01 button controls (--btn-* vars); each
-     falls back to the theme token, so an empty control keeps the live look. */
+     falls back to the theme token, so an empty control keeps the live look.
+     Hover text defaults to the normal text color; the border color is
+     transparent when its Border switch is off, so toggling it never shifts
+     layout. */
   const bodySurface =
     variant === 'primary'
-      ? 'bg-[var(--btn-primary-bg,var(--accent))] text-[var(--btn-primary-text,var(--accent-fg))] group-hover/btn:bg-[var(--btn-primary-hover,var(--accent-hover))]'
+      ? 'bg-[var(--btn-primary-bg,var(--accent))] text-[var(--btn-primary-text,var(--accent-fg))] border border-[var(--btn-primary-border,transparent)] group-hover/btn:bg-[var(--btn-primary-hover,var(--accent-hover))] group-hover/btn:border-[var(--btn-primary-border-hover,transparent)] group-hover/btn:text-[var(--btn-primary-hover-text,var(--btn-primary-text,var(--accent-fg)))]'
       : variant === 'secondary'
-        ? 'bg-[var(--btn-secondary-bg,var(--bg-elevated))] text-[var(--btn-secondary-text,var(--ink-primary))] border border-[var(--border-hairline)] group-hover/btn:bg-[var(--btn-secondary-hover,var(--bg-surface-hover))] group-hover/btn:border-[var(--border-strong)]'
-        : 'bg-transparent text-[var(--btn-subtle-text,var(--ink-primary))] border border-[var(--border-hairline)] group-hover/btn:border-[var(--border-strong)] group-hover/btn:bg-[var(--btn-subtle-hover-bg,var(--accent-soft))]';
+        ? 'bg-[var(--btn-secondary-bg,var(--bg-elevated))] text-[var(--btn-secondary-text,var(--ink-primary))] border border-[var(--btn-secondary-border,var(--border-hairline))] group-hover/btn:bg-[var(--btn-secondary-hover,var(--bg-surface-hover))] group-hover/btn:border-[var(--btn-secondary-border-hover,var(--border-strong))] group-hover/btn:text-[var(--btn-secondary-hover-text,var(--btn-secondary-text,var(--ink-primary)))]'
+        : 'bg-transparent text-[var(--btn-subtle-text,var(--ink-primary))] border border-[var(--btn-subtle-border,var(--border-hairline))] group-hover/btn:border-[var(--btn-subtle-border-hover,var(--border-strong))] group-hover/btn:bg-[var(--btn-subtle-hover-bg,var(--accent-soft))] group-hover/btn:text-[var(--btn-subtle-hover-text,var(--btn-subtle-text,var(--ink-primary)))]';
 
   const chipSurface =
     variant === 'primary'
