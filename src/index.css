@@ -175,6 +175,11 @@
   --glass-border: rgba(229, 231, 235, 0.14);
 }
 
+/* Black raster icons (e.g. the Accessibility figure) flip to white in dark mode. */
+.dark .theme-invert-img {
+  filter: invert(1);
+}
+
 /* Text selection tint matching reference */
 ::selection {
   background-color: var(--mint);

@@ -27,6 +27,13 @@ function ToolIcon({
   className?: string;
 }) {
   const lower = name.toLowerCase();
+
+  // Brand logos supplied as images (no vector mark exists for these two).
+  if (lower.includes('oxygen'))
+    return <img src="/images/oxygen-builder.png" alt="" className={className} />;
+  if (lower.includes('seedprod'))
+    return <img src="/images/seedprod.png" alt="" className={className} />;
+
   let slug: string | null = null;
   if (lower.includes('figma')) slug = 'figma';
   else if (lower.includes('photoshop')) slug = 'adobephotoshop';
@@ -185,7 +192,7 @@ export function TechStackSection() {
                             <ToolIcon
                               name={tool.name}
                               groupIndex={group.index}
-                              className="h-4 w-4"
+                              className="h-5 w-5"
                             />
                           </span>
                           <div className="min-w-0">

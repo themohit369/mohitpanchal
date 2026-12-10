@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUp, Coffee, HandMetal, Mail, PersonStanding } from 'lucide-react';
+import { ArrowUp, Coffee, HandMetal, Mail } from 'lucide-react';
 import { siteConfig as defaultSiteConfig } from '../data/site';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
@@ -203,7 +203,7 @@ export function Footer() {
               className="inline-flex items-center text-[var(--ink-secondary)]"
               aria-hidden="true"
             >
-              <HandMetal className="h-4 w-4" />
+              <HandMetal className="h-5 w-5" />
             </span>
           </div>
 
@@ -226,9 +226,13 @@ export function Footer() {
               onClick={() => setA11yOpen(true)}
               aria-label="Accessibility"
               title="Accessibility"
-              className="inline-flex cursor-pointer items-center text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
+              className="inline-flex cursor-pointer items-center transition-opacity hover:opacity-70"
             >
-              <PersonStanding className="h-5 w-5" strokeWidth={2.5} />
+              <img
+                src="/images/accessibility.png"
+                alt=""
+                className="theme-invert-img h-6 w-6"
+              />
             </button>
           </div>
         </div>
