@@ -23,7 +23,30 @@ export function Header() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<NavKey>('start');
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const lastScrollYRef = useRef(0);
   const tapTimesRef = useRef<number[]>([]);
+
+  // Transparent at the top (embedded in the hero), hide on scroll down,
+  // show again with the glass bg on scroll up.
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const lastY = lastScrollYRef.current;
+      const delta = y - lastY;
+      if (delta > 4 && y > 80 && !mobileOpen) {
+        setHeaderHidden(true);
+      } else if (delta < -4) {
+        setHeaderHidden(false);
+      }
+      lastScrollYRef.current = y;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [mobileOpen]);
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -172,7 +195,13 @@ export function Header() {
       </a>
 
       <header
-        className="sticky top-0 z-50 border-b border-[var(--border-hairline)] bg-[var(--glass-bg)] backdrop-blur-md transition-colors duration-200"
+        className={`sticky top-0 z-50 transition-all duration-300 ${
+          headerHidden && !mobileOpen ? '-translate-y-full' : 'translate-y-0'
+        } ${
+          scrolled || mobileOpen
+            ? 'border-b border-[var(--border-hairline)] bg-[var(--glass-bg)] backdrop-blur-md'
+            : 'border-b border-transparent bg-transparent'
+        }`}
         data-spec="header-bar"
       >
         <div className="site-shell flex h-14 items-center justify-between gap-4">
