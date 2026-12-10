@@ -5,7 +5,6 @@ import { usePortfolioState, useSeoHead } from '../hooks/usePortfolioState';
 import { ChamferButton, EditorialLink } from '../components/ChamferButton';
 import { Reveal, RevealLines } from '../components/Reveal';
 import { PortraitFrame } from '../components/PortraitFrame';
-import { MarqueeBand } from '../components/MarqueeBand';
 import { ProjectCollection } from '../components/ProjectCollection';
 import { ExperienceTimeline } from '../components/ExperienceTimeline';
 import { TechStackSection } from '../components/TechStackSection';
@@ -159,9 +158,6 @@ export function HomePage() {
     ),
     work: (
       <>
-      {/* Hero Selected Work Marquee */}
-      <MarqueeBand text={homeCopy.workMarquee} />
-
       {/* 2. SELECTED WORK */}
       <section id="selected-work" className="py-[var(--section-py)]">
         <div className="site-shell">

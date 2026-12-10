@@ -7,7 +7,6 @@ import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
 import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
 import { formatUtcLabel } from '../lib/timezone';
 import { ChamferButton } from './ChamferButton';
-import { MarqueeBand } from './MarqueeBand';
 
 export function Footer() {
   const { site } = useCmsContent();
@@ -51,14 +50,6 @@ export function Footer() {
 
   return (
     <footer id="contact" className="mt-16 border-t border-[var(--border-hairline)]">
-      {/* CTA Marquee Band */}
-      <MarqueeBand
-        text={site.homeCopy.contactMarquee}
-        separator="↗"
-        href={site.mailtoCta}
-        ariaLabel={site.homeCopy.contactMarquee}
-      />
-
       {/* Main Contact & Location Grid */}
       <div className="site-shell py-14 sm:py-20">
         <div className="site-grid gap-y-12">
@@ -99,7 +90,7 @@ export function Footer() {
                 className="font-display text-[clamp(2.4rem,5.2vw,4.75rem)] font-medium leading-[0.98] tracking-[-0.035em] text-[var(--ink-primary)]"
                 data-spec="footer-cta-heading"
               >
-                {site.homeCopy.contactHeading}
+                Say Hello!
               </h2>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">

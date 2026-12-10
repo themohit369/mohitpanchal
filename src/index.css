@@ -423,24 +423,6 @@ footer .editorial-link::after {
   transform: translateY(-100%);
 }
 
-/* Seamless two-half infinite marquee */
-@keyframes marquee-scroll {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: marquee-scroll 28s linear infinite;
-}
-.marquee-track--slow {
-  animation-duration: 38s;
-}
-.marquee-host:hover .marquee-track--hover-slow {
-  animation-duration: 85s;
-}
-
 /* Route transition — a slow, soft entrance. The shell only fades (no
    transform, so it never traps fixed overlays); the page sections rise in
    one by one. The entrance waits for `fonts-ready` (set by the inline
@@ -574,14 +556,9 @@ html.fonts-ready .animate-mp-route > *:nth-child(n + 7) { animation-delay: 420ms
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
-.wcag-reduced-motion .marquee-track {
-  animation: none !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animate-mp-route,
-  .animate-mp-fade,
-  .marquee-track {
+  .animate-mp-fade {
     animation: none !important;
   }
   /* Never hold the page hidden waiting for fonts when motion is reduced. */

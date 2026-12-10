@@ -21,6 +21,12 @@ const AtomicDesignPage = lazy(() =>
   import('./pages/AtomicDesignPage').then((m) => ({ default: m.AtomicDesignPage })),
 );
 const ResumePage = lazy(() => import('./pages/ResumePage').then((m) => ({ default: m.ResumePage })));
+const LegalNoticePage = lazy(() =>
+  import('./pages/LegalNoticePage').then((m) => ({ default: m.LegalNoticePage })),
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })),
+);
 const OwnerDashboardPage = lazy(() =>
   import('./pages/OwnerDashboardPage').then((m) => ({ default: m.OwnerDashboardPage })),
 );
@@ -121,6 +127,8 @@ function AppShell() {
             <Route path="/laws-of-ux" element={<LawsOfUxPage />} />
             <Route path="/atomic-design" element={<AtomicDesignPage />} />
             <Route path="/resume" element={<ResumePage />} />
+            <Route path="/legal-notice" element={<LegalNoticePage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path={SECRET_DASHBOARD_PATH} element={<OwnerDashboardPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
