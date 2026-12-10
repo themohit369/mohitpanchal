@@ -26,10 +26,13 @@ export function MarqueeBand({
   const { wcag } = usePortfolioState();
   const { appearance } = useCmsContent();
   // Marquee settings are CMS-controlled (Vault Tab 01). Props are the
-  // fallback when the CMS has no value stored.
+  // fallback when the CMS has no value stored. Defaults match the original
+  // marquee exactly (display font, weight 500, responsive clamp size).
   const mq = appearance.marquee;
   const effBaseSpeed = mq.baseSpeedPx > 0 ? mq.baseSpeedPx : baseSpeedPx;
   const effHoverSpeed = mq.hoverSpeedPx >= 0 ? mq.hoverSpeedPx : hoverSpeedPx;
+  const effWeight = mq.weight > 0 ? mq.weight : 500;
+  const effSizePx = mq.sizePx > 0 ? mq.sizePx : 0;
   const trackRef = useRef<HTMLDivElement | null>(null);
   const halfRef = useRef<HTMLDivElement | null>(null);
   const hoveredRef = useRef(false);
@@ -81,7 +84,14 @@ export function MarqueeBand({
       <div ref={halfRef} className="flex shrink-0 items-center gap-8 pr-8">
         {items.map((_, idx) => (
           <span key={`a-${idx}`} className="inline-flex shrink-0 items-center gap-8">
-            <span className="text-[clamp(2rem,4.8vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--marquee-text,var(--ink-primary))]" style={{ fontFamily: 'var(--font-marquee, var(--font-display))' }}>
+            <span
+              className="text-[clamp(2rem,4.8vw,4.5rem)] leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--marquee-text,var(--ink-primary))]"
+              style={{
+                fontFamily: 'var(--font-marquee, var(--font-display))',
+                fontWeight: effWeight,
+                ...(effSizePx > 0 ? { fontSize: `${effSizePx}px` } : {}),
+              }}
+            >
               {text}
             </span>
             <span className="mono-label text-[var(--ink-tertiary)]">{separator}</span>
@@ -93,7 +103,14 @@ export function MarqueeBand({
       <div className="flex shrink-0 items-center gap-8 pr-8" aria-hidden="true">
         {items.map((_, idx) => (
           <span key={`b-${idx}`} className="inline-flex shrink-0 items-center gap-8">
-            <span className="text-[clamp(2rem,4.8vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--marquee-text,var(--ink-primary))]" style={{ fontFamily: 'var(--font-marquee, var(--font-display))' }}>
+            <span
+              className="text-[clamp(2rem,4.8vw,4.5rem)] leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--marquee-text,var(--ink-primary))]"
+              style={{
+                fontFamily: 'var(--font-marquee, var(--font-display))',
+                fontWeight: effWeight,
+                ...(effSizePx > 0 ? { fontSize: `${effSizePx}px` } : {}),
+              }}
+            >
               {text}
             </span>
             <span className="mono-label text-[var(--ink-tertiary)]">{separator}</span>

@@ -93,10 +93,13 @@ export interface CmsAppearance {
   footerLinkHover: string;
   footerLinkUnderline: boolean;
   // Marquee band (homepage work marquee + footer contact marquee).
-  // font: empty = display font. Colors: empty = theme token (no override).
+  // font: empty = display font. weight: 500 = original. sizePx: 0 = original
+  // responsive clamp. Colors: empty = theme token (no override).
   // Speeds are px per second; hover speed applies while the pointer is over it.
   marquee: {
     font: string;
+    weight: number;
+    sizePx: number;
     baseSpeedPx: number;
     hoverSpeedPx: number;
     bgLight: string;
@@ -181,6 +184,8 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   footerLinkUnderline: true,
   marquee: {
     font: '',
+    weight: 500,
+    sizePx: 0,
     baseSpeedPx: 68,
     hoverSpeedPx: 16,
     bgLight: '',
@@ -358,6 +363,12 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     !on
       ? `      ${name}: transparent;\n`
       : btnVar(name, color) || `      ${name}: var(${fallback});\n`;
+  const marqueeLightVars =
+    btnVar('--marquee-bg', appearance.marquee.bgLight) +
+    btnVar('--marquee-text', appearance.marquee.textLight);
+  const marqueeDarkVars =
+    btnVar('--marquee-bg', appearance.marquee.bgDark) +
+    btnVar('--marquee-text', appearance.marquee.textDark);
   const btnVars =
     btnVar('--btn-primary-bg', appearance.primaryBtnBg) +
     btnVar('--btn-primary-hover', appearance.primaryBtnHover) +
@@ -384,12 +395,6 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     btnVar('--footer-link-color', appearance.footerLinkColor) +
     btnVar('--footer-link-hover', appearance.footerLinkHover) +
     (appearance.footerLinkUnderline === false ? '      --footer-link-underline: 0;\n' : '');
-  const marqueeLightVars =
-    btnVar('--marquee-bg', appearance.marquee.bgLight) +
-    btnVar('--marquee-text', appearance.marquee.textLight);
-  const marqueeDarkVars =
-    btnVar('--marquee-bg', appearance.marquee.bgDark) +
-    btnVar('--marquee-text', appearance.marquee.textDark);
 
   themeStyle.textContent = `
     :root {
@@ -529,6 +534,8 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     footerLinkUnderline: data.footerLinkUnderline === undefined ? true : Boolean(data.footerLinkUnderline),
     marquee: {
       font: String((data.marquee as Record<string, unknown>)?.font || ''),
+      weight: Number((data.marquee as Record<string, unknown>)?.weight || 500),
+      sizePx: Number((data.marquee as Record<string, unknown>)?.sizePx || 0),
       baseSpeedPx: Number((data.marquee as Record<string, unknown>)?.baseSpeedPx || 68),
       hoverSpeedPx: Number((data.marquee as Record<string, unknown>)?.hoverSpeedPx || 16),
       bgLight: String((data.marquee as Record<string, unknown>)?.bgLight || ''),

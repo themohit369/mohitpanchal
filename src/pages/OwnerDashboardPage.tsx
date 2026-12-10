@@ -78,16 +78,18 @@ const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] 
   { label: 'Dark Mode Canvas Background', tab: 'appearance', keywords: 'background dark canvas color' },
   { label: 'Website Logo', tab: 'appearance', keywords: 'logo brand image' },
   { label: 'Buttons & Link Colors', tab: 'appearance', keywords: 'button link color border underline' },
-  { label: 'Marquee Band', tab: 'appearance', keywords: 'marquee scrolling band text font speed background color' },
+  { label: 'Marquee Band', tab: 'appearance', keywords: 'marquee scrolling band text font weight size speed background color' },
   { label: 'Marquee Font', tab: 'appearance', keywords: 'marquee font' },
+  { label: 'Marquee Font Weight', tab: 'appearance', keywords: 'marquee font weight bold medium' },
+  { label: 'Marquee Font Size', tab: 'appearance', keywords: 'marquee font size px' },
   { label: 'Marquee Speed', tab: 'appearance', keywords: 'marquee speed normal hover px' },
+  { label: 'Work Marquee Text', tab: 'site', keywords: 'marquee work text scrolling' },
+  { label: 'Contact Marquee Text', tab: 'site', keywords: 'marquee contact text scrolling' },
   { label: 'Site Name', tab: 'site', keywords: 'site brand name identity' },
   { label: 'Email Address', tab: 'site', keywords: 'email mailto contact' },
   { label: 'Hero Headline', tab: 'site', keywords: 'hero headline title' },
   { label: 'Hero Lead Paragraph', tab: 'site', keywords: 'hero lead paragraph intro' },
   { label: 'Contact CTA', tab: 'site', keywords: 'contact cta button' },
-  { label: 'Work Marquee Text', tab: 'site', keywords: 'marquee work text scrolling' },
-  { label: 'Contact Marquee Text', tab: 'site', keywords: 'marquee contact text scrolling' },
   { label: 'Hero Portrait Image', tab: 'site', keywords: 'hero portrait photo image' },
   { label: 'Hero Links', tab: 'site', keywords: 'hero social links lets connect' },
   { label: 'Social Links', tab: 'socials', keywords: 'social links' },
@@ -1542,23 +1544,61 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
-              {/* Marquee Band — font, speed, background & text colors (light + dark) */}
+              {/* Marquee Band — font, weight, size, speed, background & text colors (light + dark) */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
                 <div className="border-b border-[var(--border-hairline)] pb-4">
                   <h2 className="font-display text-xl font-medium">Marquee Band</h2>
                   <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
                     Controls the scrolling text band on the homepage (above Selected Work) and the
                     footer contact band. Speed is in pixels per second. Leave a color empty to keep
-                    the theme default; set a color to override it in that mode only.
+                    the theme default; set a color to override it in that mode only. Font size 0
+                    keeps the original responsive size.
                   </p>
                 </div>
-                <div className="space-y-2.5">
-                  <label className="block mono-label text-[var(--ink-primary)]">Marquee Font</label>
-                  <div className="mt-2.5">
-                    <FontPicker
-                      value={draftAppearance.marquee.font}
-                      onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, font: v } }))}
-                      placeholder="Display font (default)"
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                  <div className="space-y-2.5">
+                    <label className="block mono-label text-[var(--ink-primary)]">Marquee Font</label>
+                    <div className="mt-2.5">
+                      <FontPicker
+                        value={draftAppearance.marquee.font}
+                        onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, font: v } }))}
+                        placeholder="Display font (default)"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2.5">
+                    <label className="block mono-label text-[var(--ink-primary)]">Font Weight</label>
+                    <select
+                      value={draftAppearance.marquee.weight}
+                      onChange={(e) =>
+                        setDraftAppearance((prev) => ({
+                          ...prev,
+                          marquee: { ...prev.marquee, weight: Number(e.target.value) || 500 },
+                        }))
+                      }
+                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[13px] text-[var(--ink-primary)]"
+                    >
+                      <option value={300}>Light · 300</option>
+                      <option value={400}>Regular · 400</option>
+                      <option value={500}>Medium · 500</option>
+                      <option value={600}>Semibold · 600</option>
+                      <option value={700}>Bold · 700</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2.5">
+                    <label className="block mono-label text-[var(--ink-primary)]">Font Size (px · 0 = original)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={200}
+                      value={draftAppearance.marquee.sizePx}
+                      onChange={(e) =>
+                        setDraftAppearance((prev) => ({
+                          ...prev,
+                          marquee: { ...prev.marquee, sizePx: Math.max(0, Number(e.target.value) || 0) },
+                        }))
+                      }
+                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
                     />
                   </div>
                 </div>
@@ -1907,7 +1947,7 @@ export function OwnerDashboardPage() {
                   </div>
                 </div>
 
-                {/* Hero & Marquees */}
+                {/* Hero */}
                 <div className="space-y-4 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
                   <h2 className="font-display text-xl font-medium">Hero &amp; Headline Copy</h2>
                   <FieldInput
