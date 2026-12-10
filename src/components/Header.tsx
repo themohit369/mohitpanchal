@@ -250,7 +250,7 @@ export function Header() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-4 sm:gap-5">
             {/* Desktop Inspect mode switch (hidden on narrow mobile screens like reference) */}
             <button
               type="button"

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AudioLines } from 'lucide-react';
 
 /**
  * Ambient sound for the portfolio — plays the pad loop file
@@ -88,22 +89,10 @@ export function AmbientSound() {
         title={enabled ? 'Ambient sound on — click to mute' : 'Ambient sound off — click to play'}
         className="inline-flex cursor-pointer items-center justify-center text-[var(--ink-primary)] transition-opacity hover:opacity-70"
       >
-        <span
-          className={`block h-4 w-4 overflow-hidden ${playing ? '' : 'opacity-40'}`}
+        <AudioLines
+          className={`h-3.5 w-3.5 ${playing ? '' : 'opacity-40'}`}
           aria-hidden="true"
-        >
-          <svg
-            viewBox="0 0 48 24"
-            className={`h-4 w-8 ${playing ? 'mp-sound-wave-flow' : ''}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M0 12 Q2 0 4 12 T8 12 T12 12 T16 12 T20 12 T24 12 T28 12 T32 12 T36 12 T40 12 T44 12 T48 12" />
-          </svg>
-        </span>
+        />
       </button>
     </>
   );
