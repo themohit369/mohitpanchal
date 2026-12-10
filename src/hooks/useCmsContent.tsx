@@ -58,7 +58,7 @@ export interface CmsAppearance {
   lightBg: string;
   mintAccent: string;
   // Button & link colors. Empty string = use the site theme token (the live
-  // look today); a hex value overrides it in both light and dark mode.
+  // look today); a hex value overrides it.
   // Hover text: empty = keep the normal text color on hover. Border: empty
   // color = theme hairline / strong; the On flag hides the border entirely
   // (primary defaults off — it has no border today; secondary + subtle
@@ -268,7 +268,17 @@ const SYSTEM_FONTS = new Set([
   // Locally hosted custom fonts (have an @font-face rule in index.css) —
   // never request these from Google Fonts.
   'apk avionica',
-  'aircord',
+  // Free Awwwards-style fonts (Fontshare, locally hosted in public/fonts).
+  'clash display',
+  'satoshi',
+  'general sans',
+  'cabinet grotesk',
+  'gambarino',
+  'boska',
+  'sentient',
+  'tanker',
+  'melodrama',
+  'gambetta',
 ]);
 
 function applyAppearanceToDom(appearance: CmsAppearance) {
@@ -346,7 +356,7 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   // Button & link colors: only override when a hex is stored; empty means
   // "use the theme token", so the site renders exactly as today by default.
   // The subtle-button hover is a translucent wash, so a stored hex is applied
-  // at 8% alpha (the light theme's wash strength).
+  // at 8% alpha (the theme's wash strength).
   const isHex = (v: string | undefined) => /^#[0-9a-fA-F]{6}$/.test(v ?? '');
   const hexToRgba = (hex: string, alpha: number) => {
     const r = parseInt(hex.slice(1, 3), 16);

@@ -4,7 +4,26 @@ import { GOOGLE_FONTS } from '../data/googleFonts';
 // Locally hosted custom fonts (not on Google Fonts) — shown first in the
 // picker. Each must have an @font-face rule in index.css pointing at a file
 // in public/fonts. Add new custom fonts here when a file is installed.
-export const CUSTOM_FONTS: string[] = ['APK Avionica', 'Aircord'];
+export const CUSTOM_FONTS: string[] = ['APK Avionica'];
+
+// Free Awwwards-style fonts (Fontshare, free for commercial use) — also
+// locally hosted in public/fonts with @font-face rules in index.css.
+// Shown as their own group in the picker, between Custom and Google Fonts.
+export const AWWWARDS_FONTS: string[] = [
+  'Clash Display',
+  'Satoshi',
+  'General Sans',
+  'Cabinet Grotesk',
+  'Gambarino',
+  'Boska',
+  'Sentient',
+  'Tanker',
+  'Melodrama',
+  'Gambetta',
+];
+
+// Every font that lives in public/fonts (never fetch these from Google Fonts).
+export const LOCAL_FONTS: string[] = [...CUSTOM_FONTS, ...AWWWARDS_FONTS];
 
 /**
  * Searchable picker over the full Google Fonts catalog.
@@ -45,21 +64,25 @@ export function FontPicker({
   }, []);
 
   const needle = query.trim().toLowerCase();
-  const allFonts = [...CUSTOM_FONTS, ...GOOGLE_FONTS];
-  const filtered =
-    needle === ''
-      ? allFonts
-      : allFonts.filter((f) => f.toLowerCase().includes(needle));
-  const shown = filtered;
+  const match = (f: string) => needle === '' || f.toLowerCase().includes(needle);
+  // Grouped by source so it is always clear which font is Custom, which is
+  // a free Awwwards (Fontshare) font, and which is a Google Font.
+  const sections: { label: string; fonts: string[] }[] = [
+    { label: 'Custom', fonts: CUSTOM_FONTS.filter(match) },
+    { label: 'Awwwards', fonts: AWWWARDS_FONTS.filter(match) },
+    { label: 'Google Fonts', fonts: GOOGLE_FONTS.filter(match) },
+  ].filter((s) => s.fonts.length > 0);
+  const shown = sections.flatMap((s) => s.fonts);
+  const filtered = shown;
 
   // Live preview: load the top results' font files so each option renders
   // in its own font. Only the first 20 of the current filter (plus the
   // selected value) are fetched; the rest fall back to the dashboard font
-  // until they enter the top 20. Custom fonts are already loaded via
+  // until they enter the top 20. Local fonts are already loaded via
   // @font-face, so they are left out of the Google Fonts request.
   useEffect(() => {
     const names = Array.from(new Set([value, ...shown.slice(0, 20)].filter(Boolean))).filter(
-      (n) => !CUSTOM_FONTS.includes(n),
+      (n) => !LOCAL_FONTS.includes(n),
     );
     if (names.length === 0) return;
     const href = `https://fonts.googleapis.com/css2?${names
@@ -144,31 +167,47 @@ export function FontPicker({
           <div className="border-b border-[var(--border-hairline)] px-3 py-1.5 mono-label text-[var(--ink-tertiary)]">
             {filtered.length === 0
               ? 'No match — press Enter to keep what you typed'
-              : `${filtered.length.toLocaleString('en-IN')} Google Fonts — scroll for all`}
+              : `Custom · Awwwards · Google Fonts — ${filtered.length.toLocaleString('en-IN')} total, scroll for all`}
           </div>
-          {shown.map((font, idx) => (
-            <button
-              key={font}
-              ref={(el) => {
-                optionRefs.current[idx] = el;
-              }}
-              type="button"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                pick(font);
-              }}
-              style={{ fontFamily: `'${font}', sans-serif` }}
-              className={`block w-full cursor-pointer px-3 py-1.5 text-left text-[13.5px] ${
-                font === value
-                  ? 'bg-[var(--accent)] font-medium text-[var(--accent-fg)]'
-                  : idx === activeIndex
-                    ? 'bg-[var(--bg-elevated)] text-[var(--ink-primary)]'
-                    : 'text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]'
-              }`}
-            >
-              {font}
-            </button>
-          ))}
+          {(() => {
+            let idx = -1;
+            return sections.map((section) => (
+              <div key={section.label}>
+                <div className="sticky top-0 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1 mono-label text-[var(--ink-secondary)]">
+                  {section.label}
+                  {section.label === 'Awwwards' ? ' — free (Fontshare)' : ''}
+                  {section.label === 'Custom' ? ' — your fonts' : ''}
+                </div>
+                {section.fonts.map((font) => {
+                  idx += 1;
+                  const i = idx;
+                  return (
+                    <button
+                      key={font}
+                      ref={(el) => {
+                        optionRefs.current[i] = el;
+                      }}
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        pick(font);
+                      }}
+                      style={{ fontFamily: `'${font}', sans-serif` }}
+                      className={`block w-full cursor-pointer px-3 py-1.5 text-left text-[13.5px] ${
+                        font === value
+                          ? 'bg-[var(--accent)] font-medium text-[var(--accent-fg)]'
+                          : i === activeIndex
+                            ? 'bg-[var(--bg-elevated)] text-[var(--ink-primary)]'
+                            : 'text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]'
+                      }`}
+                    >
+                      {font}
+                    </button>
+                  );
+                })}
+              </div>
+            ));
+          })()}
         </div>
       )}
     </div>

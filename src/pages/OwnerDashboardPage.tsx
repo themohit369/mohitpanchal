@@ -101,8 +101,7 @@ const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] 
   { label: 'Mono Font', tab: 'appearance', keywords: 'font mono monospace code' },
   { label: 'Mono labels in capitals (UPPERCASE)', tab: 'appearance', keywords: 'uppercase capital mono labels caps' },
   { label: 'Mint Accent Color', tab: 'appearance', keywords: 'accent mint color' },
-  { label: 'Cloud Background & Texture', tab: 'appearance', keywords: 'cloud background texture gradient grain noise hero footer' },
-  { label: 'Light Mode Canvas Background', tab: 'appearance', keywords: 'background light canvas color' },
+  { label: 'Background & Gradients', tab: 'appearance', keywords: 'background canvas cloud gradient grain noise texture hero footer light color' },
   { label: 'Website Logo', tab: 'appearance', keywords: 'logo brand image' },
   { label: 'Buttons & Link Colors', tab: 'appearance', keywords: 'button link color border underline' },
   { label: 'Site Name', tab: 'site', keywords: 'site brand name identity' },
@@ -153,7 +152,7 @@ const SITE_SEO_FIELDS: (keyof CmsSiteSection)[] = [
   'authorizedOwners',
 ];
 
-// Draft color value, or the light-theme effective default when the field is
+// Draft color value, or the theme's effective default when the field is
 // unset (empty = theme default).
 const draftColorOr = (value: string, fallback: string) =>
   /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
@@ -1019,39 +1018,6 @@ export function OwnerDashboardPage() {
                     </div>
                   </div>
 
-                  {/* Light Canvas Background */}
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="block mono-label text-[var(--ink-primary)]">
-                        Light Mode Canvas Background
-                      </label>
-                      <FieldReset
-                        show={draftAppearance.lightBg !== DEFAULT_APPEARANCE.lightBg}
-                        onReset={() =>
-                          setDraftAppearance((p) => ({ ...p, lightBg: DEFAULT_APPEARANCE.lightBg }))
-                        }
-                        label="Light Mode Canvas Background"
-                      />
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="color"
-                        value={draftAppearance.lightBg}
-                        onChange={(e) => setDraftAppearance((p) => ({ ...p, lightBg: e.target.value }))}
-                        className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
-                      />
-                      <input
-                        type="text"
-                        value={draftAppearance.lightBg}
-                        onChange={(e) => setDraftAppearance((p) => ({ ...p, lightBg: e.target.value }))}
-                        placeholder="#D2D5D9"
-                        className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
-                      />
-                    </div>
-                    <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
-                      Default: #D2D5D9 (Pascal mineral grey paper)
-                    </p>
-                  </div>
 
                 </div>
 
@@ -1088,8 +1054,7 @@ export function OwnerDashboardPage() {
                   </div>
                   <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
                     Primary, secondary and subtle buttons plus body and footer links. Leave a
-                    field empty to keep the theme default — set a color to override it in both
-                    light and dark mode.
+                    field empty to keep the theme default — set a color to override it.
                   </p>
                 </div>
 
@@ -1483,18 +1448,18 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
-              {/* Cloud Background & Texture (TypeSafe-style wash) */}
+              {/* Background & Gradients (canvas bg + cloud wash + texture) */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
                   <div>
                     <div className="flex items-center gap-2">
                       <Cloud className="h-4 w-4 text-[var(--ink-primary)]" />
-                      <h2 className="font-display text-xl font-medium">Cloud Background &amp; Texture</h2>
+                      <h2 className="font-display text-xl font-medium">Background &amp; Gradients</h2>
                     </div>
                     <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                      Soft cloudy wash (like TypeSafe) — hero mein halka, footer mein halka, beech mein
-                      kuch nahi. Gradient band karne par bhi grain hamesha rehta hai; colors aur
-                      intensity sirf gradient on hone par badal sakte ho.
+                      Website ka background color aur soft cloudy wash (like TypeSafe) — hero mein halka,
+                      footer mein halka, beech mein kuch nahi. Gradient band karne par bhi grain hamesha
+                      rehta hai; colors aur intensity sirf gradient on hone par badal sakte ho.
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1523,6 +1488,40 @@ export function OwnerDashboardPage() {
                       label="Gradient On"
                     />
                   </div>
+                </div>
+
+                {/* Canvas Background — bg + gradients in one block */}
+                <div className="space-y-2.5 border-b border-[var(--border-hairline)] pb-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block mono-label text-[var(--ink-primary)]">
+                      Canvas Background
+                    </label>
+                    <FieldReset
+                      show={draftAppearance.lightBg !== DEFAULT_APPEARANCE.lightBg}
+                      onReset={() =>
+                        setDraftAppearance((p) => ({ ...p, lightBg: DEFAULT_APPEARANCE.lightBg }))
+                      }
+                      label="Canvas Background"
+                    />
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      value={draftAppearance.lightBg}
+                      onChange={(e) => setDraftAppearance((p) => ({ ...p, lightBg: e.target.value }))}
+                      className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
+                    />
+                    <input
+                      type="text"
+                      value={draftAppearance.lightBg}
+                      onChange={(e) => setDraftAppearance((p) => ({ ...p, lightBg: e.target.value }))}
+                      placeholder="#D2D5D9"
+                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
+                    />
+                  </div>
+                  <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
+                    Default: #D2D5D9 (Pascal mineral grey paper)
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
@@ -1672,17 +1671,17 @@ export function OwnerDashboardPage() {
 
               {/* Website Logos with Upload & Download */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {/* Dark Ink Logo (shown on light canvas) */}
+                {/* Website Logo (dark ink) */}
                 <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-2 mono-label text-[var(--ink-primary)]">
-                      Light Mode Logo (Dark Ink)
+                      Website Logo
                       <FieldReset
                         show={draftAppearance.logoDark !== DEFAULT_APPEARANCE.logoDark}
                         onReset={() =>
                           setDraftAppearance((p) => ({ ...p, logoDark: DEFAULT_APPEARANCE.logoDark }))
                         }
-                        label="Light Mode Logo"
+                        label="Website Logo"
                       />
                     </span>
                     <div className="flex items-center gap-2">
@@ -1711,7 +1710,7 @@ export function OwnerDashboardPage() {
                     <div className="flex h-16 w-16 shrink-0 items-center justify-center border border-[var(--border-hairline)] bg-[#DADADA] p-2">
                       <img
                         src={draftAppearance.logoDark}
-                        alt="Light mode logo preview"
+                        alt="Logo preview"
                         className="h-10 w-10 object-contain"
                       />
                     </div>
@@ -3952,8 +3951,8 @@ export function OwnerDashboardPage() {
           Rendered through a portal to document.body: the page's route animation
           leaves a transform on the shell, which would trap a fixed overlay
           inside the website width instead of the full screen. Backdrop is the
-          same subtle dark veil as the Work lightbox (bg-black/75 + blur-sm) in
-          BOTH themes — the light-theme white veil read as a weird blue haze. */}
+          same subtle dark veil as the Work lightbox (bg-black/75 + blur-sm) —
+          the white veil read as a weird blue haze. */}
       {confirmRequest &&
         createPortal(
           <div
@@ -4040,7 +4039,7 @@ function FieldInput({
 }
 
 // Color row for Tab 01 appearance controls (same pattern as the mint accent
-// row). Empty value = theme default; the swatch shows the light-theme
+// row). Empty value = theme default; the swatch shows the theme's
 // effective color as a hint until a color is picked.
 function AppearanceColorField({
   label,
