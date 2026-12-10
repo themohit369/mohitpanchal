@@ -10,7 +10,7 @@ import { AudioLines } from 'lucide-react';
  */
 const STORAGE_KEY = 'mp-ambient-sound';
 const SRC = '/sounds/ambient-pad.mp3';
-const VOLUME = 0.12;
+const VOLUME = 0.3;
 
 export function AmbientSound() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
