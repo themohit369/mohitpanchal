@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUp, Coffee, Mail } from 'lucide-react';
+import { ArrowUp, Coffee, HandMetal, Mail } from 'lucide-react';
 import { siteConfig as defaultSiteConfig } from '../data/site';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
@@ -35,12 +35,11 @@ export function Footer() {
     }
   };
 
-  // Coffee cup: plain click opens Buy Me a Coffee; hold Shift and click it
-  // 4 times (within ~2s) to open the dashboard. The link looks like an
-  // ordinary coffee link — nothing in the markup names the dashboard.
-  const handleCoffeeClick = (e: React.MouseEvent) => {
+  // Hand sign (vector): just a showcase — no link, no hover, plain clicks
+  // do nothing. Hold Shift and click it 4 times (within ~2s) to open the
+  // dashboard. Nothing in the markup names the dashboard.
+  const handleHandClick = (e: React.MouseEvent) => {
     if (!e.shiftKey) return;
-    e.preventDefault();
     const now = Date.now();
     const recent = [...vaultTapsRef.current.filter((t) => now - t < 2200), now];
     vaultTapsRef.current = recent;
@@ -196,17 +195,13 @@ export function Footer() {
               Accessibility
             </button>
 
-            <a
-              href="https://buymeacoffee.com/mohitpanchal"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Buy Me a Coffee"
-              title="Buy Me a Coffee"
-              onClick={handleCoffeeClick}
-              className="inline-flex cursor-pointer items-center text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+            <span
+              onClick={handleHandClick}
+              className="inline-flex items-center text-[var(--ink-secondary)]"
+              aria-hidden="true"
             >
-              <Coffee className="h-4 w-4" />
-            </a>
+              <HandMetal className="h-4 w-4" />
+            </span>
 
             <button
               type="button"
