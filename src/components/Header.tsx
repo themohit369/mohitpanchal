@@ -266,7 +266,7 @@ export function Header() {
             >
               <span>Inspect mode</span>
               <span
-                className={`relative inline-flex h-3.5 w-6 items-center border transition-colors ${
+                className={`relative inline-flex h-4 w-7 items-center rounded-full border transition-colors ${
                   inspectMode
                     ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)]'
                     : 'border-[var(--border-strong)] bg-transparent'
@@ -274,9 +274,9 @@ export function Header() {
                 aria-hidden="true"
               >
                 <span
-                  className={`block h-2 w-2 transition-transform ${
+                  className={`block h-2.5 w-2.5 rounded-full transition-transform ${
                     inspectMode
-                      ? 'translate-x-3 bg-[var(--bg-canvas)]'
+                      ? 'translate-x-4 bg-[var(--bg-canvas)]'
                       : 'translate-x-0.5 bg-[var(--ink-primary)]'
                   }`}
                 />
@@ -290,7 +290,7 @@ export function Header() {
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-              className="hidden h-9 w-9 cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] md:inline-flex"
+              className="hidden cursor-pointer items-center justify-center text-[var(--ink-primary)] transition-opacity hover:opacity-70 md:inline-flex"
             >
               {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>

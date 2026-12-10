@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Ambient sound for the portfolio — plays the pad loop file
- * (public/sounds/ambient-pad.mp3, the rendered Cmaj9 pad).
- * On by default, low volume, remembered across refreshes, starts on the
- * first click/keypress (browsers block sound until a user gesture), and a
- * wave toggle in the header to switch it off manually.
+ * (public/sounds/ambient-pad.mp3). OFF by default and never auto-loaded:
+ * the file stays in the site but is only fetched when the user taps the
+ * wave toggle in the header. Low volume, pauses while the tab is hidden,
+ * resumes when visible again if it was on.
  */
 const STORAGE_KEY = 'mp-ambient-sound';
 const SRC = '/sounds/ambient-pad.mp3';
@@ -13,14 +13,8 @@ const VOLUME = 0.12;
 
 export function AmbientSound() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [enabled, setEnabled] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    try {
-      return window.localStorage.getItem(STORAGE_KEY) !== 'off';
-    } catch {
-      return true;
-    }
-  });
+  // Always off on load — the sound must never auto-load or auto-play.
+  const [enabled, setEnabled] = useState<boolean>(false);
   const [playing, setPlaying] = useState(false);
   const enabledRef = useRef(enabled);
 
@@ -36,23 +30,10 @@ export function AmbientSound() {
       .play()
       .then(() => setPlaying(true))
       .catch(() => {
-        // Not allowed yet (no user gesture) — the first-click listener retries.
+        // Play is only attempted from the toggle (a user gesture), so this
+        // should rarely fail; the next toggle tap retries.
       });
   }, []);
-
-  // Auto-start: try at once, and again on the first click/keypress —
-  // browsers block sound until a user gesture, so the first interaction
-  // is what actually starts it.
-  useEffect(() => {
-    if (!enabled) return;
-    tryPlay();
-    window.addEventListener('pointerdown', tryPlay, { once: true });
-    window.addEventListener('keydown', tryPlay, { once: true });
-    return () => {
-      window.removeEventListener('pointerdown', tryPlay);
-      window.removeEventListener('keydown', tryPlay);
-    };
-  }, [enabled, tryPlay]);
 
   // Pause while the tab is hidden, resume when visible again.
   useEffect(() => {
@@ -73,6 +54,9 @@ export function AmbientSound() {
   const toggle = () => {
     const next = !enabled;
     setEnabled(next);
+    // Sync the ref immediately: tryPlay reads it, and the effect that syncs
+    // it runs after render — too late for this tap.
+    enabledRef.current = next;
     try {
       window.localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off');
     } catch {
@@ -93,7 +77,7 @@ export function AmbientSound() {
         ref={audioRef}
         src={SRC}
         loop
-        preload="auto"
+        preload="none"
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
@@ -102,7 +86,7 @@ export function AmbientSound() {
         onClick={toggle}
         aria-label={enabled ? 'Turn ambient sound off' : 'Turn ambient sound on'}
         title={enabled ? 'Ambient sound on — click to mute' : 'Ambient sound off — click to play'}
-        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
+        className="inline-flex cursor-pointer items-center justify-center text-[var(--ink-primary)] transition-opacity hover:opacity-70"
       >
         <span
           className={`block h-4 w-4 overflow-hidden ${playing ? '' : 'opacity-40'}`}
