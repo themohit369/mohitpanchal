@@ -78,13 +78,6 @@ const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] 
   { label: 'Dark Mode Canvas Background', tab: 'appearance', keywords: 'background dark canvas color' },
   { label: 'Website Logo', tab: 'appearance', keywords: 'logo brand image' },
   { label: 'Buttons & Link Colors', tab: 'appearance', keywords: 'button link color border underline' },
-  { label: 'Marquee Band', tab: 'appearance', keywords: 'marquee scrolling band text font weight size speed background color' },
-  { label: 'Marquee Font', tab: 'appearance', keywords: 'marquee font' },
-  { label: 'Marquee Font Weight', tab: 'appearance', keywords: 'marquee font weight bold medium' },
-  { label: 'Marquee Font Size', tab: 'appearance', keywords: 'marquee font size px' },
-  { label: 'Marquee Speed', tab: 'appearance', keywords: 'marquee speed normal hover px' },
-  { label: 'Work Marquee Text', tab: 'site', keywords: 'marquee work text scrolling' },
-  { label: 'Contact Marquee Text', tab: 'site', keywords: 'marquee contact text scrolling' },
   { label: 'Site Name', tab: 'site', keywords: 'site brand name identity' },
   { label: 'Email Address', tab: 'site', keywords: 'email mailto contact' },
   { label: 'Hero Headline', tab: 'site', keywords: 'hero headline title' },
@@ -1544,126 +1537,6 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
-              {/* Marquee Band — font, weight, size, speed, background & text colors (light + dark) */}
-              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
-                <div className="border-b border-[var(--border-hairline)] pb-4">
-                  <h2 className="font-display text-xl font-medium">Marquee Band</h2>
-                  <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                    Controls the scrolling text band on the homepage (above Selected Work) and the
-                    footer contact band. Speed is in pixels per second. Leave a color empty to keep
-                    the theme default; set a color to override it in that mode only. Font size 0
-                    keeps the original responsive size.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                  <div className="space-y-2.5">
-                    <label className="block mono-label text-[var(--ink-primary)]">Marquee Font</label>
-                    <div className="mt-2.5">
-                      <FontPicker
-                        value={draftAppearance.marquee.font}
-                        onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, font: v } }))}
-                        placeholder="Display font (default)"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2.5">
-                    <label className="block mono-label text-[var(--ink-primary)]">Font Weight</label>
-                    <select
-                      value={draftAppearance.marquee.weight}
-                      onChange={(e) =>
-                        setDraftAppearance((prev) => ({
-                          ...prev,
-                          marquee: { ...prev.marquee, weight: Number(e.target.value) || 500 },
-                        }))
-                      }
-                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[13px] text-[var(--ink-primary)]"
-                    >
-                      <option value={300}>Light · 300</option>
-                      <option value={400}>Regular · 400</option>
-                      <option value={500}>Medium · 500</option>
-                      <option value={600}>Semibold · 600</option>
-                      <option value={700}>Bold · 700</option>
-                    </select>
-                  </div>
-                  <div className="space-y-2.5">
-                    <label className="block mono-label text-[var(--ink-primary)]">Font Size (px · 0 = original)</label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={200}
-                      value={draftAppearance.marquee.sizePx}
-                      onChange={(e) =>
-                        setDraftAppearance((prev) => ({
-                          ...prev,
-                          marquee: { ...prev.marquee, sizePx: Math.max(0, Number(e.target.value) || 0) },
-                        }))
-                      }
-                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <div className="space-y-2.5">
-                    <label className="block mono-label text-[var(--ink-primary)]">Normal Speed (px / sec)</label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={400}
-                      value={draftAppearance.marquee.baseSpeedPx}
-                      onChange={(e) =>
-                        setDraftAppearance((prev) => ({
-                          ...prev,
-                          marquee: { ...prev.marquee, baseSpeedPx: Math.max(0, Number(e.target.value) || 0) },
-                        }))
-                      }
-                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
-                    />
-                  </div>
-                  <div className="space-y-2.5">
-                    <label className="block mono-label text-[var(--ink-primary)]">Hover Speed (px / sec)</label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={400}
-                      value={draftAppearance.marquee.hoverSpeedPx}
-                      onChange={(e) =>
-                        setDraftAppearance((prev) => ({
-                          ...prev,
-                          marquee: { ...prev.marquee, hoverSpeedPx: Math.max(0, Number(e.target.value) || 0) },
-                        }))
-                      }
-                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                  <AppearanceColorField
-                    label="Background · Light"
-                    value={draftAppearance.marquee.bgLight}
-                    onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, bgLight: v } }))}
-                    placeholder="Theme default"
-                  />
-                  <AppearanceColorField
-                    label="Background · Dark"
-                    value={draftAppearance.marquee.bgDark}
-                    onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, bgDark: v } }))}
-                    placeholder="Theme default"
-                  />
-                  <AppearanceColorField
-                    label="Text · Light"
-                    value={draftAppearance.marquee.textLight}
-                    onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, textLight: v } }))}
-                    placeholder="Theme default"
-                  />
-                  <AppearanceColorField
-                    label="Text · Dark"
-                    value={draftAppearance.marquee.textDark}
-                    onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, textDark: v } }))}
-                    placeholder="Theme default"
-                  />
-                </div>
-              </div>
-
               <SectionActionBar
                 saving={savingSection === 'appearance'}
                 hasOverride={existsOnServer.appearance}
@@ -1996,26 +1869,6 @@ export function OwnerDashboardPage() {
                       setDraftSite((s) => ({
                         ...s,
                         homeCopy: { ...s.homeCopy, contactCta: v },
-                      }))
-                    }
-                  />
-                  <FieldInput
-                    label="Work Marquee Text"
-                    value={draftSite.homeCopy.workMarquee}
-                    onChange={(v) =>
-                      setDraftSite((s) => ({
-                        ...s,
-                        homeCopy: { ...s.homeCopy, workMarquee: v },
-                      }))
-                    }
-                  />
-                  <FieldInput
-                    label="Contact Marquee Text"
-                    value={draftSite.homeCopy.contactMarquee}
-                    onChange={(v) =>
-                      setDraftSite((s) => ({
-                        ...s,
-                        homeCopy: { ...s.homeCopy, contactMarquee: v },
                       }))
                     }
                   />

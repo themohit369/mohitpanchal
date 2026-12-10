@@ -92,21 +92,6 @@ export interface CmsAppearance {
   footerLinkColor: string;
   footerLinkHover: string;
   footerLinkUnderline: boolean;
-  // Marquee band (homepage work marquee + footer contact marquee).
-  // font: empty = display font. weight: 500 = original. sizePx: 0 = original
-  // responsive clamp. Colors: empty = theme token (no override).
-  // Speeds are px per second; hover speed applies while the pointer is over it.
-  marquee: {
-    font: string;
-    weight: number;
-    sizePx: number;
-    baseSpeedPx: number;
-    hoverSpeedPx: number;
-    bgLight: string;
-    bgDark: string;
-    textLight: string;
-    textDark: string;
-  };
 }
 
 export interface CmsSiteSection {
@@ -182,17 +167,6 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   footerLinkColor: '',
   footerLinkHover: '',
   footerLinkUnderline: true,
-  marquee: {
-    font: '',
-    weight: 500,
-    sizePx: 0,
-    baseSpeedPx: 68,
-    hoverSpeedPx: 16,
-    bgLight: '',
-    bgDark: '',
-    textLight: '',
-    textDark: '',
-  },
 };
 
 export const DEFAULT_SITE_SECTION: CmsSiteSection = {
@@ -287,12 +261,6 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   };
 
   root.style.setProperty('--font-display', formatStack(appearance.displayFont, '"Google Sans", system-ui, sans-serif'));
-  root.style.setProperty(
-    '--font-marquee',
-    appearance.marquee.font.trim()
-      ? formatStack(appearance.marquee.font, '"Google Sans", system-ui, sans-serif')
-      : 'var(--font-display)'
-  );
   root.style.setProperty('--font-sans', formatStack(appearance.bodyFont, '"Google Sans", system-ui, sans-serif'));
   root.style.setProperty(
     '--font-mono',
@@ -305,7 +273,7 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   root.classList.toggle('mono-uppercase', appearance.monoUppercase === true);
 
   // Inject Google Fonts stylesheet for custom or preset families
-  const familiesToLoad = [appearance.displayFont, appearance.bodyFont, appearance.monoFont, appearance.marquee.font]
+  const familiesToLoad = [appearance.displayFont, appearance.bodyFont, appearance.monoFont]
     .map((f) => f.trim())
     .filter((f) => f.length > 0 && !SYSTEM_FONTS.has(f.toLowerCase()));
 
@@ -363,12 +331,6 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     !on
       ? `      ${name}: transparent;\n`
       : btnVar(name, color) || `      ${name}: var(${fallback});\n`;
-  const marqueeLightVars =
-    btnVar('--marquee-bg', appearance.marquee.bgLight) +
-    btnVar('--marquee-text', appearance.marquee.textLight);
-  const marqueeDarkVars =
-    btnVar('--marquee-bg', appearance.marquee.bgDark) +
-    btnVar('--marquee-text', appearance.marquee.textDark);
   const btnVars =
     btnVar('--btn-primary-bg', appearance.primaryBtnBg) +
     btnVar('--btn-primary-hover', appearance.primaryBtnHover) +
@@ -401,12 +363,12 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
       --bg-canvas: ${lightBg};
       --mint: ${mint};
       --accent: ${mint};
-${btnVars}${marqueeLightVars}    }
+${btnVars}    }
     .dark {
       --bg-canvas: ${darkBg};
       --mint: ${mint};
       --accent: ${mint};
-${btnVars}${marqueeDarkVars}    }
+${btnVars}    }
   `;
 
   const isDark = root.classList.contains('dark');
@@ -532,17 +494,6 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     footerLinkColor: String(data.footerLinkColor || ''),
     footerLinkHover: String(data.footerLinkHover || ''),
     footerLinkUnderline: data.footerLinkUnderline === undefined ? true : Boolean(data.footerLinkUnderline),
-    marquee: {
-      font: String((data.marquee as Record<string, unknown>)?.font || ''),
-      weight: Number((data.marquee as Record<string, unknown>)?.weight || 500),
-      sizePx: Number((data.marquee as Record<string, unknown>)?.sizePx || 0),
-      baseSpeedPx: Number((data.marquee as Record<string, unknown>)?.baseSpeedPx || 68),
-      hoverSpeedPx: Number((data.marquee as Record<string, unknown>)?.hoverSpeedPx || 16),
-      bgLight: String((data.marquee as Record<string, unknown>)?.bgLight || ''),
-      bgDark: String((data.marquee as Record<string, unknown>)?.bgDark || ''),
-      textLight: String((data.marquee as Record<string, unknown>)?.textLight || ''),
-      textDark: String((data.marquee as Record<string, unknown>)?.textDark || ''),
-    },
   };
 }
 

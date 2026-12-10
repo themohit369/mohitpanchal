@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { useCmsContent } from '../hooks/useCmsContent';
 import { usePortfolioState } from '../hooks/usePortfolioState';
 
 interface MarqueeBandProps {
@@ -24,15 +23,6 @@ export function MarqueeBand({
   hoverSpeedPx = 16,
 }: MarqueeBandProps) {
   const { wcag } = usePortfolioState();
-  const { appearance } = useCmsContent();
-  // Marquee settings are CMS-controlled (Vault Tab 01). Props are the
-  // fallback when the CMS has no value stored. Defaults match the original
-  // marquee exactly (display font, weight 500, responsive clamp size).
-  const mq = appearance.marquee;
-  const effBaseSpeed = mq.baseSpeedPx > 0 ? mq.baseSpeedPx : baseSpeedPx;
-  const effHoverSpeed = mq.hoverSpeedPx >= 0 ? mq.hoverSpeedPx : hoverSpeedPx;
-  const effWeight = mq.weight > 0 ? mq.weight : 500;
-  const effSizePx = mq.sizePx > 0 ? mq.sizePx : 0;
   const trackRef = useRef<HTMLDivElement | null>(null);
   const halfRef = useRef<HTMLDivElement | null>(null);
   const hoveredRef = useRef(false);
@@ -50,13 +40,13 @@ export function MarqueeBand({
     let rafId = 0;
     let lastTime = performance.now();
     let offset = 0;
-    let currentSpeed = hoveredRef.current ? effHoverSpeed : effBaseSpeed;
+    let currentSpeed = hoveredRef.current ? hoverSpeedPx : baseSpeedPx;
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
 
-      const targetSpeed = hoveredRef.current ? effHoverSpeed : effBaseSpeed;
+      const targetSpeed = hoveredRef.current ? hoverSpeedPx : baseSpeedPx;
       // Frame-rate independent smooth exponential deceleration/acceleration on hover
       const blend = 1 - Math.exp(-dt * 5.5);
       currentSpeed += (targetSpeed - currentSpeed) * blend;
@@ -74,7 +64,7 @@ export function MarqueeBand({
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, [wcag.reducedMotion, effBaseSpeed, effHoverSpeed]);
+  }, [wcag.reducedMotion, baseSpeedPx, hoverSpeedPx]);
 
   const items = Array.from({ length: repeatCount });
 
@@ -84,14 +74,7 @@ export function MarqueeBand({
       <div ref={halfRef} className="flex shrink-0 items-center gap-8 pr-8">
         {items.map((_, idx) => (
           <span key={`a-${idx}`} className="inline-flex shrink-0 items-center gap-8">
-            <span
-              className="text-[clamp(2rem,4.8vw,4.5rem)] leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--marquee-text,var(--ink-primary))]"
-              style={{
-                fontFamily: 'var(--font-marquee, var(--font-display))',
-                fontWeight: effWeight,
-                ...(effSizePx > 0 ? { fontSize: `${effSizePx}px` } : {}),
-              }}
-            >
+            <span className="font-display text-[clamp(2rem,4.8vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--ink-primary)]">
               {text}
             </span>
             <span className="mono-label text-[var(--ink-tertiary)]">{separator}</span>
@@ -103,14 +86,7 @@ export function MarqueeBand({
       <div className="flex shrink-0 items-center gap-8 pr-8" aria-hidden="true">
         {items.map((_, idx) => (
           <span key={`b-${idx}`} className="inline-flex shrink-0 items-center gap-8">
-            <span
-              className="text-[clamp(2rem,4.8vw,4.5rem)] leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--marquee-text,var(--ink-primary))]"
-              style={{
-                fontFamily: 'var(--font-marquee, var(--font-display))',
-                fontWeight: effWeight,
-                ...(effSizePx > 0 ? { fontSize: `${effSizePx}px` } : {}),
-              }}
-            >
+            <span className="font-display text-[clamp(2rem,4.8vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.035em] whitespace-nowrap text-[var(--ink-primary)]">
               {text}
             </span>
             <span className="mono-label text-[var(--ink-tertiary)]">{separator}</span>
@@ -135,7 +111,7 @@ export function MarqueeBand({
         href={href}
         aria-label={ariaLabel || text}
         {...sharedProps}
-        className={`marquee-host block overflow-hidden border-b border-[var(--border-hairline)] py-6 text-[var(--ink-primary)] transition-colors duration-300 select-none ${className}`} style={{ background: 'var(--marquee-bg, transparent)' }}
+        className={`marquee-host block overflow-hidden border-b border-[var(--border-hairline)] py-6 text-[var(--ink-primary)] transition-colors duration-300 select-none hover:bg-[var(--bg-surface)] ${className}`}
       >
         {innerTrack}
       </a>
@@ -145,7 +121,7 @@ export function MarqueeBand({
   return (
     <div
       {...sharedProps}
-      className={`marquee-host overflow-hidden border-y border-[var(--border-hairline)] py-6 text-[var(--ink-primary)] transition-colors duration-300 select-none ${className}`} style={{ background: 'var(--marquee-bg, transparent)' }}
+      className={`marquee-host overflow-hidden border-y border-[var(--border-hairline)] py-6 text-[var(--ink-primary)] transition-colors duration-300 select-none hover:bg-[var(--bg-elevated)]/60 ${className}`}
       aria-hidden="true"
     >
       {innerTrack}
