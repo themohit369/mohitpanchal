@@ -8,7 +8,6 @@ import {
 } from '../data/atomicDesign';
 import { useSeoHead } from '../hooks/usePortfolioState';
 import { RevealLines } from '../components/Reveal';
-import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ChamferButton } from '../components/ChamferButton';
 
 export function AtomicDesignPage() {
@@ -26,8 +25,6 @@ export function AtomicDesignPage() {
   return (
     <div className="animate-mp-route py-12 sm:py-16">
       <div className="site-shell">
-        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Atomic Design' }]} />
-
         {/* Top bar — same pattern as Laws of UX */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
           <span className="mono-label text-[var(--ink-primary)]">/07 · Atomic Design</span>

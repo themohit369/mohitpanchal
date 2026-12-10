@@ -3,7 +3,6 @@ import { ArrowUpRight, CheckCircle2, RotateCcw, Search } from 'lucide-react';
 import { UxLawCategoryId, uxLawCategories, uxLawsData } from '../data/lawsOfUx';
 import { useSeoHead } from '../hooks/usePortfolioState';
 import { RevealLines } from '../components/Reveal';
-import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ChamferButton } from '../components/ChamferButton';
 import { LawInteractiveDemo } from '../components/LawsInteractiveDemos';
 
@@ -247,8 +246,6 @@ export function LawsOfUxPage() {
   return (
     <div className="animate-mp-route py-12 sm:py-16">
       <div className="site-shell">
-        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Laws of UX' }]} />
-
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
           <span className="mono-label text-[var(--ink-primary)]">/06 · Laws of UX</span>
           <span className="mono-label text-[var(--ink-secondary)]">

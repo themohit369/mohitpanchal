@@ -6,7 +6,7 @@ import { usePortfolioState } from '../hooks/usePortfolioState';
 import { AmbientSound } from './AmbientSound';
 import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
 
-type NavKey = 'start' | 'work' | 'about' | 'stack' | 'resume' | 'contact';
+type NavKey = 'start' | 'work' | 'about' | 'stack' | 'laws' | 'atomic' | 'resume' | 'contact';
 
 export function Header() {
   const { pathname } = useLocation();
@@ -56,6 +56,14 @@ export function Header() {
       }
       if (pathname.startsWith('/about')) {
         setActiveSection('about');
+        return;
+      }
+      if (pathname.startsWith('/laws-of-ux')) {
+        setActiveSection('laws');
+        return;
+      }
+      if (pathname.startsWith('/atomic-design')) {
+        setActiveSection('atomic');
         return;
       }
       if (pathname.startsWith('/resume')) {
@@ -118,6 +126,8 @@ export function Header() {
     { key: 'work', label: 'Work', href: '/work', sectionId: pathname === '/' ? 'selected-work' : undefined },
     { key: 'about', label: 'About', href: '/about', sectionId: pathname === '/' ? 'about-teaser' : undefined },
     { key: 'stack', label: 'Tech Stack', href: '/#tech-stack', sectionId: pathname === '/' ? 'tech-stack' : undefined },
+    { key: 'laws', label: 'Laws of UX', href: '/laws-of-ux' },
+    { key: 'atomic', label: 'Atomic Design', href: '/atomic-design' },
     { key: 'contact', label: 'Contact', href: '#contact', sectionId: 'contact' },
   ];
 
@@ -126,6 +136,8 @@ export function Header() {
     { key: 'work', label: 'WORK', href: '/work', sectionId: pathname === '/' ? 'selected-work' : undefined },
     { key: 'about', label: 'ABOUT', href: '/about', sectionId: pathname === '/' ? 'about-teaser' : undefined },
     { key: 'stack', label: 'TECH STACK', href: '/#tech-stack', sectionId: pathname === '/' ? 'tech-stack' : undefined },
+    { key: 'laws', label: 'LAWS OF UX', href: '/laws-of-ux' },
+    { key: 'atomic', label: 'ATOMIC DESIGN', href: '/atomic-design' },
     { key: 'resume', label: 'RESUME', href: '/resume' },
     { key: 'contact', label: 'CONTACT', href: '#contact', sectionId: 'contact' },
   ];
