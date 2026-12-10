@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Menu, Moon, Sun, X } from 'lucide-react';
+import { ChevronLeft, Menu, X } from 'lucide-react';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { usePortfolioState } from '../hooks/usePortfolioState';
 import { AmbientSound } from './AmbientSound';
@@ -46,8 +46,6 @@ export function Header() {
   const navigate = useNavigate();
   const { appearance, site } = useCmsContent();
   const {
-    theme,
-    toggleTheme,
     inspectMode,
     toggleInspectMode,
     scrollToTarget,
@@ -211,7 +209,8 @@ export function Header() {
       : [{ key: 'resume' as NavKey, label: 'RESUME', href: '/resume', sectionId: undefined }]),
   ];
 
-  const logoSrc = theme === 'dark' ? appearance.logoLight : appearance.logoDark;
+  // Light-only site: always the dark-ink logo (shown on the light canvas).
+  const logoSrc = appearance.logoDark;
 
   const handleLogoInteraction = (e: React.MouseEvent) => {
     if (e.shiftKey) {
@@ -335,16 +334,6 @@ export function Header() {
 
             <AmbientSound />
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-              className="hidden cursor-pointer items-center justify-center text-[var(--ink-primary)] transition-opacity hover:opacity-70 md:inline-flex"
-            >
-              {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            </button>
-
             {/* Reference-style beveled mobile menu toggle button */}
             <button
               type="button"
@@ -398,35 +387,6 @@ export function Header() {
                 );
               })}
             </nav>
-
-            {/* Settings — theme lives here on mobile */}
-            <div className="border-t border-[var(--border-hairline)]">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="flex w-full cursor-pointer items-center justify-between px-6 py-4 text-left transition-colors hover:bg-[var(--bg-surface-hover)]"
-              >
-                <span className="flex items-center gap-3 font-mono-tabular text-[13px] tracking-[0.14em] uppercase text-[var(--ink-secondary)]">
-                  {theme === 'dark' ? (
-                    <Sun className="h-4 w-4 text-[var(--ink-primary)]" aria-hidden="true" />
-                  ) : (
-                    <Moon className="h-4 w-4 text-[var(--ink-primary)]" aria-hidden="true" />
-                  )}
-                  {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="relative h-5 w-9 shrink-0 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)]"
-                >
-                  <span
-                    className={`absolute top-1 h-3 w-3 rounded-full bg-[var(--ink-primary)] transition-all ${
-                      theme === 'dark' ? 'right-1' : 'left-1'
-                    }`}
-                  />
-                </span>
-              </button>
-            </div>
           </div>
         </div>
       )}

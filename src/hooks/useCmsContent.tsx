@@ -91,6 +91,18 @@ export interface CmsAppearance {
   footerLinkColor: string;
   footerLinkHover: string;
   footerLinkUnderline: boolean;
+  // Cloud background (TypeSafe-style soft cloudy wash + grain) — shown only
+  // in the hero and the footer, never in the middle sections. Colours are
+  // dashboard-editable; opacity is 0–100 (subtle by default).
+  cloudBackground: {
+    enabled: boolean;
+    color1: string;
+    color2: string;
+    color3: string;
+    opacity: number;
+    grain: boolean;
+    grainOpacity: number;
+  };
 }
 
 export interface CmsSiteSection {
@@ -166,6 +178,15 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   footerLinkColor: '',
   footerLinkHover: '',
   footerLinkUnderline: true,
+  cloudBackground: {
+    enabled: true,
+    color1: '#A8E6CF',
+    color2: '#C6C9F2',
+    color3: '#AED9E8',
+    opacity: 50,
+    grain: true,
+    grainOpacity: 35,
+  },
 };
 
 export const DEFAULT_SITE_SECTION: CmsSiteSection = {
@@ -270,6 +291,19 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
 
   // Mono labels in capitals when the dashboard toggle is on.
   root.classList.toggle('mono-uppercase', appearance.monoUppercase === true);
+
+  // Cloud background (TypeSafe-style cloudy wash) — colours / intensity are
+  // dashboard-editable; the component reads these variables.
+  const cb = appearance.cloudBackground || DEFAULT_APPEARANCE.cloudBackground;
+  const hex = (v: string, fallback: string) =>
+    /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback;
+  root.style.setProperty('--cloud-c1', hex(cb.color1, '#A8E6CF'));
+  root.style.setProperty('--cloud-c2', hex(cb.color2, '#C6C9F2'));
+  root.style.setProperty('--cloud-c3', hex(cb.color3, '#AED9E8'));
+  root.style.setProperty('--cloud-opacity', String(Math.max(0, Math.min(100, cb.opacity)) / 100));
+  root.style.setProperty('--cloud-grain-opacity', String(Math.max(0, Math.min(100, cb.grainOpacity)) / 100));
+  root.classList.toggle('cloud-bg-on', cb.enabled === true);
+  root.classList.toggle('cloud-grain-on', cb.grain === true);
 
   // Inject Google Fonts stylesheet for custom or preset families
   const familiesToLoad = [appearance.displayFont, appearance.bodyFont, appearance.monoFont]
@@ -493,6 +527,23 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     footerLinkColor: String(data.footerLinkColor || ''),
     footerLinkHover: String(data.footerLinkHover || ''),
     footerLinkUnderline: data.footerLinkUnderline === undefined ? true : Boolean(data.footerLinkUnderline),
+    cloudBackground: (() => {
+      const raw = (data.cloudBackground || {}) as Record<string, unknown>;
+      const d = DEFAULT_APPEARANCE.cloudBackground;
+      const num = (v: unknown, fallback: number) => {
+        const n = typeof v === 'number' ? v : Number(v);
+        return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : fallback;
+      };
+      return {
+        enabled: raw.enabled === undefined ? d.enabled : Boolean(raw.enabled),
+        color1: String(raw.color1 || d.color1),
+        color2: String(raw.color2 || d.color2),
+        color3: String(raw.color3 || d.color3),
+        opacity: num(raw.opacity, d.opacity),
+        grain: raw.grain === undefined ? d.grain : Boolean(raw.grain),
+        grainOpacity: num(raw.grainOpacity, d.grainOpacity),
+      };
+    })(),
   };
 }
 

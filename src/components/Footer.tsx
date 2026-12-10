@@ -7,6 +7,7 @@ import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
 import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
 import { formatUtcLabel } from '../lib/timezone';
 import { ChamferButton } from './ChamferButton';
+import CloudBackground from './CloudBackground';
 
 export function Footer() {
   const { site } = useCmsContent();
@@ -49,9 +50,10 @@ export function Footer() {
   };
 
   return (
-    <footer id="contact" className="mt-16 border-t border-[var(--border-hairline)]">
+    <footer id="contact" className="relative mt-16 overflow-hidden border-t border-[var(--border-hairline)]">
+      <CloudBackground variant="footer" />
       {/* Main Contact & Location Grid */}
-      <div className="site-shell py-14 sm:py-20">
+      <div className="site-shell relative py-14 sm:py-20">
         <div className="site-grid gap-y-12">
           {/* Left column: Location + Email (quiet copy line) */}
           <div className="col-span-4 space-y-10 sm:col-span-8 lg:col-span-4">

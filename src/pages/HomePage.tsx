@@ -11,6 +11,7 @@ import { TechStackSection } from '../components/TechStackSection';
 import { TestimonialsCarousel } from '../components/TestimonialsCarousel';
 import { ToolsStack } from '../components/ToolsStack';
 import { ResponsiveImage } from '../components/ResponsiveImage';
+import CloudBackground from '../components/CloudBackground';
 
 export function HomePage() {
   const { scrollToTarget } = usePortfolioState();
@@ -35,8 +36,9 @@ export function HomePage() {
     hero: (
       <>
       {/* 1. HERO */}
-      <section className="pt-8 pb-14 sm:pt-14 sm:pb-20">
-        <div className="site-shell">
+      <section className="relative pt-8 pb-14 sm:pt-14 sm:pb-20">
+        <CloudBackground variant="hero" />
+        <div className="site-shell relative">
           {/* Eyebrow + Availability */}
           <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
             <span className="mono-label text-[var(--ink-primary)]" data-spec="hero-eyebrow">

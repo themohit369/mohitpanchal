@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import Lenis from 'lenis';
 import { siteConfig } from '../data/site';
 
-export type ThemeMode = 'light' | 'dark';
 export type TextScale = 'default' | 'large' | 'xlarge';
 export type WorkViewMode = 'grid' | 'list';
 
@@ -21,9 +20,6 @@ const DEFAULT_WCAG: WcagPrefs = {
 };
 
 interface PortfolioContextValue {
-  theme: ThemeMode;
-  toggleTheme: () => void;
-  setTheme: (theme: ThemeMode) => void;
   inspectMode: boolean;
   toggleInspectMode: () => void;
   setInspectMode: (next: boolean) => void;
@@ -43,14 +39,6 @@ interface PortfolioContextValue {
 }
 
 const PortfolioContext = createContext<PortfolioContextValue | null>(null);
-
-function readInitialTheme(): ThemeMode {
-  try {
-    return localStorage.getItem('mp-theme') === 'dark' ? 'dark' : 'light';
-  } catch {
-    return 'light';
-  }
-}
 
 function readInitialInspect(): boolean {
   try {
@@ -97,7 +85,6 @@ function readInitialViewMode(): WorkViewMode {
 }
 
 export function PortfolioProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>(readInitialTheme);
   const [inspectMode, setInspectState] = useState<boolean>(readInitialInspect);
   const [wcag, setWcagState] = useState<WcagPrefs>(readInitialWcag);
   const [a11yOpen, setA11yOpen] = useState(false);
@@ -106,27 +93,6 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
-
-  const setTheme = useCallback((next: ThemeMode) => {
-    setThemeState(next);
-    try {
-      localStorage.setItem('mp-theme', next);
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem('mp-theme', next);
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
 
   const setInspectMode = useCallback((next: boolean) => {
     setInspectState(next);
@@ -231,20 +197,6 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
-  // Sync theme to documentElement
-  useEffect(() => {
-    const root = document.documentElement;
-    const isDark = theme === 'dark';
-    root.classList.toggle('dark', isDark);
-    root.setAttribute('data-theme', theme);
-    root.style.backgroundColor = '';
-    root.style.colorScheme = theme;
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#0D0E11' : '#D2D5D9');
-    }
-  }, [theme]);
-
   // Sync inspectMode class
   useEffect(() => {
     document.documentElement.classList.toggle('is-inspect', inspectMode);
@@ -336,19 +288,47 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
 
   const scrollToTarget = useCallback(
     (target: string | number | HTMLElement, offset = 0) => {
-      if (wcag.reducedMotion || !lenisRef.current) {
+      const scrollNative = () => {
         if (typeof target === 'number') {
           window.scrollTo({ top: target, behavior: 'auto' });
-        } else if (typeof target === 'string') {
-          const el = document.querySelector(target);
+        } else {
+          const el = typeof target === 'string' ? document.querySelector(target) : target;
           if (el) {
             const top = el.getBoundingClientRect().top + window.scrollY + offset;
             window.scrollTo({ top, behavior: 'auto' });
           }
-        } else {
-          const top = target.getBoundingClientRect().top + window.scrollY + offset;
-          window.scrollTo({ top, behavior: 'auto' });
         }
+      };
+      if (wcag.reducedMotion || !lenisRef.current) {
+        scrollNative();
+        return;
+      }
+
+      // Lenis silently drops scrollTo while stopped/locked (e.g. the mobile
+      // menu just closed and the scroll lock hasn't released yet), and a
+      // native jump fired while overflow:hidden is still set gets dropped
+      // too — so a fixed delay is just a guess. Instead, wait (via rAF)
+      // until Lenis is actually running again, then scroll through Lenis.
+      // If it never restarts (shouldn't happen), fall back to a native jump.
+      if (lenisRef.current.isStopped || lenisRef.current.isLocked) {
+        const startedAt = performance.now();
+        const tick = () => {
+          const lenis = lenisRef.current;
+          if (!lenis) {
+            scrollNative();
+            return;
+          }
+          if (!lenis.isStopped && !lenis.isLocked) {
+            lenis.scrollTo(target, { offset });
+            return;
+          }
+          if (performance.now() - startedAt > 500) {
+            scrollNative();
+            return;
+          }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
         return;
       }
 
@@ -359,9 +339,6 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<PortfolioContextValue>(
     () => ({
-      theme,
-      toggleTheme,
-      setTheme,
       inspectMode,
       toggleInspectMode,
       setInspectMode,
@@ -380,9 +357,6 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       copyText,
     }),
     [
-      theme,
-      toggleTheme,
-      setTheme,
       inspectMode,
       toggleInspectMode,
       setInspectMode,

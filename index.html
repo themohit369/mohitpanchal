@@ -15,6 +15,32 @@
     <meta name="author" content="Mohit Panchal" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#D2D5D9" />
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          // Light-only site: fix the browser chrome colour to the light canvas.
+          root.style.colorScheme = 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#D2D5D9');
+          // Reveal the page only once fonts are ready, so the entrance
+          // animation plays in the real font instead of mid-swap. The
+          // timeout is a safety net: the page never stays hidden.
+          var done = function () {
+            root.classList.add('fonts-ready');
+          };
+          if (document.fonts && document.fonts.ready) {
+            var t = setTimeout(done, 1000);
+            document.fonts.ready.then(function () {
+              clearTimeout(t);
+              done();
+            });
+          } else {
+            done();
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="canonical" href="https://mohitpanchal.vercel.app/" />
     <link rel="alternate" hreflang="en" href="https://mohitpanchal.vercel.app/" />
     <link rel="alternate" hreflang="x-default" href="https://mohitpanchal.vercel.app/" />
@@ -72,19 +98,15 @@
     />
     <meta name="twitter:image" content="/images/og-image.webp" />
 
-    <!-- Anti-Flash Dual-Theme (Light #D2D5D9 / Low-Carbon OLED Dark) & Accessibility Init -->
+    <!-- Accessibility Init (light-only site) -->
     <script>
       (function () {
         try {
           var root = document.documentElement;
-          var savedTheme = localStorage.getItem('mp-theme');
-          var isDark = savedTheme === 'dark';
-          root.classList.toggle('dark', isDark);
-          root.setAttribute('data-theme', isDark ? 'dark' : 'light');
-          root.style.backgroundColor = isDark ? '#0D0E11' : '#D2D5D9';
-          root.style.colorScheme = isDark ? 'dark' : 'light';
+          root.style.backgroundColor = '#D2D5D9';
+          root.style.colorScheme = 'light';
           var metaTheme = document.querySelector('meta[name="theme-color"]');
-          if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0D0E11' : '#D2D5D9');
+          if (metaTheme) metaTheme.setAttribute('content', '#D2D5D9');
           var a11yRaw = localStorage.getItem('mp-wcag');
           if (a11yRaw) {
             var a11y = JSON.parse(a11yRaw);

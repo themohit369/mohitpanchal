@@ -62,7 +62,6 @@ export const siteConfig = {
   ogImage: '/images/og-image.webp',
   logos: {
     dark: '/images/brand/mohit-dark.svg',
-    light: '/images/brand/mohit-light.svg',
   },
   contra: {
     label: 'Hire me on Contra',

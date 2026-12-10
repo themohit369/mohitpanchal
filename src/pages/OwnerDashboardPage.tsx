@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
+  Cloud,
   Download,
   ExternalLink,
   Globe,
@@ -74,6 +75,7 @@ const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] 
   { label: 'Mono Font', tab: 'appearance', keywords: 'font mono monospace code' },
   { label: 'Mono labels in capitals (UPPERCASE)', tab: 'appearance', keywords: 'uppercase capital mono labels caps' },
   { label: 'Mint Accent Color', tab: 'appearance', keywords: 'accent mint color' },
+  { label: 'Cloud Background & Texture', tab: 'appearance', keywords: 'cloud background texture gradient grain noise hero footer' },
   { label: 'Light Mode Canvas Background', tab: 'appearance', keywords: 'background light canvas color' },
   { label: 'Dark Mode Canvas Background', tab: 'appearance', keywords: 'background dark canvas color' },
   { label: 'Website Logo', tab: 'appearance', keywords: 'logo brand image' },
@@ -1441,6 +1443,133 @@ export function OwnerDashboardPage() {
                       Mono labels in capitals (UPPERCASE)
                     </span>
                   </label>
+                </div>
+              </div>
+
+              {/* Cloud Background & Texture (TypeSafe-style wash) */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Cloud className="h-4 w-4 text-[var(--ink-primary)]" />
+                      <h2 className="font-display text-xl font-medium">Cloud Background &amp; Texture</h2>
+                    </div>
+                    <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+                      Soft cloudy wash (like TypeSafe) — hero mein halka, footer mein halka, beech mein
+                      kuch nahi. Gradient band karne par bhi grain hamesha rehta hai; colors aur
+                      intensity sirf gradient on hone par badal sakte ho.
+                    </p>
+                  </div>
+                  <label className="flex cursor-pointer items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={draftAppearance.cloudBackground.enabled === true}
+                      onChange={(e) =>
+                        setDraftAppearance((p) => ({
+                          ...p,
+                          cloudBackground: { ...p.cloudBackground, enabled: e.target.checked },
+                        }))
+                      }
+                      className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                    />
+                    <span className="mono-label text-[var(--ink-primary)]">Gradient On</span>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                  {(
+                    [
+                      ['color1', 'Cloud Color 1 · Mint', '#A8E6CF'],
+                      ['color2', 'Cloud Color 2 · Lavender', '#C6C9F2'],
+                      ['color3', 'Cloud Color 3 · Sky Blue', '#AED9E8'],
+                    ] as const
+                  ).map(([key, label, placeholder]) => (
+                    <div key={key} className="space-y-2.5">
+                      <label className="block mono-label text-[var(--ink-primary)]">{label}</label>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="color"
+                          value={draftAppearance.cloudBackground[key]}
+                          onChange={(e) =>
+                            setDraftAppearance((p) => ({
+                              ...p,
+                              cloudBackground: { ...p.cloudBackground, [key]: e.target.value },
+                            }))
+                          }
+                          disabled={draftAppearance.cloudBackground.enabled !== true}
+                          className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+                        />
+                        <input
+                          type="text"
+                          value={draftAppearance.cloudBackground[key]}
+                          onChange={(e) =>
+                            setDraftAppearance((p) => ({
+                              ...p,
+                              cloudBackground: { ...p.cloudBackground, [key]: e.target.value },
+                            }))
+                          }
+                          placeholder={placeholder}
+                          disabled={draftAppearance.cloudBackground.enabled !== true}
+                          className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)] disabled:opacity-40"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div className="space-y-2.5">
+                    <label className="flex items-center justify-between mono-label text-[var(--ink-primary)]">
+                      <span>Intensity (halka ↔ gehra)</span>
+                      <span className="font-mono-tabular">{draftAppearance.cloudBackground.opacity}%</span>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={draftAppearance.cloudBackground.opacity}
+                      onChange={(e) =>
+                        setDraftAppearance((p) => ({
+                          ...p,
+                          cloudBackground: { ...p.cloudBackground, opacity: Number(e.target.value) },
+                        }))
+                      }
+                      disabled={draftAppearance.cloudBackground.enabled !== true}
+                      className="w-full accent-[var(--accent)] disabled:opacity-40"
+                    />
+                  </div>
+                  <div className="space-y-2.5">
+                    <label className="flex cursor-pointer items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={draftAppearance.cloudBackground.grain === true}
+                        onChange={(e) =>
+                          setDraftAppearance((p) => ({
+                            ...p,
+                            cloudBackground: { ...p.cloudBackground, grain: e.target.checked },
+                          }))
+                        }
+                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                      />
+                      <span className="mono-label text-[var(--ink-primary)]">
+                        Grain / Noise ({draftAppearance.cloudBackground.grainOpacity}%)
+                      </span>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={draftAppearance.cloudBackground.grainOpacity}
+                      onChange={(e) =>
+                        setDraftAppearance((p) => ({
+                          ...p,
+                          cloudBackground: { ...p.cloudBackground, grainOpacity: Number(e.target.value) },
+                        }))
+                      }
+                      disabled={draftAppearance.cloudBackground.grain !== true}
+                      className="w-full accent-[var(--accent)] disabled:opacity-40"
+                    />
+                  </div>
                 </div>
               </div>
 
