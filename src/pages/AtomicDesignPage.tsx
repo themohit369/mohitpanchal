@@ -134,7 +134,15 @@ export function AtomicDesignPage() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
           <span className="mono-label text-[var(--ink-primary)]">/07 · Atomic Design</span>
           <span className="mono-label text-[var(--ink-secondary)]">
-            5 Stages · Architecture Guide · Brad Frost Manual
+            5 Stages · Architecture Guide ·{' '}
+            <a
+              href={atomicDesignMeta.originalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)] hover:underline hover:underline-offset-2"
+            >
+              Brad Frost Manual
+            </a>
           </span>
         </div>
 
@@ -161,14 +169,8 @@ export function AtomicDesignPage() {
               <Download className="h-4 w-4" />
               <span>Export Offline Guide</span>
             </button>
-            <ChamferButton
-              href={atomicDesignMeta.originalUrl}
-              external
-              variant="secondary"
-              size="md"
-              icon="arrow-up-right"
-            >
-              Original Book
+            <ChamferButton href="/atomic-design.pdf" external variant="secondary" size="md" icon="download">
+              Download PDF Guide
             </ChamferButton>
           </div>
         </div>
