@@ -61,7 +61,7 @@ export function TechStackSection() {
       <div className="site-shell">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
           <span className="mono-label text-[var(--ink-primary)]">03 · Tech Stack</span>
-          <span className="font-mono-tabular text-[12px] tracking-[0.03em] text-[var(--ink-secondary)]">
+          <span className="mono-label text-[var(--ink-secondary)]">
             {String(groups.length).padStart(2, '0')} Disciplines ·{' '}
             {String(totalTools).padStart(2, '0')} Tools
           </span>
@@ -143,7 +143,7 @@ export function TechStackSection() {
                     <span className="font-mono-tabular text-[12px] text-[var(--ink-tertiary)]">
                       {group.index}
                     </span>
-                    <h3 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)] sm:text-2xl">
+                    <h3 className="ts-group-name font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)] sm:text-2xl">
                       {group.name}
                     </h3>
                   </div>

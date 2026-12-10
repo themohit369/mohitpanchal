@@ -146,35 +146,34 @@ export function Footer() {
                     <span className="mono-label text-[var(--ink-tertiary)]">{String(i + 1).padStart(2, '0')}</span>
                   </a>
                 ))}
-                <Link
-                  to={defaultSiteConfig.extraFooterRoute.href}
-                  className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
-                >
-                  <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
-                    {defaultSiteConfig.extraFooterRoute.label}
-                  </span>
-                  <span className="mono-label text-[var(--ink-tertiary)]">
-                    {String(footerSocials.length + 1).padStart(2, '0')}
-                  </span>
-                </Link>
-                <Link
-                  to="/resume"
-                  className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
-                >
-                  <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
-                    Resume
-                  </span>
-                  <span className="mono-label text-[var(--ink-tertiary)]">{String(footerSocials.length + 2).padStart(2, '0')}</span>
-                </Link>
-                <Link
-                  to="/atomic-design"
-                  className="group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]"
-                >
-                  <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
-                    Atomic Design
-                  </span>
-                  <span className="mono-label text-[var(--ink-tertiary)]">{String(footerSocials.length + 3).padStart(2, '0')}</span>
-                </Link>
+                {(site.extraFooterLinks ?? []).map((item, i) => {
+                  const num = String(footerSocials.length + i + 1).padStart(2, '0');
+                  const label = (
+                    <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
+                      {item.label}
+                    </span>
+                  );
+                  const number = <span className="mono-label text-[var(--ink-tertiary)]">{num}</span>;
+                  const cls =
+                    'group flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2 transition-colors hover:border-[var(--border-strong)]';
+                  return item.isInternal ? (
+                    <Link key={`${item.index}-${item.label}`} to={item.href} className={cls}>
+                      {label}
+                      {number}
+                    </Link>
+                  ) : (
+                    <a
+                      key={`${item.index}-${item.label}`}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cls}
+                    >
+                      {label}
+                      {number}
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </div>

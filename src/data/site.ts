@@ -9,6 +9,11 @@ export interface SocialLink {
   showIn?: 'both' | 'hero' | 'footer';
 }
 
+export interface HeaderLink {
+  label: string;
+  href: string;
+}
+
 export interface ExperienceHighlight {
   lead?: string;
   href?: string;
@@ -69,6 +74,22 @@ export const siteConfig = {
     { label: 'Behance', index: '03', href: 'https://www.behance.net/mohituix/' },
     { label: 'Instagram', index: '04', href: 'https://www.instagram.com/themohit369/' },
     { label: 'GitHub', index: '05', href: 'https://github.com/themohit369' },
+  ] as SocialLink[],
+  headerLinks: [
+    { label: 'Work', href: '/work' },
+    { label: 'About', href: '/about' },
+    { label: 'Tech Stack', href: '/#tech-stack' },
+    { label: 'Laws of UX', href: '/laws-of-ux' },
+    { label: 'Atomic Design', href: '/atomic-design' },
+    { label: 'Contact', href: '#contact' },
+  ] as HeaderLink[],
+  // Footer page links shown after the social links (numbered 06, 07, 08…).
+  // Editable in the Vault (Tab 03 · Social Links). Internal links use the
+  // router; external links open in a new tab.
+  extraFooterLinks: [
+    { label: 'Laws of UX', index: '06', href: '/laws-of-ux', isInternal: true },
+    { label: 'Resume', index: '07', href: '/resume', isInternal: true },
+    { label: 'Atomic Design', index: '08', href: '/atomic-design', isInternal: true },
   ] as SocialLink[],
   extraFooterRoute: {
     label: 'Laws of UX',

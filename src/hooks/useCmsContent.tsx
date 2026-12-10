@@ -92,6 +92,18 @@ export interface CmsAppearance {
   footerLinkColor: string;
   footerLinkHover: string;
   footerLinkUnderline: boolean;
+  // Marquee band (homepage work marquee + footer contact marquee).
+  // font: empty = display font. Colors: empty = theme token (no override).
+  // Speeds are px per second; hover speed applies while the pointer is over it.
+  marquee: {
+    font: string;
+    baseSpeedPx: number;
+    hoverSpeedPx: number;
+    bgLight: string;
+    bgDark: string;
+    textLight: string;
+    textDark: string;
+  };
 }
 
 export interface CmsSiteSection {
@@ -107,6 +119,8 @@ export interface CmsSiteSection {
   resumeHref: string;
   contra: typeof defaultSiteConfig.contra;
   socials: typeof defaultSiteConfig.socials;
+  headerLinks: typeof defaultSiteConfig.headerLinks;
+  extraFooterLinks: typeof defaultSiteConfig.extraFooterLinks;
   footerTagline: string[];
   copyrightLines: string[];
   homeCopy: typeof defaultHomeCopy;
@@ -164,6 +178,15 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   footerLinkColor: '',
   footerLinkHover: '',
   footerLinkUnderline: true,
+  marquee: {
+    font: '',
+    baseSpeedPx: 68,
+    hoverSpeedPx: 16,
+    bgLight: '',
+    bgDark: '',
+    textLight: '',
+    textDark: '',
+  },
 };
 
 export const DEFAULT_SITE_SECTION: CmsSiteSection = {
@@ -179,6 +202,8 @@ export const DEFAULT_SITE_SECTION: CmsSiteSection = {
   resumeHref: defaultSiteConfig.resumeHref,
   contra: { ...defaultSiteConfig.contra },
   socials: defaultSiteConfig.socials.map((s) => ({ ...s })),
+  headerLinks: defaultSiteConfig.headerLinks.map((l) => ({ ...l })),
+  extraFooterLinks: defaultSiteConfig.extraFooterLinks.map((l) => ({ ...l })),
   footerTagline: [...defaultSiteConfig.footerTagline],
   copyrightLines: [...defaultSiteConfig.copyrightLines],
   gaTrackingId: defaultSiteConfig.gaTrackingId || '',
@@ -255,6 +280,12 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   };
 
   root.style.setProperty('--font-display', formatStack(appearance.displayFont, '"Google Sans", system-ui, sans-serif'));
+  root.style.setProperty(
+    '--font-marquee',
+    appearance.marquee.font.trim()
+      ? formatStack(appearance.marquee.font, '"Google Sans", system-ui, sans-serif')
+      : 'var(--font-display)'
+  );
   root.style.setProperty('--font-sans', formatStack(appearance.bodyFont, '"Google Sans", system-ui, sans-serif'));
   root.style.setProperty(
     '--font-mono',
@@ -267,7 +298,7 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   root.classList.toggle('mono-uppercase', appearance.monoUppercase === true);
 
   // Inject Google Fonts stylesheet for custom or preset families
-  const familiesToLoad = [appearance.displayFont, appearance.bodyFont, appearance.monoFont]
+  const familiesToLoad = [appearance.displayFont, appearance.bodyFont, appearance.monoFont, appearance.marquee.font]
     .map((f) => f.trim())
     .filter((f) => f.length > 0 && !SYSTEM_FONTS.has(f.toLowerCase()));
 
@@ -351,18 +382,24 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     btnVar('--footer-link-color', appearance.footerLinkColor) +
     btnVar('--footer-link-hover', appearance.footerLinkHover) +
     (appearance.footerLinkUnderline === false ? '      --footer-link-underline: 0;\n' : '');
+  const marqueeLightVars =
+    btnVar('--marquee-bg', appearance.marquee.bgLight) +
+    btnVar('--marquee-text', appearance.marquee.textLight);
+  const marqueeDarkVars =
+    btnVar('--marquee-bg', appearance.marquee.bgDark) +
+    btnVar('--marquee-text', appearance.marquee.textDark);
 
   themeStyle.textContent = `
     :root {
       --bg-canvas: ${lightBg};
       --mint: ${mint};
       --accent: ${mint};
-${btnVars}    }
+${btnVars}${marqueeLightVars}    }
     .dark {
       --bg-canvas: ${darkBg};
       --mint: ${mint};
       --accent: ${mint};
-${btnVars}    }
+${btnVars}${marqueeDarkVars}    }
   `;
 
   const isDark = root.classList.contains('dark');
@@ -488,6 +525,15 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     footerLinkColor: String(data.footerLinkColor || ''),
     footerLinkHover: String(data.footerLinkHover || ''),
     footerLinkUnderline: data.footerLinkUnderline === undefined ? true : Boolean(data.footerLinkUnderline),
+    marquee: {
+      font: String((data.marquee as Record<string, unknown>)?.font || ''),
+      baseSpeedPx: Number((data.marquee as Record<string, unknown>)?.baseSpeedPx || 68),
+      hoverSpeedPx: Number((data.marquee as Record<string, unknown>)?.hoverSpeedPx || 16),
+      bgLight: String((data.marquee as Record<string, unknown>)?.bgLight || ''),
+      bgDark: String((data.marquee as Record<string, unknown>)?.bgDark || ''),
+      textLight: String((data.marquee as Record<string, unknown>)?.textLight || ''),
+      textDark: String((data.marquee as Record<string, unknown>)?.textDark || ''),
+    },
   };
 }
 

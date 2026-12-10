@@ -262,6 +262,12 @@ html[data-text-scale="xlarge"] {
   text-transform: uppercase;
 }
 
+/* Dashboard toggle: Tech Stack group names (display headings, not mono
+   labels) also render in capitals when the toggle is on. */
+.mono-uppercase .ts-group-name {
+  text-transform: uppercase;
+}
+
 /* 12-column editorial layout shell */
 .site-shell {
   width: 100%;

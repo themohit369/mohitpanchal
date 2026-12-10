@@ -82,7 +82,7 @@ const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
   'copyrightLines',
 ];
 
-const SITE_SOCIAL_FIELDS: (keyof CmsSiteSection)[] = ['socials'];
+const SITE_LINKS_FIELDS: (keyof CmsSiteSection)[] = ['socials', 'headerLinks', 'extraFooterLinks'];
 
 const SITE_SEO_FIELDS: (keyof CmsSiteSection)[] = [
   'siteUrl',
@@ -259,6 +259,7 @@ export function OwnerDashboardPage() {
       about: JSON.stringify(draftAbout) !== JSON.stringify(about),
       testimonials: JSON.stringify(draftTestimonials) !== JSON.stringify(testimonials),
       settings: JSON.stringify(draftSite) !== JSON.stringify(site),
+      socials: JSON.stringify(draftSite) !== JSON.stringify(site),
       changelog: false,
     }),
     [
@@ -312,7 +313,7 @@ export function OwnerDashboardPage() {
       );
     else if (activeTab === 'socials')
       void runSave('Social Links', () =>
-        saveSite(draftSite, `Updated ${(draftSite.socials ?? []).length} social links`)
+        saveSite(draftSite, `Updated links: ${(draftSite.socials ?? []).length} social, ${(draftSite.headerLinks ?? []).length} header, ${(draftSite.extraFooterLinks ?? []).length} footer pages`)
       );
     // changelog has nothing to save.
   };
@@ -748,13 +749,13 @@ export function OwnerDashboardPage() {
   const tabs: { id: TabId; label: string }[] = [
     { id: 'appearance', label: '01 · Fonts, Colors & Logo' },
     { id: 'site', label: '02 · Identity & Hero Content' },
-    { id: 'experience', label: `03 · Career & Experience (${draftExperience.length})` },
+    { id: 'socials', label: `03 · Social Links (${(draftSite.socials ?? []).length})` },
     { id: 'projects', label: `04 · Projects & Passwords (${draftProjects.length})` },
     { id: 'about', label: '05 · About, Skills & Book' },
-    { id: 'testimonials', label: `06 · Testimonials (${draftTestimonials.length})` },
-    { id: 'settings', label: `07 · SEO, Analytics & Access (${authorizedOwnersList.length})` },
-    { id: 'changelog', label: `08 · Changelog & Revert (${auditEntries.length})` },
-    { id: 'socials', label: `09 · Social Links (${(draftSite.socials ?? []).length})` },
+    { id: 'experience', label: `06 · Career & Experience (${draftExperience.length})` },
+    { id: 'testimonials', label: `07 · Testimonials (${draftTestimonials.length})` },
+    { id: 'settings', label: `08 · SEO, Analytics & Access (${authorizedOwnersList.length})` },
+    { id: 'changelog', label: `09 · Changelog & Revert (${auditEntries.length})` },
   ];
 
   return (
@@ -1446,6 +1447,88 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
+              {/* Marquee Band — font, speed, background & text colors (light + dark) */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
+                <div className="border-b border-[var(--border-hairline)] pb-4">
+                  <h2 className="font-display text-xl font-medium">Marquee Band</h2>
+                  <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+                    Controls the scrolling text band on the homepage (above Selected Work) and the
+                    footer contact band. Speed is in pixels per second. Leave a color empty to keep
+                    the theme default; set a color to override it in that mode only.
+                  </p>
+                </div>
+                <div className="space-y-2.5">
+                  <label className="block mono-label text-[var(--ink-primary)]">Marquee Font</label>
+                  <div className="mt-2.5">
+                    <FontPicker
+                      value={draftAppearance.marquee.font}
+                      onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, font: v } }))}
+                      placeholder="Display font (default)"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div className="space-y-2.5">
+                    <label className="block mono-label text-[var(--ink-primary)]">Normal Speed (px / sec)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={400}
+                      value={draftAppearance.marquee.baseSpeedPx}
+                      onChange={(e) =>
+                        setDraftAppearance((prev) => ({
+                          ...prev,
+                          marquee: { ...prev.marquee, baseSpeedPx: Math.max(0, Number(e.target.value) || 0) },
+                        }))
+                      }
+                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
+                    />
+                  </div>
+                  <div className="space-y-2.5">
+                    <label className="block mono-label text-[var(--ink-primary)]">Hover Speed (px / sec)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={400}
+                      value={draftAppearance.marquee.hoverSpeedPx}
+                      onChange={(e) =>
+                        setDraftAppearance((prev) => ({
+                          ...prev,
+                          marquee: { ...prev.marquee, hoverSpeedPx: Math.max(0, Number(e.target.value) || 0) },
+                        }))
+                      }
+                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  <AppearanceColorField
+                    label="Background · Light"
+                    value={draftAppearance.marquee.bgLight}
+                    onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, bgLight: v } }))}
+                    placeholder="Theme default"
+                  />
+                  <AppearanceColorField
+                    label="Background · Dark"
+                    value={draftAppearance.marquee.bgDark}
+                    onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, bgDark: v } }))}
+                    placeholder="Theme default"
+                  />
+                  <AppearanceColorField
+                    label="Text · Light"
+                    value={draftAppearance.marquee.textLight}
+                    onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, textLight: v } }))}
+                    placeholder="Theme default"
+                  />
+                  <AppearanceColorField
+                    label="Text · Dark"
+                    value={draftAppearance.marquee.textDark}
+                    onChange={(v) => setDraftAppearance((prev) => ({ ...prev, marquee: { ...prev.marquee, textDark: v } }))}
+                    placeholder="Theme default"
+                  />
+                </div>
+              </div>
+
               <SectionActionBar
                 saving={savingSection === 'appearance'}
                 hasOverride={existsOnServer.appearance}
@@ -1781,6 +1864,26 @@ export function OwnerDashboardPage() {
                       }))
                     }
                   />
+                  <FieldInput
+                    label="Work Marquee Text"
+                    value={draftSite.homeCopy.workMarquee}
+                    onChange={(v) =>
+                      setDraftSite((s) => ({
+                        ...s,
+                        homeCopy: { ...s.homeCopy, workMarquee: v },
+                      }))
+                    }
+                  />
+                  <FieldInput
+                    label="Contact Marquee Text"
+                    value={draftSite.homeCopy.contactMarquee}
+                    onChange={(v) =>
+                      setDraftSite((s) => ({
+                        ...s,
+                        homeCopy: { ...s.homeCopy, contactMarquee: v },
+                      }))
+                    }
+                  />
                   {/* Hero Portrait Image */}
                   <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
                     <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
@@ -1858,6 +1961,96 @@ export function OwnerDashboardPage() {
                     </div>
                   </div>
                 </div>
+              </div>
+
+              {/* Hero Links — show in the hero */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <span className="mono-label text-[var(--ink-primary)]">Hero Links</span>
+                  <span className="mono-label text-[var(--ink-secondary)]">Hero only</span>
+                </div>
+                <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
+                  These links show in the hero under &ldquo;Let&rsquo;s connect:&rdquo;. Add or delete hero links here &mdash; footer links are separate below.
+                </p>
+                <div className="mt-4 space-y-3">
+                  {(draftSite.socials ?? [])
+                    .map((s, i) => ({ s, i }))
+                    .filter(({ s }) => !s.showIn || s.showIn === 'both' || s.showIn === 'hero')
+                    .map(({ s, i }, n) => (
+                      <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
+                        <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
+                          {String(n + 1).padStart(2, '0')}
+                        </span>
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="text"
+                              value={s.label}
+                              placeholder="Label (e.g. LinkedIn)"
+                              aria-label={`Hero link ${n + 1} label`}
+                              onChange={(e) => {
+                                const next = (draftSite.socials ?? []).map((item, j) =>
+                                  j === i ? { ...item, label: e.target.value } : item
+                                );
+                                setDraftSite((prev) => ({ ...prev, socials: next }));
+                              }}
+                              className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Delete hero link ${s.label || n + 1}`}
+                              onClick={() => {
+                                const current = draftSite.socials ?? [];
+                                const item = current[i];
+                                let next;
+                                if (!item.showIn || item.showIn === 'both') {
+                                  // In both places — remove from this section only.
+                                  next = current.map((it, j) =>
+                                    j === i ? { ...it, showIn: 'footer' as const } : it
+                                  );
+                                } else {
+                                  next = current
+                                    .filter((_, j) => j !== i)
+                                    .map((it, j) => ({ ...it, index: String(j + 1).padStart(2, '0') }));
+                                }
+                                setDraftSite((prev) => ({ ...prev, socials: next }));
+                              }}
+                              className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                            >
+                              <Trash2 className="h-3 w-3" /> Delete
+                            </button>
+                          </div>
+                          <input
+                            type="url"
+                            value={s.href}
+                            placeholder="https://…"
+                            aria-label={`Hero link ${n + 1} URL`}
+                            onChange={(e) => {
+                              const next = (draftSite.socials ?? []).map((item, j) =>
+                                j === i ? { ...item, href: e.target.value } : item
+                              );
+                              setDraftSite((prev) => ({ ...prev, socials: next }));
+                            }}
+                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const current = draftSite.socials ?? [];
+                    const next = [
+                      ...current,
+                      { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), showIn: 'hero' as const },
+                    ];
+                    setDraftSite((prev) => ({ ...prev, socials: next }));
+                  }}
+                  className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <Plus className="h-3 w-3" /> Add Hero Link
+                </button>
               </div>
 
               <SectionActionBar
@@ -3029,7 +3222,7 @@ export function OwnerDashboardPage() {
 
               {/* Reversion Cards — Stable Grid with min-w-0.
                   `site` is split in three on purpose: Identity & Hero (Tab 02),
-                  SEO, Analytics & Access (Tab 07) and Social Links (Tab 09) are
+                  Social Links (Tab 03) and SEO, Analytics & Access (Tab 08) are
                   separate concerns that happen to live in one Firestore document,
                   so each gets its own card and its own field-scoped reset. The
                   numbers match the Vault tab numbers, so nothing is forced together. */}
@@ -3045,25 +3238,25 @@ export function OwnerDashboardPage() {
                       otherLabel: 'SEO, analytics and access settings',
                       resetLabel: 'Identity & Hero',
                     },
-                    { key: 'experience', label: '03 · Career & Experience', sectionId: 'experience' },
+                    {
+                      key: 'site-socials',
+                      label: '03 · Social Links',
+                      sectionId: 'site',
+                      fields: SITE_LINKS_FIELDS,
+                      otherLabel: 'identity, hero, SEO, analytics and access settings',
+                      resetLabel: 'Social Links',
+                    },
                     { key: 'projects', label: '04 · Portfolio Projects', sectionId: 'projects' },
                     { key: 'about', label: '05 · About, Skills & Book', sectionId: 'about' },
-                    { key: 'testimonials', label: '06 · Testimonials', sectionId: 'testimonials' },
+                    { key: 'experience', label: '06 · Career & Experience', sectionId: 'experience' },
+                    { key: 'testimonials', label: '07 · Testimonials', sectionId: 'testimonials' },
                     {
                       key: 'site-seo',
-                      label: '07 · SEO, Analytics & Access',
+                      label: '08 · SEO, Analytics & Access',
                       sectionId: 'site',
                       fields: SITE_SEO_FIELDS,
                       otherLabel: 'identity and hero content',
                       resetLabel: 'SEO, Analytics & Access',
-                    },
-                    {
-                      key: 'site-socials',
-                      label: '09 · Social Links',
-                      sectionId: 'site',
-                      fields: SITE_SOCIAL_FIELDS,
-                      otherLabel: 'identity, hero, SEO, analytics and access settings',
-                      resetLabel: 'Social Links',
                     },
                   ] as {
                     key: string;
@@ -3151,93 +3344,76 @@ export function OwnerDashboardPage() {
              ===================================================================== */}
           {activeTab === 'socials' && (
             <div className="space-y-8">
-              {/* Hero Links — show in the hero */}
+
+              {/* Header Links — navigation links in the top header bar */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
                 <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                  <span className="mono-label text-[var(--ink-primary)]">Hero Links</span>
-                  <span className="mono-label text-[var(--ink-secondary)]">Hero only</span>
+                  <span className="mono-label text-[var(--ink-primary)]">Header Links</span>
+                  <span className="mono-label text-[var(--ink-secondary)]">Header only</span>
                 </div>
                 <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
-                  These links show in the hero under &ldquo;Let&rsquo;s connect:&rdquo;. Add or delete hero links here &mdash; footer links are separate below.
+                  These links show in the top navigation bar. Add or delete header links here.
                 </p>
                 <div className="mt-4 space-y-3">
-                  {(draftSite.socials ?? [])
-                    .map((s, i) => ({ s, i }))
-                    .filter(({ s }) => !s.showIn || s.showIn === 'both' || s.showIn === 'hero')
-                    .map(({ s, i }, n) => (
-                      <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
-                        <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
-                          {String(n + 1).padStart(2, '0')}
-                        </span>
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <input
-                              type="text"
-                              value={s.label}
-                              placeholder="Label (e.g. LinkedIn)"
-                              aria-label={`Hero link ${n + 1} label`}
-                              onChange={(e) => {
-                                const next = (draftSite.socials ?? []).map((item, j) =>
-                                  j === i ? { ...item, label: e.target.value } : item
-                                );
-                                setDraftSite((prev) => ({ ...prev, socials: next }));
-                              }}
-                              className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                            />
-                            <button
-                              type="button"
-                              aria-label={`Delete hero link ${s.label || n + 1}`}
-                              onClick={() => {
-                                const current = draftSite.socials ?? [];
-                                const item = current[i];
-                                let next;
-                                if (!item.showIn || item.showIn === 'both') {
-                                  // In both places — remove from this section only.
-                                  next = current.map((it, j) =>
-                                    j === i ? { ...it, showIn: 'footer' as const } : it
-                                  );
-                                } else {
-                                  next = current
-                                    .filter((_, j) => j !== i)
-                                    .map((it, j) => ({ ...it, index: String(j + 1).padStart(2, '0') }));
-                                }
-                                setDraftSite((prev) => ({ ...prev, socials: next }));
-                              }}
-                              className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                            >
-                              <Trash2 className="h-3 w-3" /> Delete
-                            </button>
-                          </div>
+                  {(draftSite.headerLinks ?? []).map((l, i) => (
+                    <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
+                      <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <input
-                            type="url"
-                            value={s.href}
-                            placeholder="https://…"
-                            aria-label={`Hero link ${n + 1} URL`}
+                            type="text"
+                            value={l.label}
+                            placeholder="Label (e.g. Work)"
+                            aria-label={`Header link ${i + 1} label`}
                             onChange={(e) => {
-                              const next = (draftSite.socials ?? []).map((item, j) =>
-                                j === i ? { ...item, href: e.target.value } : item
+                              const next = (draftSite.headerLinks ?? []).map((item, j) =>
+                                j === i ? { ...item, label: e.target.value } : item
                               );
-                              setDraftSite((prev) => ({ ...prev, socials: next }));
+                              setDraftSite((prev) => ({ ...prev, headerLinks: next }));
                             }}
-                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                            className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
                           />
+                          <button
+                            type="button"
+                            aria-label={`Delete header link ${l.label || i + 1}`}
+                            onClick={() => {
+                              const next = (draftSite.headerLinks ?? []).filter((_, j) => j !== i);
+                              setDraftSite((prev) => ({ ...prev, headerLinks: next }));
+                            }}
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                          >
+                            <Trash2 className="h-3 w-3" /> Delete
+                          </button>
                         </div>
+                        <input
+                          type="text"
+                          value={l.href}
+                          placeholder="/work or https://…"
+                          aria-label={`Header link ${i + 1} URL`}
+                          onChange={(e) => {
+                            const next = (draftSite.headerLinks ?? []).map((item, j) =>
+                              j === i ? { ...item, href: e.target.value } : item
+                            );
+                            setDraftSite((prev) => ({ ...prev, headerLinks: next }));
+                          }}
+                          className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                        />
                       </div>
-                    ))}
+                    </div>
+                  ))}
                 </div>
                 <button
                   type="button"
                   onClick={() => {
-                    const current = draftSite.socials ?? [];
-                    const next = [
-                      ...current,
-                      { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), showIn: 'hero' as const },
-                    ];
-                    setDraftSite((prev) => ({ ...prev, socials: next }));
+                    const current = draftSite.headerLinks ?? [];
+                    const next = [...current, { label: '', href: '' }];
+                    setDraftSite((prev) => ({ ...prev, headerLinks: next }));
                   }}
                   className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
                 >
-                  <Plus className="h-3 w-3" /> Add Hero Link
+                  <Plus className="h-3 w-3" /> Add Header Link
                 </button>
               </div>
 
@@ -3315,6 +3491,79 @@ export function OwnerDashboardPage() {
                       </div>
                     ))}
                 </div>
+                {/* Footer page links — Laws of UX, Resume, Atomic Design (numbered after the socials) */}
+                <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
+                  <span className="mono-label text-[var(--ink-primary)]">Page Links</span>
+                  <p className="mt-2 text-[13px] text-[var(--ink-secondary)]">
+                    These page links show in the footer after the social links (06, 07, 08…). Add or delete them here.
+                  </p>
+                  <div className="mt-4 space-y-3">
+                    {(draftSite.extraFooterLinks ?? []).map((l, i) => (
+                      <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
+                        <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
+                          {String((draftSite.socials ?? []).filter((x) => !x.showIn || x.showIn === 'both' || x.showIn === 'footer').length + i + 1).padStart(2, '0')}
+                        </span>
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="text"
+                              value={l.label}
+                              placeholder="Label (e.g. Laws of UX)"
+                              aria-label={`Footer page link ${i + 1} label`}
+                              onChange={(e) => {
+                                const next = (draftSite.extraFooterLinks ?? []).map((item, j) =>
+                                  j === i ? { ...item, label: e.target.value } : item
+                                );
+                                setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
+                              }}
+                              className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Delete footer page link ${l.label || i + 1}`}
+                              onClick={() => {
+                                const next = (draftSite.extraFooterLinks ?? [])
+                                  .filter((_, j) => j !== i)
+                                  .map((item, j) => ({ ...item, index: String(j + 1).padStart(2, '0') }));
+                                setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
+                              }}
+                              className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                            >
+                              <Trash2 className="h-3 w-3" /> Delete
+                            </button>
+                          </div>
+                          <input
+                            type="text"
+                            value={l.href}
+                            placeholder="/laws-of-ux or https://…"
+                            aria-label={`Footer page link ${i + 1} URL`}
+                            onChange={(e) => {
+                              const next = (draftSite.extraFooterLinks ?? []).map((item, j) =>
+                                j === i ? { ...item, href: e.target.value } : item
+                              );
+                              setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
+                            }}
+                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const current = draftSite.extraFooterLinks ?? [];
+                      const next = [
+                        ...current,
+                        { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), isInternal: true },
+                      ];
+                      setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
+                    }}
+                    className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                  >
+                    <Plus className="h-3 w-3" /> Add Page Link
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
@@ -3336,12 +3585,12 @@ export function OwnerDashboardPage() {
                 hasOverride={existsOnServer.site}
                 onSave={() =>
                   void runSave('Social Links', () =>
-                    saveSite(draftSite, `Updated ${(draftSite.socials ?? []).length} social links`)
+                    saveSite(draftSite, `Updated links: ${(draftSite.socials ?? []).length} social, ${(draftSite.headerLinks ?? []).length} header, ${(draftSite.extraFooterLinks ?? []).length} footer pages`)
                   )
                 }
                 onReset={() =>
                   void handleResetSiteFields(
-                    SITE_SOCIAL_FIELDS,
+                    SITE_LINKS_FIELDS,
                     'Social Links',
                     'identity, hero, SEO, analytics and access settings'
                   )

@@ -6,7 +6,40 @@ import { usePortfolioState } from '../hooks/usePortfolioState';
 import { AmbientSound } from './AmbientSound';
 import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
 
-type NavKey = 'start' | 'work' | 'about' | 'stack' | 'laws' | 'atomic' | 'resume' | 'contact';
+type NavKey =
+  | 'start'
+  | 'work'
+  | 'about'
+  | 'stack'
+  | 'laws'
+  | 'atomic'
+  | 'resume'
+  | 'contact'
+  | 'custom';
+
+// Map a header link href to its nav key + homepage section (for scroll-spy
+// highlight and scroll-to-section). Unknown hrefs get 'custom' so they never
+// falsely highlight a built-in section.
+function navKeyForHref(href: string): NavKey {
+  if (href === '/' || href === '') return 'start';
+  if (href.startsWith('/work')) return 'work';
+  if (href.startsWith('/about')) return 'about';
+  if (href.includes('tech-stack')) return 'stack';
+  if (href.startsWith('/laws-of-ux')) return 'laws';
+  if (href.startsWith('/atomic-design')) return 'atomic';
+  if (href.startsWith('/resume')) return 'resume';
+  if (href === '#contact' || href.includes('contact')) return 'contact';
+  return 'custom';
+}
+
+function sectionIdForHref(href: string, pathname: string): string | undefined {
+  if (pathname !== '/') return undefined;
+  if (href === '/work') return 'selected-work';
+  if (href === '/about') return 'about-teaser';
+  if (href.includes('tech-stack')) return 'tech-stack';
+  if (href === '#contact') return 'contact';
+  return undefined;
+}
 
 export function Header() {
   const { pathname } = useLocation();
@@ -145,24 +178,37 @@ export function Header() {
     navigate(href);
   };
 
-  const desktopNavItems: { key: Exclude<NavKey, 'start'>; label: string; href: string; sectionId?: string }[] = [
-    { key: 'work', label: 'Work', href: '/work', sectionId: pathname === '/' ? 'selected-work' : undefined },
-    { key: 'about', label: 'About', href: '/about', sectionId: pathname === '/' ? 'about-teaser' : undefined },
-    { key: 'stack', label: 'Tech Stack', href: '/#tech-stack', sectionId: pathname === '/' ? 'tech-stack' : undefined },
-    { key: 'laws', label: 'Laws of UX', href: '/laws-of-ux' },
-    { key: 'atomic', label: 'Atomic Design', href: '/atomic-design' },
-    { key: 'contact', label: 'Contact', href: '#contact', sectionId: 'contact' },
-  ];
+  // Header links are CMS-editable (Vault Tab 09). Falls back to the code
+  // defaults when the CMS list is empty.
+  const headerLinks = site.headerLinks?.length
+    ? site.headerLinks
+    : [
+        { label: 'Work', href: '/work' },
+        { label: 'About', href: '/about' },
+        { label: 'Tech Stack', href: '/#tech-stack' },
+        { label: 'Laws of UX', href: '/laws-of-ux' },
+        { label: 'Atomic Design', href: '/atomic-design' },
+        { label: 'Contact', href: '#contact' },
+      ];
+  const desktopNavItems: { key: Exclude<NavKey, 'start'>; label: string; href: string; sectionId?: string }[] =
+    headerLinks.map((l) => ({
+      key: (navKeyForHref(l.href) === 'start' ? 'custom' : navKeyForHref(l.href)) as Exclude<NavKey, 'start'>,
+      label: l.label,
+      href: l.href,
+      sectionId: sectionIdForHref(l.href, pathname),
+    }));
 
   const mobileNavItems: { key: NavKey; label: string; href: string; sectionId?: string }[] = [
     { key: 'start', label: 'HOME', href: '/' },
-    { key: 'work', label: 'WORK', href: '/work', sectionId: pathname === '/' ? 'selected-work' : undefined },
-    { key: 'about', label: 'ABOUT', href: '/about', sectionId: pathname === '/' ? 'about-teaser' : undefined },
-    { key: 'stack', label: 'TECH STACK', href: '/#tech-stack', sectionId: pathname === '/' ? 'tech-stack' : undefined },
-    { key: 'laws', label: 'LAWS OF UX', href: '/laws-of-ux' },
-    { key: 'atomic', label: 'ATOMIC DESIGN', href: '/atomic-design' },
-    { key: 'resume', label: 'RESUME', href: '/resume' },
-    { key: 'contact', label: 'CONTACT', href: '#contact', sectionId: 'contact' },
+    ...headerLinks.map((l) => ({
+      key: navKeyForHref(l.href),
+      label: l.label.toUpperCase(),
+      href: l.href,
+      sectionId: sectionIdForHref(l.href, pathname),
+    })),
+    ...(headerLinks.some((l) => l.href.startsWith('/resume'))
+      ? []
+      : [{ key: 'resume' as NavKey, label: 'RESUME', href: '/resume', sectionId: undefined }]),
   ];
 
   const logoSrc = theme === 'dark' ? appearance.logoLight : appearance.logoDark;
