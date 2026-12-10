@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Accessibility, ArrowUp, Coffee, HandMetal, Mail } from 'lucide-react';
+import { ArrowUp, Coffee, HandMetal, Mail, PersonStanding } from 'lucide-react';
 import { siteConfig as defaultSiteConfig } from '../data/site';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
@@ -202,7 +202,7 @@ export function Footer() {
               title="Accessibility"
               className="inline-flex cursor-pointer items-center text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
             >
-              <Accessibility className="h-5 w-5" strokeWidth={2.5} />
+              <PersonStanding className="h-5 w-5" strokeWidth={2.5} />
             </button>
             <span onClick={handleStealthCopyrightClick} className="select-none">
               {site.copyrightLines.join(' ')}
