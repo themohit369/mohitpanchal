@@ -1784,67 +1784,69 @@ export function OwnerDashboardPage() {
                     </p>
                     <div className="mt-4 space-y-3">
                       {(draftSite.socials ?? []).map((s, i) => (
-                        <div key={i} className="space-y-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
-                              {String(i + 1).padStart(2, '0')}
-                            </span>
-                          <input
-                            type="text"
-                            value={s.label}
-                            placeholder="Label (e.g. LinkedIn)"
-                            aria-label={`Social link ${i + 1} label`}
-                            onChange={(e) => {
-                              const next = (draftSite.socials ?? []).map((item, j) =>
-                                j === i ? { ...item, label: e.target.value } : item
-                              );
-                              setDraftSite((prev) => ({ ...prev, socials: next }));
-                            }}
-                            className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                          />
-                          <select
-                            value={s.showIn ?? 'both'}
-                            aria-label={`Show social link ${i + 1} in`}
-                            onChange={(e) => {
-                              const v = e.target.value as 'both' | 'hero' | 'footer';
-                              const next = (draftSite.socials ?? []).map((item, j) =>
-                                j === i ? { ...item, showIn: v } : item
-                              );
-                              setDraftSite((prev) => ({ ...prev, socials: next }));
-                            }}
-                            className="w-36 shrink-0 cursor-pointer border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2 py-2 text-[13px] text-[var(--ink-primary)]"
-                          >
-                            <option value="both">Hero + Footer</option>
-                            <option value="hero">Hero only</option>
-                            <option value="footer">Footer only</option>
-                          </select>
-                          <button
-                            type="button"
-                            aria-label={`Delete social link ${s.label || i + 1}`}
-                            onClick={() => {
-                              const next = (draftSite.socials ?? [])
-                                .filter((_, j) => j !== i)
-                                .map((item, j) => ({ ...item, index: String(j + 1).padStart(2, '0') }));
-                              setDraftSite((prev) => ({ ...prev, socials: next }));
-                            }}
-                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                          >
-                            <Trash2 className="h-3 w-3" /> Delete
-                          </button>
+                        <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
+                          <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <input
+                                type="text"
+                                value={s.label}
+                                placeholder="Label (e.g. LinkedIn)"
+                                aria-label={`Social link ${i + 1} label`}
+                                onChange={(e) => {
+                                  const next = (draftSite.socials ?? []).map((item, j) =>
+                                    j === i ? { ...item, label: e.target.value } : item
+                                  );
+                                  setDraftSite((prev) => ({ ...prev, socials: next }));
+                                }}
+                                className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                              />
+                              <select
+                                value={s.showIn ?? 'both'}
+                                aria-label={`Show social link ${i + 1} in`}
+                                onChange={(e) => {
+                                  const v = e.target.value as 'both' | 'hero' | 'footer';
+                                  const next = (draftSite.socials ?? []).map((item, j) =>
+                                    j === i ? { ...item, showIn: v } : item
+                                  );
+                                  setDraftSite((prev) => ({ ...prev, socials: next }));
+                                }}
+                                className="w-36 shrink-0 cursor-pointer border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2 py-2 text-[13px] text-[var(--ink-primary)]"
+                              >
+                                <option value="both">Hero + Footer</option>
+                                <option value="hero">Hero only</option>
+                                <option value="footer">Footer only</option>
+                              </select>
+                              <button
+                                type="button"
+                                aria-label={`Delete social link ${s.label || i + 1}`}
+                                onClick={() => {
+                                  const next = (draftSite.socials ?? [])
+                                    .filter((_, j) => j !== i)
+                                    .map((item, j) => ({ ...item, index: String(j + 1).padStart(2, '0') }));
+                                  setDraftSite((prev) => ({ ...prev, socials: next }));
+                                }}
+                                className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                              >
+                                <Trash2 className="h-3 w-3" /> Delete
+                              </button>
+                            </div>
+                            <input
+                              type="url"
+                              value={s.href}
+                              placeholder="https://…"
+                              aria-label={`Social link ${i + 1} URL`}
+                              onChange={(e) => {
+                                const next = (draftSite.socials ?? []).map((item, j) =>
+                                  j === i ? { ...item, href: e.target.value } : item
+                                );
+                                setDraftSite((prev) => ({ ...prev, socials: next }));
+                              }}
+                              className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                            />
                           </div>
-                          <input
-                            type="url"
-                            value={s.href}
-                            placeholder="https://…"
-                            aria-label={`Social link ${i + 1} URL`}
-                            onChange={(e) => {
-                              const next = (draftSite.socials ?? []).map((item, j) =>
-                                j === i ? { ...item, href: e.target.value } : item
-                              );
-                              setDraftSite((prev) => ({ ...prev, socials: next }));
-                            }}
-                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                          />
                         </div>
                       ))}
                     </div>
