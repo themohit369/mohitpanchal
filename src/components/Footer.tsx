@@ -11,6 +11,10 @@ import { MarqueeBand } from './MarqueeBand';
 
 export function Footer() {
   const { site } = useCmsContent();
+  // Social links visible in the footer (showIn 'both'/'footer', or unset = both).
+  // Footer numbers are sequential over the visible links, so hiding one never
+  // leaves a gap in the 01, 02, 03… numbering.
+  const footerSocials = site.socials.filter((s) => !s.showIn || s.showIn !== 'hero');
   const istTime = useIstClock(site.coordinates.timezone);
   const navigate = useNavigate();
   const { setA11yOpen, copyText, scrollToTarget } = usePortfolioState();
@@ -128,7 +132,7 @@ export function Footer() {
             {/* Numbered Socials 01-05 + 06 Laws of UX */}
             <div className="border-t border-[var(--border-hairline)] pt-6">
               <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
-                {site.socials.map((item) => (
+                {footerSocials.map((item, i) => (
                   <a
                     key={`${item.index}-${item.label}`}
                     href={item.href}
@@ -139,7 +143,7 @@ export function Footer() {
                     <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
                       {item.label}
                     </span>
-                    <span className="mono-label text-[var(--ink-tertiary)]">{item.index}</span>
+                    <span className="mono-label text-[var(--ink-tertiary)]">{String(i + 1).padStart(2, '0')}</span>
                   </a>
                 ))}
                 <Link
@@ -150,7 +154,7 @@ export function Footer() {
                     {defaultSiteConfig.extraFooterRoute.label}
                   </span>
                   <span className="mono-label text-[var(--ink-tertiary)]">
-                    {defaultSiteConfig.extraFooterRoute.index}
+                    {String(footerSocials.length + 1).padStart(2, '0')}
                   </span>
                 </Link>
                 <Link
@@ -160,7 +164,7 @@ export function Footer() {
                   <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
                     Resume
                   </span>
-                  <span className="mono-label text-[var(--ink-tertiary)]">07</span>
+                  <span className="mono-label text-[var(--ink-tertiary)]">{String(footerSocials.length + 2).padStart(2, '0')}</span>
                 </Link>
                 <Link
                   to="/atomic-design"
@@ -169,7 +173,7 @@ export function Footer() {
                   <span className="editorial-link text-[14.5px] text-[var(--footer-link-color,var(--ink-primary))] group-hover:text-[var(--footer-link-hover,var(--ink-primary))]">
                     Atomic Design
                   </span>
-                  <span className="mono-label text-[var(--ink-tertiary)]">08</span>
+                  <span className="mono-label text-[var(--ink-tertiary)]">{String(footerSocials.length + 3).padStart(2, '0')}</span>
                 </Link>
               </div>
             </div>

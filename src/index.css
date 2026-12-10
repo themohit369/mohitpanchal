@@ -62,7 +62,7 @@
   --redline: #f24822;
   --available-green: #00c077;
 
-  --glass-bg: rgba(210, 213, 217, 0.82);
+  --glass-bg: rgba(210, 213, 217, 0.62);
   --glass-surface: rgba(228, 230, 233, 0.92);
   --glass-border: rgba(33, 34, 36, 0.14);
 
@@ -170,7 +170,7 @@
   --redline: #f24822;
   --available-green: #00c077;
 
-  --glass-bg: rgba(13, 14, 17, 0.8);
+  --glass-bg: rgba(13, 14, 17, 0.6);
   --glass-surface: rgba(24, 26, 31, 0.92);
   --glass-border: rgba(229, 231, 235, 0.14);
 }
@@ -311,11 +311,11 @@ html[data-text-scale="xlarge"] {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 35;
+  z-index: 60;
   pointer-events: none;
-  opacity: 0.088;
+  opacity: 0.15;
   mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3.2' intercept='-1.1'/%3E%3CfeFuncG type='linear' slope='3.2' intercept='-1.1'/%3E%3CfeFuncB type='linear' slope='3.2' intercept='-1.1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3.5' intercept='-1.1'/%3E%3CfeFuncG type='linear' slope='3.5' intercept='-1.1'/%3E%3CfeFuncB type='linear' slope='3.5' intercept='-1.1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 140px 140px;
 }
@@ -325,7 +325,7 @@ html[data-text-scale="xlarge"] {
     radial-gradient(ellipse 52% 38% at 14% 8%, rgba(174, 255, 224, 0.05) 0%, transparent 60%);
 }
 .dark .editorial-canvas::after {
-  opacity: 0.075;
+  opacity: 0.13;
 }
 
 /* Editorial animated underline link (left to right) */

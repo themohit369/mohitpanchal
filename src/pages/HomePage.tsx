@@ -107,7 +107,9 @@ export function HomePage() {
                 <div className="mt-10 flex flex-col justify-between gap-4 border-t border-[var(--border-hairline)] pt-5 sm:flex-row sm:items-center">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <span className="mono-label text-[var(--ink-tertiary)]">Let&apos;s connect:</span>
-                    {site.socials.map((s) => (
+                    {site.socials
+                      .filter((s) => !s.showIn || s.showIn !== 'footer')
+                      .map((s) => (
                       <a
                         key={`${s.index}-${s.label}`}
                         href={s.href}
@@ -143,7 +145,7 @@ export function HomePage() {
             {/* Right Wide Portrait Frame with Live IST Clock & Coordinates */}
             <div className="col-span-4 sm:col-span-8 lg:col-span-5">
               <Reveal delay={140}>
-                <PortraitFrame aspectClass="aspect-[4/4.35]" priority />
+                <PortraitFrame aspectClass="aspect-[4/4.35]" priority heroEffect />
               </Reveal>
             </div>
           </div>

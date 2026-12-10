@@ -5,6 +5,8 @@ export interface SocialLink {
   index: string;
   href: string;
   isInternal?: boolean;
+  // Where the link shows. Unset = both (hero + footer).
+  showIn?: 'both' | 'hero' | 'footer';
 }
 
 export interface ExperienceHighlight {

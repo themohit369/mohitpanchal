@@ -1780,7 +1780,7 @@ export function OwnerDashboardPage() {
                       <span className="mono-label text-[var(--ink-secondary)]">Hero &amp; footer</span>
                     </div>
                     <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
-                      These links show in the hero under &ldquo;Let&rsquo;s connect:&rdquo; and as numbered links in the footer. The number is set automatically in order.
+                      These links show in the hero under &ldquo;Let&rsquo;s connect:&rdquo; and as numbered links in the footer. The number is set automatically in order. Use the &ldquo;Show in&rdquo; dropdown on each link to show it in the hero, in the footer, or in both.
                     </p>
                     <div className="mt-4 space-y-3">
                       {(draftSite.socials ?? []).map((s, i) => (
@@ -1814,6 +1814,22 @@ export function OwnerDashboardPage() {
                             }}
                             className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
                           />
+                          <select
+                            value={s.showIn ?? 'both'}
+                            aria-label={`Show social link ${i + 1} in`}
+                            onChange={(e) => {
+                              const v = e.target.value as 'both' | 'hero' | 'footer';
+                              const next = (draftSite.socials ?? []).map((item, j) =>
+                                j === i ? { ...item, showIn: v } : item
+                              );
+                              setDraftSite((prev) => ({ ...prev, socials: next }));
+                            }}
+                            className="w-36 shrink-0 cursor-pointer border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2 py-2 text-[13px] text-[var(--ink-primary)]"
+                          >
+                            <option value="both">Hero + Footer</option>
+                            <option value="hero">Hero only</option>
+                            <option value="footer">Footer only</option>
+                          </select>
                           <button
                             type="button"
                             aria-label={`Delete social link ${s.label || i + 1}`}
@@ -1836,7 +1852,7 @@ export function OwnerDashboardPage() {
                         const current = draftSite.socials ?? [];
                         const next = [
                           ...current,
-                          { label: '', href: '', index: String(current.length + 1).padStart(2, '0') },
+                          { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), showIn: 'both' as const },
                         ];
                         setDraftSite((prev) => ({ ...prev, socials: next }));
                       }}
