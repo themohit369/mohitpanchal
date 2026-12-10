@@ -86,8 +86,43 @@ function AppShell() {
       }, 80);
       return () => window.clearTimeout(timer);
     }
-    window.scrollTo(0, 0);
+    // Lenis-aware: a bare window.scrollTo(0, 0) is overridden by Lenis on
+    // the next frame, so a scrolled-down homepage could land mid-page on
+    // /laws-of-ux or /atomic-design. scrollToTarget goes through Lenis.
+    scrollToTarget(0);
   }, [pathname, hash, scrollToTarget]);
+
+  // Warm the route chunks once the browser is idle, so first navigation
+  // to a page doesn't flash the "Loading…" fallback. The Vault dashboard
+  // chunk is deliberately NOT preloaded — it's the heaviest and only
+  // loads at /vault-369.
+  useEffect(() => {
+    const preload = () => {
+      void import('./pages/WorkPage');
+      void import('./pages/CaseStudyPage');
+      void import('./pages/AboutPage');
+      void import('./pages/LawsOfUxPage');
+      void import('./pages/AtomicDesignPage');
+      void import('./pages/ResumePage');
+      void import('./pages/LegalNoticePage');
+      void import('./pages/PrivacyPolicyPage');
+    };
+    // requestIdleCallback isn't in every browser; fall back to a timer.
+    const ric = (
+      window as Window & { requestIdleCallback?: typeof requestIdleCallback }
+    ).requestIdleCallback;
+    if (typeof ric === 'function') {
+      const id = ric(preload, { timeout: 2500 });
+      return () => {
+        const cic = (
+          window as Window & { cancelIdleCallback?: typeof cancelIdleCallback }
+        ).cancelIdleCallback;
+        cic?.(id);
+      };
+    }
+    const t = window.setTimeout(preload, 1500);
+    return () => window.clearTimeout(t);
+  }, []);
 
   // Stealth keyboard shortcut (Shift + Alt + M) for secret owner dashboard
   useEffect(() => {

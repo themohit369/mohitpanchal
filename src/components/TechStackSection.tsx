@@ -12,9 +12,9 @@ import { BrandIcon } from './BrandIcons';
 
 /**
  * Tool icon — the ORIGINAL brand logo in vector form (Simple Icons SVG
- * paths, rendered with fill=currentColor) for every brand that has one.
- * Tools that are not brands (Design Systems, WCAG Accessibility) and the
- * few builders without a brand mark (SeedProd, Oxygen Builder) keep a
+ * paths, plus the Oxygen Builder and SeedProd marks the user supplied as
+ * SVG, rendered with fill=currentColor) for every brand that has one.
+ * Tools that are not brands (Design Systems, WCAG Accessibility) keep a
  * plain Lucide glyph as before.
  */
 function ToolIcon({
@@ -28,12 +28,6 @@ function ToolIcon({
 }) {
   const lower = name.toLowerCase();
 
-  // Brand logos supplied as images (no vector mark exists for these two).
-  if (lower.includes('oxygen'))
-    return <img src="/images/oxygen-builder.png" alt="" className={className} />;
-  if (lower.includes('seedprod'))
-    return <img src="/images/seedprod.png" alt="" className={className} />;
-
   let slug: string | null = null;
   if (lower.includes('figma')) slug = 'figma';
   else if (lower.includes('photoshop')) slug = 'adobephotoshop';
@@ -46,6 +40,8 @@ function ToolIcon({
   else if (lower.includes('html') || lower.includes('css')) slug = 'html5';
   else if (lower.includes('elementor')) slug = 'elementor';
   else if (lower.includes('bricks')) slug = 'bricks';
+  else if (lower.includes('oxygen')) slug = 'oxygenbuilder';
+  else if (lower.includes('seedprod')) slug = 'seedprod';
   else if (lower.includes('claude')) slug = 'claude';
   else if (lower.includes('gemini')) slug = 'googlegemini';
   else if (lower.includes('chatgpt') || lower.includes('openai')) slug = 'openai';

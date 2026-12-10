@@ -31,6 +31,21 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://mohitpanchal.vercel.app/atomic-design</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mohitpanchal.vercel.app/legal-notice</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://mohitpanchal.vercel.app/privacy-policy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://mohitpanchal.vercel.app/resume</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

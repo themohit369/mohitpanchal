@@ -265,6 +265,26 @@ export function LawsOfUxPage() {
               Practical design psychology explained in plain words, paired with live interactive
               demos, real product examples, and practice exercises.
             </p>
+            <p className="mono-label mt-3 text-[var(--ink-tertiary)]">
+              Based on{' '}
+              <a
+                href="https://lawsofux.com"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--ink-primary)]"
+              >
+                Laws of UX
+              </a>{' '}
+              by{' '}
+              <a
+                href="https://jonyablonski.com"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--ink-primary)]"
+              >
+                Jon Yablonski
+              </a>
+            </p>
           </div>
 
           <ChamferButton href="/laws-of-ux.pdf" external variant="secondary" size="md" icon="download">
