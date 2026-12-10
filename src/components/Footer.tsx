@@ -231,7 +231,7 @@ export function Footer() {
               <img
                 src="/images/accessibility.png"
                 alt=""
-                className="theme-invert-img h-6 w-6"
+                className="theme-invert-img h-5 w-5"
               />
             </button>
           </div>
