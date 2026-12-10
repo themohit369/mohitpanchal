@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUp, Coffee, HandMetal, Mail } from 'lucide-react';
+import { Accessibility, ArrowUp, Coffee, HandMetal, Mail } from 'lucide-react';
 import { siteConfig as defaultSiteConfig } from '../data/site';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
@@ -116,6 +116,17 @@ export function Footer() {
                 >
                   <Coffee className="h-4 w-4 shrink-0" />
                 </a>
+                <ChamferButton
+                  variant="secondary"
+                  size="lg"
+                  icon="none"
+                  onClick={() => scrollToTarget(0)}
+                  className="ml-auto"
+                  ariaLabel="Back to top"
+                >
+                  Back to top
+                  <ArrowUp className="h-3.5 w-3.5 shrink-0" />
+                </ChamferButton>
               </div>
             </div>
 
@@ -187,31 +198,33 @@ export function Footer() {
         {/* Bottom Metadata & Controls Bar */}
         <div className="mt-14 flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mono-label text-[var(--ink-secondary)]">
+            <button
+              type="button"
+              onClick={() => setA11yOpen(true)}
+              aria-label="Accessibility"
+              title="Accessibility"
+              className="inline-flex cursor-pointer items-center text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+            >
+              <Accessibility className="h-4 w-4" />
+            </button>
             <span onClick={handleStealthCopyrightClick} className="select-none">
               {site.copyrightLines.join(' ')}
             </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link
               to="/legal-notice"
-              className="editorial-link cursor-pointer text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
+              className="editorial-link cursor-pointer mono-label text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
             >
               Legal Notice
             </Link>
             <Link
               to="/privacy-policy"
-              className="editorial-link cursor-pointer text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
+              className="editorial-link cursor-pointer mono-label text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
             >
               Privacy Policy
             </Link>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <button
-              type="button"
-              onClick={() => setA11yOpen(true)}
-              className="editorial-link cursor-pointer mono-label text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
-            >
-              Accessibility
-            </button>
 
             <span
               onClick={handleHandClick}
@@ -220,15 +233,6 @@ export function Footer() {
             >
               <HandMetal className="h-4 w-4" />
             </span>
-
-            <button
-              type="button"
-              onClick={() => scrollToTarget(0)}
-              className="inline-flex cursor-pointer items-center gap-1.5 mono-label text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
-            >
-              <span>Back to top</span>
-              <ArrowUp className="h-3.5 w-3.5" />
-            </button>
           </div>
         </div>
       </div>
