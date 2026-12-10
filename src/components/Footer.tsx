@@ -9,34 +9,6 @@ import { formatUtcLabel } from '../lib/timezone';
 import { ChamferButton } from './ChamferButton';
 import { MarqueeBand } from './MarqueeBand';
 
-// Takeaway coffee cup with steam and a coffee bean on the sleeve.
-// Outline style, currentColor so it follows the footer ink in both themes.
-function CoffeeCupIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M8.3 6.2c-.6-1.1.6-1.7 0-2.9" />
-      <path d="M12 6.2c-.6-1.1.6-1.7 0-2.9" />
-      <path d="M15.7 6.2c-.6-1.1.6-1.7 0-2.9" />
-      <path d="M8.2 7.7h7.6l.9 1.9H7.3l.9-1.9Z" />
-      <path d="M5.9 10.6h12.2" />
-      <path d="M6.8 12.2h10.4l-1 7.4a2.2 2.2 0 0 1-2.2 1.9H10a2.2 2.2 0 0 1-2.2-1.9l-1-7.4Z" />
-      <path d="M7.3 15h9.4" />
-      <path d="M7.6 17.6h8.8" />
-      <ellipse cx="12" cy="16.3" rx="1.4" ry="1.9" transform="rotate(-25 12 16.3)" />
-      <path d="M11.1 14.8c1.1.8.8 2.1 1.8 3" />
-    </svg>
-  );
-}
-
 export function Footer() {
   const { site } = useCmsContent();
   const istTime = useIstClock(site.coordinates.timezone);
@@ -230,7 +202,7 @@ export function Footer() {
               onClick={handleCoffeeClick}
               className="inline-flex cursor-pointer items-center text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
             >
-              <CoffeeCupIcon className="h-4 w-4" />
+              <Coffee className="h-4 w-4" />
             </a>
 
             <button
