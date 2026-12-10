@@ -195,17 +195,15 @@ export function Footer() {
         {/* Bottom Metadata & Controls Bar */}
         <div className="mt-14 flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mono-label text-[var(--ink-secondary)]">
-            <button
-              type="button"
-              onClick={() => setA11yOpen(true)}
-              aria-label="Accessibility"
-              title="Accessibility"
-              className="inline-flex cursor-pointer items-center text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
-            >
-              <PersonStanding className="h-5 w-5" strokeWidth={2.5} />
-            </button>
             <span onClick={handleStealthCopyrightClick} className="select-none">
               {site.copyrightLines.join(' ')}
+            </span>
+            <span
+              onClick={handleHandClick}
+              className="inline-flex items-center text-[var(--ink-secondary)]"
+              aria-hidden="true"
+            >
+              <HandMetal className="h-4 w-4" />
             </span>
           </div>
 
@@ -223,13 +221,15 @@ export function Footer() {
               Privacy Policy
             </Link>
 
-            <span
-              onClick={handleHandClick}
-              className="inline-flex items-center text-[var(--ink-secondary)]"
-              aria-hidden="true"
+            <button
+              type="button"
+              onClick={() => setA11yOpen(true)}
+              aria-label="Accessibility"
+              title="Accessibility"
+              className="inline-flex cursor-pointer items-center text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
             >
-              <HandMetal className="h-4 w-4" />
-            </span>
+              <PersonStanding className="h-5 w-5" strokeWidth={2.5} />
+            </button>
           </div>
         </div>
       </div>
