@@ -7,6 +7,7 @@ import {
   Briefcase,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Cloud,
   Database,
@@ -221,6 +222,7 @@ export function OwnerDashboardPage() {
   } = useCmsContent();
 
   const [activeTab, setActiveTab] = useState<TabId>('overview');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
 
   // Dashboard-native confirm dialog state — styled like the site, never the
@@ -996,7 +998,18 @@ export function OwnerDashboardPage() {
           className="w-full lg:w-72 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 lg:sticky lg:top-[61px] lg:h-[calc(100vh-61px)] lg:overflow-y-auto flex flex-col justify-between"
           aria-label="Dashboard navigation"
         >
-          <div className="space-y-5">
+          {/* Mobile nav toggle — on small screens the sidebar starts collapsed
+              so the tab content is reachable without scrolling past all 10 tabs. */}
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((v) => !v)}
+            aria-expanded={mobileNavOpen}
+            className="lg:hidden flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 border border-[var(--ink-primary)] bg-[var(--accent)] px-3 py-2 text-left mono-label font-medium text-[var(--accent-fg)]"
+          >
+            <span className="truncate">{activeTabLabel}</span>
+            <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${mobileNavOpen ? 'rotate-180' : ''}`} />
+          </button>
+          <div className={`${mobileNavOpen ? 'block' : 'hidden'} lg:block space-y-5`}>
             {navigationGroups.map((group) => (
               <div key={group.id} className="space-y-1">
                 <div className="flex items-center justify-between px-2.5 pb-1.5 border-b border-[var(--border-hairline)]">
@@ -1018,7 +1031,7 @@ export function OwnerDashboardPage() {
                       <button
                         key={tab.id}
                         type="button"
-                        onClick={() => setActiveTab(tab.id)}
+                        onClick={() => { setActiveTab(tab.id); setMobileNavOpen(false); }}
                         className={`flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left mono-label transition-colors ${
                           active
                             ? 'border border-[var(--ink-primary)] bg-[var(--accent)] font-medium text-[var(--accent-fg)] shadow-sm'
@@ -1057,7 +1070,7 @@ export function OwnerDashboardPage() {
           </div>
 
           {/* Sidebar System Telemetry Footnote */}
-          <div className="mt-6 pt-3 border-t border-[var(--border-hairline)]">
+          <div className={`${mobileNavOpen ? 'block' : 'hidden'} lg:block mt-6 pt-3 border-t border-[var(--border-hairline)]`}>
             <div className="p-3 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-2">
               <div className="flex items-center justify-between mono-label text-[10.5px]">
                 <span className="text-[var(--ink-secondary)]">Database</span>
