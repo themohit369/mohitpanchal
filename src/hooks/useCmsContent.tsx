@@ -286,7 +286,7 @@ const SYSTEM_FONTS = new Set([
   'apk avionica',
   'baunk',
   'miratrix',
-  'dx neuegrid free personal use',
+  'dx neuegrid',
   // Free Awwwards-style fonts (Fontshare, locally hosted in public/fonts).
   'clash display',
   'satoshi',

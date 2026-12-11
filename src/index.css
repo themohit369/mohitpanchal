@@ -30,7 +30,7 @@
 }
 
 @font-face {
-  font-family: 'Dx Neuegrid Free Personal Use';
+  font-family: 'Dx Neuegrid';
   src: url('/fonts/DxNeuegridFreePersonalUse-300.woff2') format('woff2');
   font-weight: 300;
   font-style: normal;
@@ -38,7 +38,7 @@
 }
 
 @font-face {
-  font-family: 'Dx Neuegrid Free Personal Use';
+  font-family: 'Dx Neuegrid';
   src: url('/fonts/DxNeuegridFreePersonalUse-500.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
@@ -46,7 +46,7 @@
 }
 
 @font-face {
-  font-family: 'Dx Neuegrid Free Personal Use';
+  font-family: 'Dx Neuegrid';
   src: url('/fonts/DxNeuegridFreePersonalUse-600.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
