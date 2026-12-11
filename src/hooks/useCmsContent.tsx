@@ -853,7 +853,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
       // returns an arbitrary (in practice oldest-first) set of documents,
       // so once the log passed 25 entries the newest saves stopped showing
       // and the trail froze at the 25th-oldest entry. We fetch this owner's
-      // entries, sort newest-first in code, and keep the latest 25.
+      // entries, sort newest-first in code, and keep the latest 100.
       const q = query(
         collection(db, path),
         where('actorUid', '==', currentUser.uid)
@@ -872,7 +872,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
           };
         })
         .sort((a, b) => b.createdAtMs - a.createdAtMs)
-        .slice(0, 25);
+        .slice(0, 100);
       setAuditEntries(rows);
     } catch (error) {
       handleFirestoreError(error, OperationType.LIST, path);

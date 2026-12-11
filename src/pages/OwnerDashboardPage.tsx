@@ -1161,10 +1161,6 @@ export function OwnerDashboardPage() {
                 <span className="text-[var(--ink-secondary)]">Sync Engine</span>
                 <span className="text-[var(--ink-primary)] font-medium">Auto-Sync</span>
               </div>
-              <div className="pt-1.5 border-t border-[var(--border-hairline)] flex items-center justify-between mono-label text-[10px] text-[var(--ink-tertiary)]">
-                <span>Shortcut</span>
-                <span className="font-mono-tabular">Shift+Alt+M</span>
-              </div>
             </div>
           </div>
         </aside>
@@ -1282,7 +1278,6 @@ export function OwnerDashboardPage() {
                       <span className="font-display text-3xl font-medium tracking-tight text-[var(--ink-primary)]">
                         {draftTestimonials.length}
                       </span>
-                      <span className="mono-label text-[10.5px] text-[var(--ink-secondary)]">100% 5.0 ★</span>
                     </div>
                     <p className="min-h-[38px] text-[12.5px] leading-[1.5] text-[var(--ink-secondary)]">
                       {draftTestimonials.length} Endorsed Quotes · Exploding Topics, Awesome Motive &amp; More
