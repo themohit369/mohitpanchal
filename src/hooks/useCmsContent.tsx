@@ -64,8 +64,7 @@ export interface CmsAppearance {
   // look today); a hex value overrides it.
   // Hover text: empty = keep the normal text color on hover. Border: empty
   // color = theme hairline / strong; the On flag hides the border entirely
-  // (primary defaults off — it has no border today; secondary + subtle
-  // default on — they have a hairline border today).
+  // (all three default on — they have a hairline border today).
   primaryBtnBg: string;
   primaryBtnHover: string;
   primaryBtnText: string;
@@ -160,7 +159,7 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   primaryBtnHoverText: '',
   primaryBtnBorder: '',
   primaryBtnBorderHover: '',
-  primaryBtnBorderOn: false,
+  primaryBtnBorderOn: true,
   secondaryBtnBg: '',
   secondaryBtnHover: '',
   secondaryBtnText: '',
@@ -529,7 +528,7 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     primaryBtnHoverText: String(data.primaryBtnHoverText || ''),
     primaryBtnBorder: String(data.primaryBtnBorder || ''),
     primaryBtnBorderHover: String(data.primaryBtnBorderHover || ''),
-    primaryBtnBorderOn: data.primaryBtnBorderOn === undefined ? false : Boolean(data.primaryBtnBorderOn),
+    primaryBtnBorderOn: data.primaryBtnBorderOn === undefined ? true : Boolean(data.primaryBtnBorderOn),
     secondaryBtnBg: String(data.secondaryBtnBg || ''),
     secondaryBtnHover: String(data.secondaryBtnHover || ''),
     secondaryBtnText: String(data.secondaryBtnText || ''),
