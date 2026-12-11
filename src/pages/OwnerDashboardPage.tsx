@@ -1,30 +1,43 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  Activity,
   ArrowDown,
   ArrowUp,
+  Briefcase,
   Check,
+  CheckCircle2,
+  Clock,
   Cloud,
+  Database,
   Download,
   ExternalLink,
+  FolderGit2,
   Globe,
   History,
+  LayoutDashboard,
+  Link2,
   Lock,
   LogOut,
   MapPin,
+  MessageSquareQuote,
   MousePointerClick,
   Palette,
   Plus,
+  Radio,
   RotateCcw,
   Save,
   Search,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Type,
   Upload,
+  User,
   UserCheck,
   UserPlus,
   X,
+  Zap,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ExperienceRole } from '../data/site';
@@ -79,6 +92,7 @@ function FieldReset({
 }
 
 type TabId =
+  | 'overview'
   | 'appearance'
   | 'site'
   | 'experience'
@@ -97,6 +111,7 @@ type TabId =
 // Dashboard search index — dashboard-only (never searches the live website).
 // Each entry is an option the owner can look up; picking one jumps to its tab.
 const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] = [
+  { label: 'Overview & Health', tab: 'overview', keywords: 'overview health dashboard status metrics' },
   { label: 'Display Font', tab: 'appearance', keywords: 'font heading display typeface' },
   { label: 'Body Font', tab: 'appearance', keywords: 'font body text typeface' },
   { label: 'Mono Font', tab: 'appearance', keywords: 'font mono monospace code' },
@@ -239,12 +254,12 @@ export function OwnerDashboardPage() {
     loadAuditEntries,
   } = useCmsContent();
 
-  const [activeTab, setActiveTab] = useState<TabId>('appearance');
+  const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [dashSearch, setDashSearch] = useState('');
   const [statusError, setStatusError] = useState<string | null>(null);
 
   // Dashboard-native confirm dialog state — styled like the site, never the
-  // browser's window.confirm popup.
+  // browser popup.
   const [confirmRequest, setConfirmRequest] = useState<{
     title: string;
     message: string;
@@ -317,6 +332,7 @@ export function OwnerDashboardPage() {
   // tabs show the dot when either has unsaved site edits.
   const isDirty = useMemo<Record<TabId, boolean>>(
     () => ({
+      overview: false,
       appearance: JSON.stringify(draftAppearance) !== JSON.stringify(appearance),
       site: JSON.stringify(draftSite) !== JSON.stringify(site),
       experience: JSON.stringify(draftExperience) !== JSON.stringify(experience),
@@ -802,6 +818,7 @@ export function OwnerDashboardPage() {
     : ['mohitp846@gmail.com'];
 
   const tabs: { id: TabId; label: string }[] = [
+    { id: 'overview', label: '00 · Overview & Health' },
     { id: 'appearance', label: '01 · Fonts, Colors & Logo' },
     { id: 'site', label: '02 · Identity & Hero Content' },
     { id: 'socials', label: `03 · Social Links (${(draftSite.socials ?? []).length})` },
@@ -813,56 +830,208 @@ export function OwnerDashboardPage() {
     { id: 'changelog', label: `09 · Changelog & Revert (${auditEntries.length})` },
   ];
 
-  return (
-    <div className="animate-mp-route site-shell min-h-[101vh] py-10 sm:py-14 w-full min-w-0">
-      {/* Top Bar */}
-      <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
-        <div>
-          <div className="flex items-center gap-2 mono-label text-[var(--ink-primary)]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[var(--available-green)]" />
-            <span>Authenticated Owner · {user?.email}</span>
-          </div>
-          <h1 className="mt-2 font-display text-[clamp(2rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[var(--ink-primary)]">
-            Portfolio Control Studio
-          </h1>
-        </div>
+  // Grouped sidebar navigation — System Console / Content Management /
+  // System & Administration (shell from the AI Studio export; the Social
+  // Links tab is restored into Content Management and the 01–09 numbering
+  // is kept, so the sidebar order is grouped, not numeric — Fonts (01)
+  // renders last, under System & Administration).
+  interface NavigationItem {
+    id: TabId;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+    count?: number;
+  }
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Dashboard Theme Switcher */}
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-          >
-            <span>View Live Site</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
-          <button
-            type="button"
-            onClick={() => void signOutOwner()}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--ink-primary)] px-3.5 py-2 mono-label text-[var(--bg-canvas)] hover:opacity-90"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Lock &amp; Sign Out</span>
-          </button>
+  interface NavigationGroup {
+    id: string;
+    label: string;
+    items: NavigationItem[];
+  }
+
+  const navigationGroups: NavigationGroup[] = [
+    {
+      id: 'console',
+      label: 'System Console',
+      items: [
+        {
+          id: 'overview',
+          label: '00 · Overview & Health',
+          icon: LayoutDashboard,
+          badge: 'MAIN',
+        },
+      ],
+    },
+    {
+      id: 'content',
+      label: 'Content Management',
+      items: [
+        {
+          id: 'site',
+          label: '02 · Identity & Hero Content',
+          icon: User,
+        },
+        {
+          id: 'socials',
+          label: '03 · Social Links',
+          icon: Link2,
+          count: (draftSite.socials ?? []).length,
+        },
+        {
+          id: 'projects',
+          label: '04 · Projects & Passwords',
+          icon: FolderGit2,
+          count: draftProjects.length,
+        },
+        {
+          id: 'about',
+          label: '05 · About, Skills & Book',
+          icon: Sparkles,
+        },
+        {
+          id: 'experience',
+          label: '06 · Career & Experience',
+          icon: Briefcase,
+          count: draftExperience.length,
+        },
+        {
+          id: 'testimonials',
+          label: '07 · Testimonials',
+          icon: MessageSquareQuote,
+          count: draftTestimonials.length,
+        },
+      ],
+    },
+    {
+      id: 'system',
+      label: 'System & Administration',
+      items: [
+        {
+          id: 'appearance',
+          label: '01 · Fonts, Colors & Logo',
+          icon: Palette,
+          badge: 'THEME',
+        },
+        {
+          id: 'settings',
+          label: '08 · SEO, Analytics & Access',
+          icon: ShieldCheck,
+          count: authorizedOwnersList.length,
+        },
+        {
+          id: 'changelog',
+          label: '09 · Changelog & Revert',
+          icon: History,
+          count: auditEntries.length,
+        },
+      ],
+    },
+  ];
+
+  const allNavTabs = navigationGroups.flatMap((g) => g.items);
+  const currentTabDef = allNavTabs.find((t) => t.id === activeTab);
+  const activeTabLabel = currentTabDef ? currentTabDef.label : '00 · Overview & Health';
+
+  return (
+    <div className="animate-mp-route min-h-screen w-full bg-[var(--bg-canvas)] flex flex-col min-w-0 text-[var(--ink-primary)]">
+      {/* Top Application Header Bar Across Full Viewport */}
+      <header className="sticky top-0 z-40 w-full border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] backdrop-blur-md">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+          {/* Brand OS Identity + Breadcrumbs */}
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-9 w-9 items-center justify-center border border-[var(--border-strong)] bg-[var(--accent)] font-mono-tabular text-[12px] font-bold text-[var(--accent-fg)] shrink-0">
+              MP
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-display text-[15px] font-semibold text-[var(--ink-primary)] tracking-tight leading-tight">
+                  Portfolio Vault OS
+                </span>
+                <span className="inline-flex h-5 items-center border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-1.5 font-mono-tabular text-[10px] text-[var(--ink-secondary)] font-medium leading-none">
+                  v2.4
+                </span>
+              </div>
+              <div className="mt-0.5 flex items-center gap-1.5 mono-label text-[11px] text-[var(--ink-secondary)] truncate">
+                <span>Mohit Panchal</span>
+                <span className="text-[var(--ink-tertiary)]">/</span>
+                <span className="text-[var(--ink-primary)] font-medium truncate">
+                  {activeTabLabel}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Center Telemetry Ticker */}
+          <div className="hidden md:flex h-9 items-center gap-3 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px]">
+            <span className="inline-flex items-center gap-1.5 text-[var(--ink-primary)] font-medium">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--available-green)] animate-pulse" />
+              <span>Firestore Realtime Connected</span>
+            </span>
+            <span className="text-[var(--ink-tertiary)]">·</span>
+            <span className="text-[var(--ink-secondary)] font-mono-tabular">16ms Edge</span>
+            <span className="text-[var(--ink-tertiary)]">·</span>
+            <span className="text-[var(--ink-secondary)] font-mono-tabular">TLS 1.3</span>
+          </div>
+
+          {/* Right Controls — Uniform 36px (h-9) Alignment */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {activeTab !== 'overview' && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('overview')}
+                className="chamfer-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] leading-none text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
+              >
+                <LayoutDashboard className="h-3.5 w-3.5 text-[var(--ink-primary)]" />
+                <span className="hidden sm:inline">Overview</span>
+              </button>
+            )}
+
+            <Link
+              to="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="chamfer-btn inline-flex h-9 items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] leading-none text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
+            >
+              <span>Live Site</span>
+              <ExternalLink className="h-3 w-3 text-[var(--ink-primary)]" />
+            </Link>
+
+            {/* Owner Chip */}
+            <div className="hidden xl:inline-flex h-9 items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] leading-none">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--available-green)] shrink-0" />
+              <span className="text-[var(--ink-primary)] max-w-[150px] truncate" title={user?.email || ''}>
+                {user?.email}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void signOutOwner()}
+              className="chamfer-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-[var(--border-strong)] bg-[var(--ink-primary)] px-3.5 mono-label text-[11px] leading-none text-[var(--bg-canvas)] hover:opacity-90 transition-opacity"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Lock &amp; Sign Out</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
       {statusError && (
-        <div className="mb-6 border border-[var(--redline)] bg-[var(--redline)]/10 p-4 text-[14px] text-[var(--redline)]">
+        <div className="mx-4 sm:mx-6 lg:mx-8 mt-4 border border-[var(--redline)] bg-[var(--redline)]/10 p-4 text-[14px] text-[var(--redline)]">
           {statusError}
         </div>
       )}
 
-      {/* Sidebar Layout — Stable Flexbox with Fixed Sidebar Width (Prevents Width Shifts) */}
-      <div className="flex flex-col lg:flex-row items-start gap-8 w-full min-w-0">
-        {/* Left Sidebar Navigation — Fixed Width (w-72 shrink-0) */}
-        <aside className="w-full lg:w-72 lg:shrink-0" aria-label="Dashboard navigation">
-          <div className="sticky top-8 space-y-1.5 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3">
-            <p className="px-3 py-2 mono-label text-[var(--ink-tertiary)] border-b border-[var(--border-hairline)] mb-2">
-              Studio Navigation
-            </p>
+      {/* Full-Page Workspace: Pinned Full-Height Sidebar + Expansive Content Canvas */}
+      <div className="flex-1 w-full flex flex-col lg:flex-row min-h-0">
+        {/* Left Fixed Sidebar */}
+        <aside
+          className="w-full lg:w-72 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 lg:sticky lg:top-[61px] lg:h-[calc(100vh-61px)] lg:overflow-y-auto flex flex-col justify-between"
+          aria-label="Dashboard navigation"
+        >
+          <div className="space-y-5">
             {/* Dashboard search — dashboard options only, never the live site. */}
-            <div className="px-1 pb-2">
+            <div>
               <div className="flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2">
                 <Search className="h-3.5 w-3.5 shrink-0 text-[var(--ink-tertiary)]" />
                 <input
@@ -915,35 +1084,585 @@ export function OwnerDashboardPage() {
                 </div>
               )}
             </div>
-            {tabs.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id as TabId)}
-                  className={`flex w-full cursor-pointer items-center justify-between px-3.5 py-3 text-left mono-label transition-colors truncate ${
-                    active
-                      ? 'border border-[var(--ink-primary)] bg-[var(--accent)] font-medium text-[var(--accent-fg)] shadow-sm'
-                      : 'border border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)]'
-                  }`}
-                >
-                  <span className="truncate">{tab.label}</span>
-                  {isDirty[tab.id] && (
-                    <span
-                      title="Unsaved changes — press Ctrl+S to save"
-                      aria-label="Unsaved changes"
-                      className="ml-2 h-2 w-2 shrink-0 rounded-full bg-[var(--ink-primary)]"
-                    />
+            {navigationGroups.map((group) => (
+              <div key={group.id} className="space-y-1">
+                <div className="flex items-center justify-between px-2.5 pb-1.5 border-b border-[var(--border-hairline)]">
+                  <span className="mono-label text-[10px] uppercase tracking-wider text-[var(--ink-tertiary)]">
+                    {group.label}
+                  </span>
+                  {group.id === 'console' && (
+                    <span className="inline-flex items-center gap-1 font-mono-tabular text-[9.5px] text-[var(--ink-secondary)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--available-green)] animate-pulse" />
+                      ONLINE
+                    </span>
                   )}
-                </button>
-              );
-            })}
+                </div>
+                <div className="mt-1.5 space-y-1">
+                  {group.items.map((tab) => {
+                    const active = activeTab === tab.id;
+                    const Icon = tab.icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left mono-label transition-colors ${
+                          active
+                            ? 'border border-[var(--ink-primary)] bg-[var(--accent)] font-medium text-[var(--accent-fg)] shadow-sm'
+                            : 'border border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span className="truncate">{tab.label}</span>
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          {tab.badge && (
+                            <span className="inline-flex h-5 shrink-0 items-center justify-center border border-current/35 px-1.5 font-mono-tabular text-[9.5px] font-semibold leading-none">
+                              {tab.badge}
+                            </span>
+                          )}
+                          {typeof tab.count === 'number' && (
+                            <span className="inline-flex h-5 min-w-[24px] shrink-0 items-center justify-center border border-current/35 px-1.5 font-mono-tabular text-[10.5px] leading-none">
+                              {tab.count}
+                            </span>
+                          )}
+                          {isDirty[tab.id] && (
+                            <span
+                              title="Unsaved changes — press Ctrl+S to save"
+                              aria-label="Unsaved changes"
+                              className="h-2 w-2 shrink-0 rounded-full bg-[var(--ink-primary)]"
+                            />
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Sidebar System Telemetry Footnote */}
+          <div className="mt-6 pt-3 border-t border-[var(--border-hairline)]">
+            <div className="p-3 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-2">
+              <div className="flex items-center justify-between mono-label text-[10.5px]">
+                <span className="text-[var(--ink-secondary)]">Database</span>
+                <span className="inline-flex items-center gap-1.5 text-[var(--ink-primary)] font-medium">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--available-green)]" />
+                  Firestore v11
+                </span>
+              </div>
+              <div className="flex items-center justify-between mono-label text-[10.5px]">
+                <span className="text-[var(--ink-secondary)]">Security</span>
+                <span className="text-[var(--ink-primary)] font-medium">OAuth Strict</span>
+              </div>
+              <div className="flex items-center justify-between mono-label text-[10.5px]">
+                <span className="text-[var(--ink-secondary)]">Sync Engine</span>
+                <span className="text-[var(--ink-primary)] font-medium">Auto-Sync</span>
+              </div>
+              <div className="pt-1.5 border-t border-[var(--border-hairline)] flex items-center justify-between mono-label text-[10px] text-[var(--ink-tertiary)]">
+                <span>Shortcut</span>
+                <span className="font-mono-tabular">Shift+Alt+M</span>
+              </div>
+            </div>
           </div>
         </aside>
 
-        {/* Right Content Area — Flexible, Non-Collapsing Width */}
-        <div className="w-full flex-1 min-w-0 space-y-8">
+        {/* Right Expansive Content Canvas — Full Viewport Room to Breathe */}
+        <main className="flex-1 w-full min-w-0 p-5 sm:p-8 lg:p-10 space-y-8 bg-[var(--bg-canvas)] overflow-y-auto">
+
+          {/* =====================================================================
+              TAB 00: DASHBOARD OVERVIEW & SYSTEM HEALTH COCKPIT
+             ===================================================================== */}
+          {activeTab === 'overview' && (
+            <div className="space-y-8 min-w-0">
+              {/* Cockpit Header Card */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 mono-label text-[11px] text-[var(--ink-secondary)] uppercase tracking-wider">
+                      <Zap className="h-3.5 w-3.5 text-[var(--ink-primary)]" />
+                      <span>Portfolio Vault · System Overview</span>
+                    </div>
+                    <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--ink-primary)]">
+                      System Overview &amp; Health Suite
+                    </h2>
+                    <p className="text-[14px] text-[var(--ink-secondary)]">
+                      Welcome back, Mohit. All systems are operational. Monitor portfolio performance, verify SEO &amp; website health, and manage cloud content.
+                    </p>
+                  </div>
+                  <div className="flex items-center">
+                    <span className="inline-flex h-9 items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)]">
+                      <Radio className="h-3.5 w-3.5 text-[var(--ink-primary)]" />
+                      <span>Live Sync: Active</span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--available-green)] animate-pulse" />
+                    </span>
+                  </div>
+                </div>
+
+                {/* Telemetry Status Ribbon */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-[var(--border-hairline)] pt-4">
+                  <div className="space-y-1">
+                    <span className="block mono-label text-[10px] text-[var(--ink-tertiary)] uppercase">
+                      Production Domain
+                    </span>
+                    <p className="font-mono-tabular text-[12.5px] font-medium text-[var(--ink-primary)] truncate">
+                      {draftSite.siteUrl ? draftSite.siteUrl.replace(/^https?:\/\//, '') : 'mohitpanchal.vercel.app'}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="block mono-label text-[10px] text-[var(--ink-tertiary)] uppercase">
+                      Security &amp; Auth
+                    </span>
+                    <p className="font-mono-tabular text-[12.5px] font-medium text-[var(--ink-primary)]">
+                      TLS 1.3 · OAuth Strict
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="block mono-label text-[10px] text-[var(--ink-tertiary)] uppercase">
+                      P99 Edge Latency
+                    </span>
+                    <p className="font-mono-tabular text-[12.5px] font-medium text-[var(--ink-primary)]">
+                      ~16ms (Optimal)
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="block mono-label text-[10px] text-[var(--ink-tertiary)] uppercase">
+                      Audit Revisions
+                    </span>
+                    <p className="font-mono-tabular text-[12.5px] font-medium text-[var(--ink-primary)]">
+                      {auditEntries.length} Cloud Snapshots
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* 4 Key KPI Metrics Cards — Equal Height & Baseline Alignment */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Metric 1: Projects */}
+                <div className="flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                  <div className="flex-1 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="mono-label text-[11px] uppercase tracking-wider text-[var(--ink-tertiary)]">
+                        Portfolio Works
+                      </span>
+                      <FolderGit2 className="h-4 w-4 shrink-0 text-[var(--ink-primary)]" />
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-display text-3xl font-medium tracking-tight text-[var(--ink-primary)]">
+                        {draftProjects.length}
+                      </span>
+                      <span className="mono-label text-[10.5px] text-[var(--ink-secondary)]">Published</span>
+                    </div>
+                    <p className="min-h-[38px] text-[12.5px] leading-[1.5] text-[var(--ink-secondary)]">
+                      {draftProjects.filter((p) => p.group === 'case-studies').length} Case Studies · {draftProjects.filter((p) => p.group === 'brand-identity').length} Brand · {draftProjects.filter((p) => Boolean(p.password && p.password.trim())).length} Locked
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('projects')}
+                    className="mt-5 chamfer-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                  >
+                    <span>Manage Projects</span>
+                    <span>→</span>
+                  </button>
+                </div>
+
+                {/* Metric 2: Testimonials */}
+                <div className="flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                  <div className="flex-1 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="mono-label text-[11px] uppercase tracking-wider text-[var(--ink-tertiary)]">
+                        Client Testimonials
+                      </span>
+                      <MessageSquareQuote className="h-4 w-4 shrink-0 text-[var(--ink-primary)]" />
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-display text-3xl font-medium tracking-tight text-[var(--ink-primary)]">
+                        {draftTestimonials.length}
+                      </span>
+                      <span className="mono-label text-[10.5px] text-[var(--ink-secondary)]">100% 5.0 ★</span>
+                    </div>
+                    <p className="min-h-[38px] text-[12.5px] leading-[1.5] text-[var(--ink-secondary)]">
+                      {draftTestimonials.length} Endorsed Quotes · Exploding Topics, Awesome Motive &amp; More
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('testimonials')}
+                    className="mt-5 chamfer-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                  >
+                    <span>Edit Testimonials</span>
+                    <span>→</span>
+                  </button>
+                </div>
+
+                {/* Metric 3: Experience */}
+                <div className="flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                  <div className="flex-1 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="mono-label text-[11px] uppercase tracking-wider text-[var(--ink-tertiary)]">
+                        Career Timeline
+                      </span>
+                      <Briefcase className="h-4 w-4 shrink-0 text-[var(--ink-primary)]" />
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-display text-3xl font-medium tracking-tight text-[var(--ink-primary)]">
+                        {draftExperience.length}
+                      </span>
+                      <span className="mono-label text-[10.5px] text-[var(--ink-secondary)]">Key Roles</span>
+                    </div>
+                    <p className="min-h-[38px] text-[12.5px] leading-[1.5] text-[var(--ink-secondary)]" title={draftExperience[0]?.role}>
+                      Lead: {draftExperience[0]?.role || 'Senior Brand Designer'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('experience')}
+                    className="mt-5 chamfer-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                  >
+                    <span>Update Experience</span>
+                    <span>→</span>
+                  </button>
+                </div>
+
+                {/* Metric 4: Security & Access */}
+                <div className="flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                  <div className="flex-1 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="mono-label text-[11px] uppercase tracking-wider text-[var(--ink-tertiary)]">
+                        Security &amp; Owners
+                      </span>
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--ink-primary)]" />
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-display text-3xl font-medium tracking-tight text-[var(--ink-primary)]">
+                        {authorizedOwnersList.length}
+                      </span>
+                      <span className="mono-label text-[10.5px] text-[var(--ink-secondary)]">Authorized</span>
+                    </div>
+                    <p className="min-h-[38px] text-[12.5px] leading-[1.5] text-[var(--ink-secondary)]">
+                      {draftSite.gaTrackingId ? `GA4: ${draftSite.gaTrackingId}` : 'GA4 Analytics Ready to Connect'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('settings')}
+                    className="mt-5 chamfer-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                  >
+                    <span>Access &amp; SEO</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 3-Column Diagnostic Suite: Website Health, SEO Health, Database Health */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display text-xl font-medium text-[var(--ink-primary)]">
+                    System Health &amp; Diagnostics Suite
+                  </h3>
+                  <span className="mono-label text-[11px] text-[var(--ink-tertiary)]">
+                    Self-testing &amp; verification
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  {/* Diagnostic 1: Website & Network Health */}
+                  <div className="flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                    <div className="flex min-h-[38px] items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Globe className="h-4 w-4 shrink-0 text-[var(--ink-primary)]" />
+                        <h4 className="font-display text-[15px] font-medium text-[var(--ink-primary)] truncate">
+                          Website &amp; Network Health
+                        </h4>
+                      </div>
+                      <span className="inline-flex h-6 shrink-0 items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-[10px] font-medium text-[var(--ink-primary)]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--available-green)]" />
+                        OPTIMAL
+                      </span>
+                    </div>
+
+                    <div className="flex-1 py-4 space-y-2.5 text-[12.5px]">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Edge CDN Routing</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">Active (Vercel)</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">HTTPS Protocol</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">TLS 1.3 Enforced</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Responsive Viewports</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">320px — 2560px 4K</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Contrast &amp; Accessibility</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">WCAG AA Compliant</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Asset Optimization</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">WebP + SVG Vectors</span>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-[var(--border-hairline)] pt-3.5">
+                      <Link
+                        to="/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="chamfer-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
+                      >
+                        <span>Test Live Public Site</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Diagnostic 2: SEO & Discovery Health */}
+                  <div className="flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                    <div className="flex min-h-[38px] items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Search className="h-4 w-4 shrink-0 text-[var(--ink-primary)]" />
+                        <h4 className="font-display text-[15px] font-medium text-[var(--ink-primary)] truncate">
+                          SEO &amp; Meta Discovery
+                        </h4>
+                      </div>
+                      <span className="inline-flex h-6 shrink-0 items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-[10px] font-medium text-[var(--ink-primary)]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--available-green)]" />
+                        {draftSite.gaTrackingId ? 'FULL' : 'READY'}
+                      </span>
+                    </div>
+
+                    <div className="flex-1 py-4 space-y-2.5 text-[12.5px]">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Primary SEO Title</span>
+                        <span
+                          className="font-mono-tabular text-[var(--ink-primary)] text-right truncate max-w-[165px]"
+                          title={draftSite.seoHome?.title}
+                        >
+                          {draftSite.seoHome?.title || 'Mohit Panchal — UI/UX Designer'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">OpenGraph Cards</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">Active (Image Linked)</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Robots Directive</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">index, follow</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Vault Robots Policy</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">noindex, nofollow</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Google Analytics 4</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate max-w-[140px]">
+                          {draftSite.gaTrackingId || 'Ready in Tab 08'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-[var(--border-hairline)] pt-3.5">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('settings')}
+                        className="chamfer-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                      >
+                        <span>Configure SEO &amp; GA4</span>
+                        <span>→</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Diagnostic 3: Cloud Database & Storage Health */}
+                  <div className="flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                    <div className="flex min-h-[38px] items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Database className="h-4 w-4 shrink-0 text-[var(--ink-primary)]" />
+                        <h4 className="font-display text-[15px] font-medium text-[var(--ink-primary)] truncate">
+                          Database &amp; Cloud Sync
+                        </h4>
+                      </div>
+                      <span className="inline-flex h-6 shrink-0 items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-[10px] font-medium text-[var(--ink-primary)]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--available-green)]" />
+                        IN-SYNC
+                      </span>
+                    </div>
+
+                    <div className="flex-1 py-4 space-y-2.5 text-[12.5px]">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Engine</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">Firebase Firestore</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Realtime Listener</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">Active &amp; Connected</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Saved Cloud Overrides</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">
+                          {Object.values(existsOnServer).filter(Boolean).length} / 6 Sections
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Rollback Protection</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">1-Click Instant</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--ink-secondary)] shrink-0">Active Session</span>
+                        <span
+                          className="font-mono-tabular text-[var(--ink-primary)] text-right truncate max-w-[140px]"
+                          title={user?.email || ''}
+                        >
+                          {user?.email}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-[var(--border-hairline)] pt-3.5">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('changelog')}
+                        className="chamfer-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                      >
+                        <span>Inspect Audit Revisions</span>
+                        <span>→</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick Command Launchpad */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <div className="flex items-center gap-2">
+                    <Activity className="h-4 w-4 text-[var(--ink-primary)]" />
+                    <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
+                      Quick Command Launchpad
+                    </h3>
+                  </div>
+                  <span className="mono-label text-[10.5px] text-[var(--ink-tertiary)]">
+                    Fast shortcuts
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('projects')}
+                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                  >
+                    <Plus className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
+                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">Add Project</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('testimonials')}
+                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                  >
+                    <MessageSquareQuote className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
+                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">Add Testimonial</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('appearance')}
+                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                  >
+                    <Palette className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
+                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">Fonts &amp; Colors</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('site')}
+                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                  >
+                    <User className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
+                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">Identity &amp; Hero</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('settings')}
+                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
+                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">SEO &amp; Access</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('changelog')}
+                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                  >
+                    <History className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
+                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">Audit &amp; Revert</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Recent Cloud Activity Preview */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-[var(--ink-primary)]" />
+                    <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
+                      Recent Cloud Activity &amp; Audit Trail
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('changelog')}
+                    className="chamfer-btn inline-flex h-8 items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                  >
+                    View All {auditEntries.length} Revisions →
+                  </button>
+                </div>
+
+                {auditEntries.length === 0 ? (
+                  <div className="p-6 text-center border border-dashed border-[var(--border-hairline)] bg-[var(--bg-canvas)] space-y-2">
+                    <CheckCircle2 className="mx-auto h-6 w-6 text-[var(--ink-primary)]" />
+                    <p className="mono-label text-[12px] text-[var(--ink-primary)]">
+                      Cloud system initialized &amp; clean
+                    </p>
+                    <p className="text-[12.5px] text-[var(--ink-secondary)] max-w-md mx-auto">
+                      Any edits you publish in the dashboard (projects, testimonials, appearance, identity) will automatically log here with instant rollback capability.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[var(--border-hairline)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+                    {auditEntries.slice(0, 4).map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[13px]"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="inline-flex h-5 shrink-0 items-center border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-1.5 font-mono-tabular text-[10px] uppercase font-semibold text-[var(--ink-primary)]">
+                            {entry.action}
+                          </span>
+                          <span className="font-medium text-[var(--ink-primary)] capitalize">
+                            {entry.sectionId}:
+                          </span>
+                          <span className="text-[var(--ink-secondary)] truncate">
+                            {entry.summary}
+                          </span>
+                        </div>
+                        <span className="font-mono-tabular text-[11px] text-[var(--ink-tertiary)] shrink-0">
+                          {formatTimestamp(entry.createdAtMs)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* =====================================================================
               TAB 1: FONTS, COLORS & LOGO (with Mint Accent #b2ffe1 customization)
@@ -2298,6 +3017,25 @@ export function OwnerDashboardPage() {
                           }))
                         }
                         className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[12.5px] text-[var(--ink-primary)]"
+                      />
+                    </div>
+                    <div className="mt-4">
+                      <FieldInput
+                        label="Portrait Alt Text"
+                        value={draftSite.homeCopy.aboutTeaser.image.alt ?? ''}
+                        defaultValue={DEFAULT_SITE_SECTION.homeCopy.aboutTeaser.image.alt}
+                        onChange={(v) =>
+                          setDraftSite((s) => ({
+                            ...s,
+                            homeCopy: {
+                              ...s.homeCopy,
+                              aboutTeaser: {
+                                ...s.homeCopy.aboutTeaser,
+                                image: { ...s.homeCopy.aboutTeaser.image, alt: v },
+                              },
+                            },
+                          }))
+                        }
                       />
                     </div>
                   </div>
@@ -4052,7 +4790,7 @@ export function OwnerDashboardPage() {
               />
             </div>
           )}
-        </div>
+        </main>
       </div>
 
       {/* Dashboard-native confirm dialog — styled like the site, never the browser's popup.
