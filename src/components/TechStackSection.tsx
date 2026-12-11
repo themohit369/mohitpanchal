@@ -184,11 +184,11 @@ export function TechStackSection() {
                     const inner = (
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-start gap-3">
-                          <span className="mt-0.5 inline-flex shrink-0 items-center justify-center text-[var(--ink-primary)]">
+                          <span className="mt-0.5 inline-flex shrink-0 items-center justify-center text-[var(--ink-tertiary)]">
                             <ToolIcon
                               name={tool.name}
                               groupIndex={group.index}
-                              className="h-5 w-5"
+                              className="h-4 w-4"
                             />
                           </span>
                           <div className="min-w-0">
