@@ -287,7 +287,8 @@ export function LawsOfUxPage() {
             </p>
           </div>
 
-          <ChamferButton href="/laws-of-ux.pdf" external variant="secondary" size="md" icon="download">
+          {/* PDF locked for now — will redirect to Gumroad once uploaded there. */}
+          <ChamferButton variant="secondary" size="md" icon="lock" disabled ariaLabel="PDF Guide locked — coming soon on Gumroad">
             Download PDF Guide
           </ChamferButton>
         </div>

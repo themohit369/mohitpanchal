@@ -15,7 +15,7 @@ interface ChamferButtonProps {
   onClick?: (e: React.MouseEvent) => void;
   type?: 'button' | 'submit' | 'reset';
   className?: string;
-  icon?: 'arrow-right' | 'arrow-up-right' | 'download' | 'none';
+  icon?: 'arrow-right' | 'arrow-up-right' | 'download' | 'lock' | 'none';
   ariaLabel?: string;
   disabled?: boolean;
   dataSpec?: string;
@@ -35,6 +35,25 @@ const ARROW_SIZE_CLASSES: Record<Size, string> = {
 
 function ActionGlyph({ kind }: { kind: NonNullable<ChamferButtonProps['icon']> }) {
   if (kind === 'none') return null;
+  if (kind === 'lock') {
+    return (
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+        className="arrow-pass-icon shrink-0"
+      >
+        <path
+          d="M5 7V5a3 3 0 0 1 6 0v2M3.5 7h9v6h-9z"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="square"
+        />
+      </svg>
+    );
+  }
   if (kind === 'download') {
     return (
       <svg
