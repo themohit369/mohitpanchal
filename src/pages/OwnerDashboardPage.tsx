@@ -103,6 +103,7 @@ const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] 
   { label: 'Mint Accent Color', tab: 'appearance', keywords: 'accent mint color' },
   { label: 'Background & Gradients', tab: 'appearance', keywords: 'background canvas card box surface elevated cloud gradient grain noise texture hero footer light color' },
   { label: 'Website Logo', tab: 'appearance', keywords: 'logo brand image' },
+  { label: 'Show logo in header', tab: 'appearance', keywords: 'logo show hide header visible' },
   { label: 'Buttons & Link Colors', tab: 'appearance', keywords: 'button link color border underline' },
   { label: 'Site Name', tab: 'site', keywords: 'site brand name identity' },
   { label: 'Email Address', tab: 'site', keywords: 'email mailto contact' },
@@ -1761,6 +1762,29 @@ export function OwnerDashboardPage() {
                       value={draftAppearance.logoDark}
                       onChange={(e) => setDraftAppearance((p) => ({ ...p, logoDark: e.target.value }))}
                       className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[12.5px] text-[var(--ink-primary)]"
+                    />
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-4">
+                    <label className="flex cursor-pointer items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={draftAppearance.showLogo === true}
+                        onChange={(e) =>
+                          setDraftAppearance((p) => ({ ...p, showLogo: e.target.checked }))
+                        }
+                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                      />
+                      <span className="mono-label text-[var(--ink-primary)]">
+                        Show logo in header
+                      </span>
+                    </label>
+                    <FieldReset
+                      show={draftAppearance.showLogo !== DEFAULT_APPEARANCE.showLogo}
+                      onReset={() =>
+                        setDraftAppearance((p) => ({ ...p, showLogo: DEFAULT_APPEARANCE.showLogo }))
+                      }
+                      label="Show logo in header"
                     />
                   </div>
                 </div>

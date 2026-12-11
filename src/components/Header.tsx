@@ -256,13 +256,15 @@ export function Header() {
             className="inline-flex items-center gap-2.5 text-[var(--ink-primary)] transition-opacity hover:opacity-75"
             aria-label={`${site.name} — Home`}
           >
-            <img
-              src={logoSrc}
-              alt={site.name}
-              width={24}
-              height={24}
-              className="h-6 w-6 shrink-0 object-contain"
-            />
+            {appearance.showLogo && (
+              <img
+                src={logoSrc}
+                alt={site.name}
+                width={24}
+                height={24}
+                className="h-6 w-6 shrink-0 object-contain"
+              />
+            )}
             {/* Hidden on mobile per request: only logo mark appears in mobile header */}
             {site.showSiteName && (
               <span className="hidden font-display text-[15px] font-medium tracking-[-0.02em] md:inline">

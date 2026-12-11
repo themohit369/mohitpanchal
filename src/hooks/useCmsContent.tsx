@@ -55,6 +55,7 @@ export interface CmsAppearance {
   monoFont: string;
   monoUppercase: boolean;
   logoDark: string;
+  showLogo: boolean;
   lightBg: string;
   cardBg: string;
   elevatedBg: string;
@@ -148,6 +149,7 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   monoFont: 'SF Mono',
   monoUppercase: false,
   logoDark: defaultSiteConfig.logos.dark,
+  showLogo: true,
   lightBg: '#D2D5D9',
   cardBg: '#C6CACF',
   elevatedBg: '#E4E6E9',
@@ -516,6 +518,7 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     monoFont: String(data.monoFont || DEFAULT_APPEARANCE.monoFont),
     monoUppercase: data.monoUppercase === undefined ? false : Boolean(data.monoUppercase),
     logoDark: String(data.logoDark || DEFAULT_APPEARANCE.logoDark),
+    showLogo: data.showLogo === undefined ? true : Boolean(data.showLogo),
     lightBg: String(data.lightBg || DEFAULT_APPEARANCE.lightBg),
     cardBg: String(data.cardBg || DEFAULT_APPEARANCE.cardBg),
     elevatedBg: String(data.elevatedBg || DEFAULT_APPEARANCE.elevatedBg),
