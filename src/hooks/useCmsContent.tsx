@@ -284,6 +284,9 @@ const SYSTEM_FONTS = new Set([
   // Locally hosted custom fonts (have an @font-face rule in index.css) —
   // never request these from Google Fonts.
   'apk avionica',
+  'baunk',
+  'miratrix',
+  'dx neuegrid free personal use',
   // Free Awwwards-style fonts (Fontshare, locally hosted in public/fonts).
   'clash display',
   'satoshi',

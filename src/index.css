@@ -10,6 +10,49 @@
   font-display: swap;
 }
 
+/* More custom fonts supplied by Mohit (OTF → woff2, family/weight verified
+   from each file's name table) — Baunk 400, Miratrix 400, Dx Neuegrid Free
+   Personal Use 300/500/600. Lives in public/fonts, same as APK Avionica. */
+@font-face {
+  font-family: 'Baunk';
+  src: url('/fonts/Baunk-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Miratrix';
+  src: url('/fonts/Miratrix-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Dx Neuegrid Free Personal Use';
+  src: url('/fonts/DxNeuegridFreePersonalUse-300.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Dx Neuegrid Free Personal Use';
+  src: url('/fonts/DxNeuegridFreePersonalUse-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Dx Neuegrid Free Personal Use';
+  src: url('/fonts/DxNeuegridFreePersonalUse-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Free Awwwards-style fonts (Fontshare, free for commercial use) —
    locally hosted in public/fonts. See CUSTOM_FONTS / AWWWARDS_FONTS. */
 @font-face {
