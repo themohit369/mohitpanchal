@@ -36,7 +36,6 @@ import {
   User,
   UserCheck,
   UserPlus,
-  X,
   Zap,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -110,39 +109,6 @@ type TabId =
 // Tab 09 owns the social links.
 // Dashboard search index — dashboard-only (never searches the live website).
 // Each entry is an option the owner can look up; picking one jumps to its tab.
-const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] = [
-  { label: 'Overview & Health', tab: 'overview', keywords: 'overview health dashboard status metrics' },
-  { label: 'Display Font', tab: 'appearance', keywords: 'font heading display typeface' },
-  { label: 'Body Font', tab: 'appearance', keywords: 'font body text typeface' },
-  { label: 'Mono Font', tab: 'appearance', keywords: 'font mono monospace code' },
-  { label: 'Mono labels in capitals (UPPERCASE)', tab: 'appearance', keywords: 'uppercase capital mono labels caps' },
-  { label: 'Text Colors', tab: 'appearance', keywords: 'text color heading body paragraph secondary muted font ink' },
-  { label: 'Mint Accent Color', tab: 'appearance', keywords: 'accent mint color' },
-  { label: 'Background & Gradients', tab: 'appearance', keywords: 'background canvas card box surface elevated cloud gradient grain noise texture hero footer light color' },
-  { label: 'Website Logo', tab: 'appearance', keywords: 'logo brand image' },
-  { label: 'Show logo in header', tab: 'appearance', keywords: 'logo show hide header visible' },
-  { label: 'Buttons & Link Colors', tab: 'appearance', keywords: 'button link color border underline' },
-  { label: 'Site Name', tab: 'site', keywords: 'site brand name identity' },
-  { label: 'Email Address', tab: 'site', keywords: 'email mailto contact' },
-  { label: 'Hero Headline', tab: 'site', keywords: 'hero headline title' },
-  { label: 'Hero Lead Paragraph', tab: 'site', keywords: 'hero lead paragraph intro' },
-  { label: 'Contact CTA', tab: 'site', keywords: 'contact cta button' },
-  { label: 'Hero Portrait Image', tab: 'site', keywords: 'hero portrait photo image' },
-  { label: 'Hero Links', tab: 'site', keywords: 'hero social links lets connect' },
-  { label: 'Social Links', tab: 'socials', keywords: 'social links' },
-  { label: 'Header Links', tab: 'socials', keywords: 'header nav navigation links menu' },
-  { label: 'Footer Links', tab: 'socials', keywords: 'footer links social numbered' },
-  { label: 'Footer Page Links', tab: 'socials', keywords: 'footer page links laws resume atomic' },
-  { label: 'Projects', tab: 'projects', keywords: 'projects work portfolio password' },
-  { label: 'About', tab: 'about', keywords: 'about bio skills book portrait' },
-  { label: 'Experience', tab: 'experience', keywords: 'experience career roles jobs' },
-  { label: 'Testimonials', tab: 'testimonials', keywords: 'testimonials reviews quotes' },
-  { label: 'SEO', tab: 'settings', keywords: 'seo meta title description' },
-  { label: 'Google Analytics', tab: 'settings', keywords: 'analytics google ga tracking' },
-  { label: 'Access & Owners', tab: 'settings', keywords: 'access owners authorized email' },
-  { label: 'Changelog & Revert', tab: 'changelog', keywords: 'changelog revert history restore backup' },
-];
-
 const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
   'name',
   'showSiteName',
@@ -255,7 +221,6 @@ export function OwnerDashboardPage() {
   } = useCmsContent();
 
   const [activeTab, setActiveTab] = useState<TabId>('overview');
-  const [dashSearch, setDashSearch] = useState('');
   const [statusError, setStatusError] = useState<string | null>(null);
 
   // Dashboard-native confirm dialog state — styled like the site, never the
@@ -939,9 +904,11 @@ export function OwnerDashboardPage() {
         <div className="w-full px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
           {/* Brand OS Identity + Breadcrumbs */}
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-9 w-9 items-center justify-center border border-[var(--border-strong)] bg-[var(--accent)] font-mono-tabular text-[12px] font-bold text-[var(--accent-fg)] shrink-0">
-              MP
-            </span>
+            <img
+              src={draftAppearance.logoDark}
+              alt="Mohit Panchal logo"
+              className="h-9 w-9 shrink-0 object-contain"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-display text-[15px] font-semibold text-[var(--ink-primary)] tracking-tight leading-tight">
@@ -1030,60 +997,6 @@ export function OwnerDashboardPage() {
           aria-label="Dashboard navigation"
         >
           <div className="space-y-5">
-            {/* Dashboard search — dashboard options only, never the live site. */}
-            <div>
-              <div className="flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2">
-                <Search className="h-3.5 w-3.5 shrink-0 text-[var(--ink-tertiary)]" />
-                <input
-                  type="text"
-                  value={dashSearch}
-                  placeholder="Search dashboard…"
-                  aria-label="Search dashboard options"
-                  onChange={(e) => setDashSearch(e.target.value)}
-                  className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--ink-primary)] outline-none placeholder:text-[var(--ink-tertiary)]"
-                />
-                {dashSearch && (
-                  <button
-                    type="button"
-                    aria-label="Clear search"
-                    onClick={() => setDashSearch('')}
-                    className="shrink-0 cursor-pointer text-[var(--ink-tertiary)] hover:text-[var(--ink-primary)]"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-              {dashSearch.trim() && (
-                <div className="mt-2 space-y-1">
-                  {DASHBOARD_SEARCH_INDEX.filter((item) =>
-                    `${item.label} ${item.keywords}`.toLowerCase().includes(dashSearch.trim().toLowerCase())
-                  ).slice(0, 8).map((item) => {
-                    const tabLabel = tabs.find((t) => t.id === item.tab)?.label ?? item.tab;
-                    return (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => {
-                          setActiveTab(item.tab);
-                          setDashSearch('');
-                        }}
-                        className="flex w-full cursor-pointer flex-col items-start gap-0.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-left transition-colors hover:border-[var(--border-strong)]"
-                      >
-                        <span className="text-[13px] text-[var(--ink-primary)]">{item.label}</span>
-                        <span className="mono-label text-[var(--ink-tertiary)]">{tabLabel}</span>
-                      </button>
-                    );
-                  })}
-                  {DASHBOARD_SEARCH_INDEX.filter((item) =>
-                    `${item.label} ${item.keywords}`.toLowerCase().includes(dashSearch.trim().toLowerCase())
-                  ).length === 0 && (
-                    <p className="px-3 py-2 text-[13px] text-[var(--ink-secondary)]">
-                      No dashboard option matches “{dashSearch.trim()}”.
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
             {navigationGroups.map((group) => (
               <div key={group.id} className="space-y-1">
                 <div className="flex items-center justify-between px-2.5 pb-1.5 border-b border-[var(--border-hairline)]">
