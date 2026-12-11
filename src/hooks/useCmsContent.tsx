@@ -59,6 +59,13 @@ export interface CmsAppearance {
   lightBg: string;
   cardBg: string;
   elevatedBg: string;
+  // Text colors. Empty string = use the site theme token (the live look
+  // today); a hex value overrides it. Heading is separate from body so the
+  // two can differ; secondary/muted cover meta, caption and helper text.
+  headingColor: string;
+  bodyColor: string;
+  secondaryColor: string;
+  mutedColor: string;
   mintAccent: string;
   // Button & link colors. Empty string = use the site theme token (the live
   // look today); a hex value overrides it.
@@ -152,6 +159,10 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   lightBg: '#D2D5D9',
   cardBg: '#C6CACF',
   elevatedBg: '#E4E6E9',
+  headingColor: '',
+  bodyColor: '',
+  secondaryColor: '',
+  mutedColor: '',
   mintAccent: '#b2ffe1',
   primaryBtnBg: '',
   primaryBtnHover: '',
@@ -414,6 +425,24 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     btnVar('--footer-link-hover', appearance.footerLinkHover) +
     (appearance.footerLinkUnderline === false ? '      --footer-link-underline: 0;\n' : '');
 
+  // Text colors: only override when a hex is stored; empty means "use the
+  // theme token", so the site renders exactly as today by default.
+  // Body color drives --ink-primary (main text); secondary/muted drive
+  // their own tokens. A heading color is applied through --heading-color
+  // plus a heading rule, so headings can differ from body text: the rule
+  // re-points --ink-primary inside h1-h6 (which is what the site's
+  // text-[var(--ink-primary)] classes resolve against) and sets the color
+  // directly for headings that inherit it. The resume sheet keeps its own
+  // paper ink (#111111) and is explicitly excluded.
+  const textVars =
+    btnVar('--ink-primary', appearance.bodyColor) +
+    btnVar('--ink-secondary', appearance.secondaryColor) +
+    btnVar('--ink-tertiary', appearance.mutedColor) +
+    btnVar('--heading-color', appearance.headingColor);
+  const headingRule = isHex(appearance.headingColor)
+    ? `    h1, h2, h3, h4, h5, h6 { --ink-primary: var(--heading-color); color: var(--heading-color); }\n    .resume-sheet h1, .resume-sheet h2, .resume-sheet h3, .resume-sheet h4, .resume-sheet h5, .resume-sheet h6 { --ink-primary: #111111; color: #111111; }\n`
+    : '';
+
   themeStyle.textContent = `
     :root {
       --bg-canvas: ${lightBg};
@@ -422,8 +451,8 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
       --bg-elevated: ${elevatedBg};
       --mint: ${mint};
       --accent: ${mint};
-${btnVars}    }
-  `;
+${btnVars}${textVars}    }
+${headingRule}  `;
 
   root.style.backgroundColor = lightBg;
 }
@@ -521,6 +550,10 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     lightBg: String(data.lightBg || DEFAULT_APPEARANCE.lightBg),
     cardBg: String(data.cardBg || DEFAULT_APPEARANCE.cardBg),
     elevatedBg: String(data.elevatedBg || DEFAULT_APPEARANCE.elevatedBg),
+    headingColor: String(data.headingColor || ''),
+    bodyColor: String(data.bodyColor || ''),
+    secondaryColor: String(data.secondaryColor || ''),
+    mutedColor: String(data.mutedColor || ''),
     mintAccent: String(data.mintAccent || DEFAULT_APPEARANCE.mintAccent),
     primaryBtnBg: String(data.primaryBtnBg || ''),
     primaryBtnHover: String(data.primaryBtnHover || ''),

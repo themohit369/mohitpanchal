@@ -20,6 +20,7 @@ import {
   Search,
   ShieldCheck,
   Trash2,
+  Type,
   Upload,
   UserCheck,
   UserPlus,
@@ -100,6 +101,7 @@ const DASHBOARD_SEARCH_INDEX: { label: string; tab: TabId; keywords: string }[] 
   { label: 'Body Font', tab: 'appearance', keywords: 'font body text typeface' },
   { label: 'Mono Font', tab: 'appearance', keywords: 'font mono monospace code' },
   { label: 'Mono labels in capitals (UPPERCASE)', tab: 'appearance', keywords: 'uppercase capital mono labels caps' },
+  { label: 'Text Colors', tab: 'appearance', keywords: 'text color heading body paragraph secondary muted font ink' },
   { label: 'Mint Accent Color', tab: 'appearance', keywords: 'accent mint color' },
   { label: 'Background & Gradients', tab: 'appearance', keywords: 'background canvas card box surface elevated cloud gradient grain noise texture hero footer light color' },
   { label: 'Website Logo', tab: 'appearance', keywords: 'logo brand image' },
@@ -1444,6 +1446,46 @@ export function OwnerDashboardPage() {
                       label="Mono labels in capitals"
                     />
                   </div>
+                </div>
+              </div>
+
+              {/* Text Colors */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
+                <div className="border-b border-[var(--border-hairline)] pb-4">
+                  <div className="flex items-center gap-2">
+                    <Type className="h-4 w-4 text-[var(--ink-primary)]" />
+                    <h2 className="font-display text-xl font-medium">Text Colors</h2>
+                  </div>
+                  <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+                    Heading, body and supporting text colors. Leave a field empty to keep the
+                    theme default — set a color to override it. Heading and body can differ.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <AppearanceColorField
+                    label="Heading Color"
+                    value={draftAppearance.headingColor}
+                    onChange={(v) => setDraftAppearance((p) => ({ ...p, headingColor: v }))}
+                    placeholder="#212224"
+                  />
+                  <AppearanceColorField
+                    label="Body Text Color"
+                    value={draftAppearance.bodyColor}
+                    onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyColor: v }))}
+                    placeholder="#212224"
+                  />
+                  <AppearanceColorField
+                    label="Secondary Text Color"
+                    value={draftAppearance.secondaryColor}
+                    onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryColor: v }))}
+                    placeholder="#56585c"
+                  />
+                  <AppearanceColorField
+                    label="Muted Text Color"
+                    value={draftAppearance.mutedColor}
+                    onChange={(v) => setDraftAppearance((p) => ({ ...p, mutedColor: v }))}
+                    placeholder="#6a6c70"
+                  />
                 </div>
               </div>
 
