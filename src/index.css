@@ -37,6 +37,16 @@
   font-display: swap;
 }
 
+/* Geist Pixel (Vercel's Geist family, official geist npm package) —
+   variable font, locally hosted in public/fonts like the others. */
+@font-face {
+  font-family: 'Geist Pixel';
+  src: url('/fonts/GeistPixelVF.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 
 /* ============================================================================
    DESIGN TOKENS — Editorial Portfolio System
