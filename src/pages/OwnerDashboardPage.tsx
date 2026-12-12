@@ -15,6 +15,7 @@ import {
   ExternalLink,
   FolderGit2,
   Globe,
+  History,
   LayoutDashboard,
   Link2,
   Lock,
@@ -97,7 +98,8 @@ type TabId =
   | 'about'
   | 'experience'
   | 'testimonials'
-  | 'settings';
+  | 'settings'
+  | 'changelog';
 
 // `cms_sections/site` is shared by THREE Vault tabs, so a reset must be
 // field-scoped: resetting Tab 02 used to delete the whole `site` document,
@@ -294,6 +296,7 @@ export function OwnerDashboardPage() {
       testimonials: JSON.stringify(draftTestimonials) !== JSON.stringify(testimonials),
       socials: JSON.stringify(draftSite) !== JSON.stringify(site),
       settings: JSON.stringify(draftSite) !== JSON.stringify(site),
+      changelog: false,
     }),
     [
       appearance,
@@ -870,7 +873,7 @@ export function OwnerDashboardPage() {
       items: [
         {
           id: 'overview',
-          label: '00 · Overview & Changelog',
+          label: '00 · Overview',
           icon: LayoutDashboard,
           badge: 'MAIN',
         },
@@ -932,13 +935,19 @@ export function OwnerDashboardPage() {
           icon: ShieldCheck,
           count: authorizedOwnersList.length,
         },
+        {
+          id: 'changelog',
+          label: '09 · Changelog & Revert',
+          icon: History,
+          count: auditEntries.length,
+        },
       ],
     },
   ];
 
   const allNavTabs = navigationGroups.flatMap((g) => g.items);
   const currentTabDef = allNavTabs.find((t) => t.id === activeTab);
-  const activeTabLabel = currentTabDef ? currentTabDef.label : '00 · Overview & Changelog';
+  const activeTabLabel = currentTabDef ? currentTabDef.label : '00 · Overview';
 
   return (
     <div className="animate-mp-route min-h-screen w-full bg-[var(--bg-canvas)] flex flex-col min-w-0 text-[var(--ink-primary)]">
@@ -1143,7 +1152,7 @@ export function OwnerDashboardPage() {
         <main className="flex-1 w-full min-w-0 p-5 sm:p-8 lg:p-10 space-y-8 bg-[var(--bg-canvas)] overflow-y-auto">
 
           {/* =====================================================================
-              TAB 00: OVERVIEW & CHANGELOG
+              TAB 00: OVERVIEW
              ===================================================================== */}
           {activeTab === 'overview' && (
             <div className="space-y-8 min-w-0">
@@ -1499,7 +1508,7 @@ export function OwnerDashboardPage() {
                     <div className="border-t border-[var(--border-hairline)] pt-3.5">
                       <button
                         type="button"
-                        onClick={() => document.getElementById('changelog-section')?.scrollIntoView({ behavior: 'smooth' })}
+                        onClick={() => setActiveTab('changelog')}
                         className="chamfer-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <span>Jump to Changelog</span>
@@ -1508,174 +1517,6 @@ export function OwnerDashboardPage() {
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Changelog & Revert — merged into Overview */}
-              <div id="changelog-section" className="space-y-8 border-t border-[var(--border-hairline)] pt-8">
-                <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--ink-primary)]">
-                  Changelog &amp; Revert
-                </h2>
-              <div>
-                <h2 className="font-display text-2xl font-medium">Changelog &amp; Section Reversion</h2>
-                <p className="mt-2 text-[15px] text-[var(--ink-secondary)]">
-                  Review all saved updates and audit history recorded in Firestore. You can instantly reset
-                  or revert any section back to its original default code state.
-                </p>
-              </div>
-
-              {/* Backup & Restore — one JSON file holds every saved section */}
-              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
-                      Backup &amp; Restore
-                    </h3>
-                    <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                      Download every saved setting as one JSON backup, or restore from a backup file.
-                      Restoring overwrites all sections.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleExportSettings}
-                      className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label font-medium text-[var(--accent-fg)]"
-                    >
-                      <Download className="h-3.5 w-3.5" /> Export backup
-                    </button>
-                    <label className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2.5 mono-label text-[var(--ink-primary)]">
-                      <Upload className="h-3.5 w-3.5" />
-                      <span>Restore backup</span>
-                      <input
-                        type="file"
-                        accept="application/json,.json"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          e.target.value = '';
-                          if (file) void handleRestoreSettings(file);
-                        }}
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              {/* Reversion Cards — Stable Grid with min-w-0.
-                  `site` is split in three on purpose: Identity & Hero (Tab 02),
-                  Social Links (Tab 03) and SEO, Analytics & Access (Tab 08) are
-                  separate concerns that happen to live in one Firestore document,
-                  so each gets its own card and its own field-scoped reset. */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
-                {(
-                  [
-                    { key: 'appearance', label: '01 · Fonts, Colors & Logo', sectionId: 'appearance' },
-                    {
-                      key: 'site-identity',
-                      label: '02 · Identity & Hero',
-                      sectionId: 'site',
-                      fields: SITE_IDENTITY_FIELDS,
-                      otherLabel: 'social links, SEO, analytics and access settings',
-                      resetLabel: 'Identity & Hero',
-                    },
-                    {
-                      key: 'site-socials',
-                      label: '03 · Social Links',
-                      sectionId: 'site',
-                      fields: SITE_LINKS_FIELDS,
-                      otherLabel: 'identity, hero, SEO, analytics and access settings',
-                      resetLabel: 'Social Links',
-                    },
-                    { key: 'projects', label: '04 · Portfolio Projects', sectionId: 'projects' },
-                    { key: 'about', label: '05 · About, Skills & Book', sectionId: 'about' },
-                    { key: 'testimonials', label: '07 · Testimonials', sectionId: 'testimonials' },
-                    { key: 'experience', label: '06 · Career & Experience', sectionId: 'experience' },
-                    {
-                      key: 'site-seo',
-                      label: '08 · SEO, Analytics & Access',
-                      sectionId: 'site',
-                      fields: SITE_SEO_FIELDS,
-                      otherLabel: 'identity and hero content',
-                      resetLabel: 'SEO, Analytics & Access',
-                    },
-                  ] as {
-                    key: string;
-                    label: string;
-                    sectionId: CmsSectionId;
-                    fields?: (keyof CmsSiteSection)[];
-                    otherLabel?: string;
-                    resetLabel?: string;
-                  }[]
-                ).map((sec) => {
-                  const activeOverride = existsOnServer[sec.sectionId];
-                  return (
-                    <div
-                      key={sec.key}
-                      className="flex flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 min-w-0 overflow-hidden"
-                    >
-                      <div className="min-w-0">
-                        <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] truncate">
-                          {sec.label}
-                        </h3>
-                        <p className="mt-1 mono-label text-[var(--ink-secondary)]">
-                          {activeOverride ? 'Status: Saved to Cloud' : 'Status: Default Code'}
-                        </p>
-                      </div>
-                      <div className="mt-6 border-t border-[var(--border-hairline)] pt-4">
-                        <button
-                          type="button"
-                          disabled={!activeOverride || savingSection === sec.sectionId}
-                          onClick={() =>
-                            sec.fields
-                              ? void handleResetSiteFields(
-                                  sec.fields,
-                                  sec.resetLabel ?? sec.label,
-                                  sec.otherLabel ?? ''
-                                )
-                              : void handleResetSection(sec.sectionId)
-                          }
-                          className="chamfer-btn inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-[var(--redline)] bg-[var(--redline)]/10 px-3.5 py-2.5 mono-label text-[var(--redline)] hover:bg-[var(--redline)] hover:text-white disabled:opacity-30"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          <span>Revert Section</span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Audit Trail Log */}
-              <div className="border-t border-[var(--border-hairline)] pt-8 min-w-0">
-                <h3 className="font-display text-xl font-medium">Activity Audit Trail</h3>
-                <div className="mt-4 divide-y divide-[var(--border-hairline)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] min-w-0 overflow-hidden">
-                  {auditEntries.length === 0 ? (
-                    <p className="p-4 mono-label text-[var(--ink-tertiary)]">
-                      No changes recorded in Firestore audit log yet.
-                    </p>
-                  ) : (
-                    auditEntries.map((entry) => (
-                      <div
-                        key={entry.id}
-                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 text-[13.5px] min-w-0"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <span className="mr-2.5 mono-label uppercase text-[var(--available-green)]">
-                            [{entry.action}]
-                          </span>
-                          <span className="font-medium text-[var(--ink-primary)]">
-                            {entry.sectionId}
-                          </span>
-                          <span className="ml-2 text-[var(--ink-secondary)] break-words">— {entry.summary}</span>
-                        </div>
-                        <span className="mono-label text-[var(--ink-tertiary)] shrink-0">
-                          {formatTimestamp(entry.createdAtMs)}
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
               </div>
 
             </div>
@@ -4522,6 +4363,174 @@ export function OwnerDashboardPage() {
           )}
 
 
+          {/* =====================================================================
+              TAB 9: CHANGELOG & REVERT
+             ===================================================================== */}
+          {activeTab === 'changelog' && (
+            <div className="space-y-8">
+              <div>
+                <h2 className="font-display text-2xl font-medium">Changelog &amp; Section Reversion</h2>
+                <p className="mt-2 text-[15px] text-[var(--ink-secondary)]">
+                  Review all saved updates and audit history recorded in Firestore. You can instantly reset
+                  or revert any section back to its original default code state.
+                </p>
+              </div>
+
+              {/* Backup & Restore — one JSON file holds every saved section */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
+                      Backup &amp; Restore
+                    </h3>
+                    <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+                      Download every saved setting as one JSON backup, or restore from a backup file.
+                      Restoring overwrites all sections.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleExportSettings}
+                      className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label font-medium text-[var(--accent-fg)]"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Export backup
+                    </button>
+                    <label className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2.5 mono-label text-[var(--ink-primary)]">
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Restore backup</span>
+                      <input
+                        type="file"
+                        accept="application/json,.json"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (file) void handleRestoreSettings(file);
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Reversion Cards — Stable Grid with min-w-0.
+                  `site` is split in three on purpose: Identity & Hero (Tab 02),
+                  Social Links (Tab 03) and SEO, Analytics & Access (Tab 08) are
+                  separate concerns that happen to live in one Firestore document,
+                  so each gets its own card and its own field-scoped reset. */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
+                {(
+                  [
+                    { key: 'appearance', label: '01 · Fonts, Colors & Logo', sectionId: 'appearance' },
+                    {
+                      key: 'site-identity',
+                      label: '02 · Identity & Hero',
+                      sectionId: 'site',
+                      fields: SITE_IDENTITY_FIELDS,
+                      otherLabel: 'social links, SEO, analytics and access settings',
+                      resetLabel: 'Identity & Hero',
+                    },
+                    {
+                      key: 'site-socials',
+                      label: '03 · Social Links',
+                      sectionId: 'site',
+                      fields: SITE_LINKS_FIELDS,
+                      otherLabel: 'identity, hero, SEO, analytics and access settings',
+                      resetLabel: 'Social Links',
+                    },
+                    { key: 'projects', label: '04 · Portfolio Projects', sectionId: 'projects' },
+                    { key: 'about', label: '05 · About, Skills & Book', sectionId: 'about' },
+                    { key: 'testimonials', label: '07 · Testimonials', sectionId: 'testimonials' },
+                    { key: 'experience', label: '06 · Career & Experience', sectionId: 'experience' },
+                    {
+                      key: 'site-seo',
+                      label: '08 · SEO, Analytics & Access',
+                      sectionId: 'site',
+                      fields: SITE_SEO_FIELDS,
+                      otherLabel: 'identity and hero content',
+                      resetLabel: 'SEO, Analytics & Access',
+                    },
+                  ] as {
+                    key: string;
+                    label: string;
+                    sectionId: CmsSectionId;
+                    fields?: (keyof CmsSiteSection)[];
+                    otherLabel?: string;
+                    resetLabel?: string;
+                  }[]
+                ).map((sec) => {
+                  const activeOverride = existsOnServer[sec.sectionId];
+                  return (
+                    <div
+                      key={sec.key}
+                      className="flex flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 min-w-0 overflow-hidden"
+                    >
+                      <div className="min-w-0">
+                        <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] truncate">
+                          {sec.label}
+                        </h3>
+                        <p className="mt-1 mono-label text-[var(--ink-secondary)]">
+                          {activeOverride ? 'Status: Saved to Cloud' : 'Status: Default Code'}
+                        </p>
+                      </div>
+                      <div className="mt-6 border-t border-[var(--border-hairline)] pt-4">
+                        <button
+                          type="button"
+                          disabled={!activeOverride || savingSection === sec.sectionId}
+                          onClick={() =>
+                            sec.fields
+                              ? void handleResetSiteFields(
+                                  sec.fields,
+                                  sec.resetLabel ?? sec.label,
+                                  sec.otherLabel ?? ''
+                                )
+                              : void handleResetSection(sec.sectionId)
+                          }
+                          className="chamfer-btn inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-[var(--redline)] bg-[var(--redline)]/10 px-3.5 py-2.5 mono-label text-[var(--redline)] hover:bg-[var(--redline)] hover:text-white disabled:opacity-30"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          <span>Revert Section</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Audit Trail Log */}
+              <div className="border-t border-[var(--border-hairline)] pt-8 min-w-0">
+                <h3 className="font-display text-xl font-medium">Activity Audit Trail</h3>
+                <div className="mt-4 divide-y divide-[var(--border-hairline)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] min-w-0 overflow-hidden">
+                  {auditEntries.length === 0 ? (
+                    <p className="p-4 mono-label text-[var(--ink-tertiary)]">
+                      No changes recorded in Firestore audit log yet.
+                    </p>
+                  ) : (
+                    auditEntries.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 text-[13.5px] min-w-0"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <span className="mr-2.5 mono-label uppercase text-[var(--available-green)]">
+                            [{entry.action}]
+                          </span>
+                          <span className="font-medium text-[var(--ink-primary)]">
+                            {entry.sectionId}
+                          </span>
+                          <span className="ml-2 text-[var(--ink-secondary)] break-words">— {entry.summary}</span>
+                        </div>
+                        <span className="mono-label text-[var(--ink-tertiary)] shrink-0">
+                          {formatTimestamp(entry.createdAtMs)}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </main>
       </div>
 
