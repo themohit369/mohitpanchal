@@ -13,7 +13,6 @@ type NavKey =
   | 'stack'
   | 'laws'
   | 'atomic'
-  | 'resume'
   | 'contact'
   | 'custom';
 
@@ -27,7 +26,6 @@ function navKeyForHref(href: string): NavKey {
   if (href.includes('tech-stack')) return 'stack';
   if (href.startsWith('/laws-of-ux')) return 'laws';
   if (href.startsWith('/atomic-design')) return 'atomic';
-  if (href.startsWith('/resume')) return 'resume';
   if (href === '#contact' || href.includes('contact')) return 'contact';
   return 'custom';
 }
@@ -120,10 +118,6 @@ export function Header() {
         setActiveSection('atomic');
         return;
       }
-      if (pathname.startsWith('/resume')) {
-        setActiveSection('resume');
-        return;
-      }
       if (pathname !== '/') {
         setActiveSection('start');
         return;
@@ -204,9 +198,6 @@ export function Header() {
       href: l.href,
       sectionId: sectionIdForHref(l.href, pathname),
     })),
-    ...(headerLinks.some((l) => l.href.startsWith('/resume'))
-      ? []
-      : [{ key: 'resume' as NavKey, label: 'RESUME', href: '/resume', sectionId: undefined }]),
   ];
 
   // Light-only site: always the dark-ink logo (shown on the light canvas).

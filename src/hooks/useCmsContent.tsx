@@ -605,9 +605,19 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
 }
 
 function siteFromData(data: Record<string, unknown>): CmsSiteSection {
-  return {
+  const merged = {
     ...DEFAULT_SITE_SECTION,
     ...(data as Partial<CmsSiteSection>),
+  };
+  // The /resume page was removed (2026-12-12). Older CMS data still carries
+  // Resume links in headerLinks/extraFooterLinks; drop any link to the removed
+  // route so no dead link renders. The resume PDF (resumeHref) is untouched.
+  const withoutRemovedResume = <T extends { href: string }>(links: T[] | undefined): T[] =>
+    (links ?? []).filter((l) => l.href !== '/resume');
+  return {
+    ...merged,
+    headerLinks: withoutRemovedResume(merged.headerLinks),
+    extraFooterLinks: withoutRemovedResume(merged.extraFooterLinks),
   };
 }
 

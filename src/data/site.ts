@@ -87,8 +87,7 @@ export const siteConfig = {
   // router; external links open in a new tab.
   extraFooterLinks: [
     { label: 'Laws of UX', index: '06', href: '/laws-of-ux', isInternal: true },
-    { label: 'Resume', index: '07', href: '/resume', isInternal: true },
-    { label: 'Atomic Design', index: '08', href: '/atomic-design', isInternal: true },
+    { label: 'Atomic Design', index: '07', href: '/atomic-design', isInternal: true },
   ] as SocialLink[],
   extraFooterRoute: {
     label: 'Laws of UX',
@@ -124,14 +123,6 @@ export const seoConfig = {
     ogTitle: 'About Mohit Panchal — Product & UI/UX Designer',
     ogDescription:
       'Product and UI/UX designer working across SaaS products, design systems, brand identity, and front-end prototyping.',
-  },
-  resume: {
-    title: 'Resume — UI/UX Designer | Mohit Panchal',
-    description:
-      'Resume of Mohit Panchal, UI/UX Designer with 10+ years of experience across remote product teams, WordPress products, design systems and accessibility. Download as an A4 PDF.',
-    ogTitle: 'Resume — Mohit Panchal, UI/UX Designer',
-    ogDescription:
-      'UI/UX Designer with 10+ years of experience. View the resume online or download it as an A4 PDF.',
   },
   notFound: {
     title: '404 — This page failed the usability test | Mohit Panchal',
