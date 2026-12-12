@@ -289,14 +289,15 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-4 sm:gap-5">
-            {/* Desktop Inspect mode switch (hidden on narrow mobile screens like reference) */}
+            {/* Inspect mode switch — shown on mobile too, same plain
+                text + toggle style as desktop */}
             <button
               type="button"
               role="switch"
               aria-checked={inspectMode}
               onClick={toggleInspectMode}
               title="Toggle Inspect mode (Shortcut: G)"
-              className={`hidden cursor-pointer items-center gap-2 bg-transparent mono-label transition-colors sm:inline-flex ${
+              className={`inline-flex cursor-pointer items-center gap-2 bg-transparent mono-label transition-colors ${
                 inspectMode
                   ? 'text-[var(--ink-primary)]'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
