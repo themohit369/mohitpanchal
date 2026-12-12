@@ -290,7 +290,6 @@ const SYSTEM_FONTS = new Set([
   // never request these from Google Fonts.
   'apk avionica',
   'dx neuegrid',
-  'geist pixel',
 ]);
 
 function applyAppearanceToDom(appearance: CmsAppearance) {
