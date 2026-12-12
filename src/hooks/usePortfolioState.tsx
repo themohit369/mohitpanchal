@@ -275,8 +275,13 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       lenisRef.current?.stop();
       const prevHtmlOverflow = document.documentElement.style.overflow;
       const prevBodyOverflow = document.body.style.overflow;
-      document.documentElement.style.overflow = 'hidden';
-      document.body.style.overflow = 'hidden';
+      // overflow:hidden on html/body breaks position:sticky — the header
+      // unsticks and jumps back to the document top (invisible when a menu
+      // or modal opens mid-page). overflow:clip blocks scrolling without
+      // creating a scroll container, so the sticky header stays put.
+      const lockValue = CSS.supports('overflow', 'clip') ? 'clip' : 'hidden';
+      document.documentElement.style.overflow = lockValue;
+      document.body.style.overflow = lockValue;
       return () => {
         document.documentElement.style.overflow = prevHtmlOverflow;
         document.body.style.overflow = prevBodyOverflow;
