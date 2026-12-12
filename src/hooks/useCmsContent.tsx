@@ -429,8 +429,10 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     btnVar('--link-color', appearance.bodyLinkColor) +
     btnVar('--link-hover', appearance.bodyLinkHover) +
     (appearance.bodyLinkUnderline === false ? '      --link-underline: 0;\n' : '') +
-    btnVar('--footer-link-color', appearance.footerLinkColor) +
-    btnVar('--footer-link-hover', appearance.footerLinkHover) +
+    // One link color in the dashboard: footer follows body unless a footer
+    // value was stored by the older dashboard.
+    btnVar('--footer-link-color', appearance.footerLinkColor || appearance.bodyLinkColor) +
+    btnVar('--footer-link-hover', appearance.footerLinkHover || appearance.bodyLinkHover) +
     (appearance.footerLinkUnderline === false ? '      --footer-link-underline: 0;\n' : '');
 
   // Text colors: only override when a hex is stored; empty means "use the

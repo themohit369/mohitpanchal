@@ -15,7 +15,6 @@ import {
   ExternalLink,
   FolderGit2,
   Globe,
-  History,
   LayoutDashboard,
   Link2,
   Lock,
@@ -56,7 +55,6 @@ import { usePortfolioState, useSeoHead } from '../hooks/usePortfolioState';
 import { FontPicker } from '../components/FontPicker';
 import { OWNER_EMAIL, SECRET_DASHBOARD_PATH } from '../lib/firebase';
 import {
-  TIMEZONE_PRESETS,
   formatLat,
   formatLon,
   formatUtcLabel,
@@ -94,19 +92,17 @@ type TabId =
   | 'overview'
   | 'appearance'
   | 'site'
-  | 'experience'
+  | 'socials'
   | 'projects'
   | 'about'
+  | 'experience'
   | 'testimonials'
-  | 'settings'
-  | 'changelog'
-  | 'socials';
+  | 'settings';
 
 // `cms_sections/site` is shared by THREE Vault tabs, so a reset must be
 // field-scoped: resetting Tab 02 used to delete the whole `site` document,
-// which also wiped Tab 07's measurement ID, SEO and access settings.
-// Tab 02 owns the identity/hero fields, Tab 07 owns the SEO/analytics ones,
-// Tab 09 owns the social links.
+// which also wiped Tab 08's measurement ID, SEO and access settings.
+// Tab 02 owns identity/hero, Tab 03 owns links, Tab 08 owns SEO/access.
 // Dashboard search index — dashboard-only (never searches the live website).
 // Each entry is an option the owner can look up; picking one jumps to its tab.
 const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
@@ -141,23 +137,11 @@ const SITE_SEO_FIELDS: (keyof CmsSiteSection)[] = [
 const draftColorOr = (value: string, fallback: string) =>
   /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
 
-const DISPLAY_FONT_PRESETS = [
-  'Google Sans Flex',
-  'Space Grotesk',
-  'Syne',
-  'Instrument Sans',
-  'Plus Jakarta Sans',
-  'DM Sans',
-  'Inter',
-  'Outfit',
-];
-
-const MONO_FONT_PRESETS = [
-  'SF Mono',
-  'JetBrains Mono',
-  'Space Mono',
-  'IBM Plex Mono',
-  'Fira Code',
+const CLOUD_PRESETS: Array<{ label: string; colors: [string, string, string] }> = [
+  { label: 'Mint Sky', colors: ['#A8E6CF', '#C6C9F2', '#AED9E8'] },
+  { label: 'Lavender Dream', colors: ['#D9C6F2', '#C6C9F2', '#F2C6E0'] },
+  { label: 'Peach Sunset', colors: ['#F6D5C3', '#F2C6D8', '#EFE3B8'] },
+  { label: 'Mono Mist', colors: ['#D8DCE2', '#C9CED6', '#E4E7EC'] },
 ];
 
 const MINT_COLOR_PRESETS = [
@@ -246,6 +230,9 @@ export function OwnerDashboardPage() {
   const [draftAppearance, setDraftAppearance] = useState(appearance);
   const [draftSite, setDraftSite] = useState(site);
   const [geoQuery, setGeoQuery] = useState('');
+  // null = not touched yet: derive from whether OG text differs from SEO text.
+  const [ogSeparate, setOgSeparate] = useState<boolean | null>(null);
+  const [skillDraft, setSkillDraft] = useState('');
   const [geoLoading, setGeoLoading] = useState(false);
   const [draftAbout, setDraftAbout] = useState(about);
   const [draftExperience, setDraftExperience] = useState<ExperienceRole[]>(experience);
@@ -294,8 +281,8 @@ export function OwnerDashboardPage() {
   };
 
   // Unsaved-changes tracking: a dot marks any tab whose draft differs from
-  // the saved section. 'site' and 'settings' share one section, so both
-  // tabs show the dot when either has unsaved site edits.
+  // the saved section. 'site' and 'settings' share one section, and the
+  // About tab also holds testimonials, so those dots cover both.
   const isDirty = useMemo<Record<TabId, boolean>>(
     () => ({
       overview: false,
@@ -305,9 +292,8 @@ export function OwnerDashboardPage() {
       projects: JSON.stringify(draftProjects) !== JSON.stringify(projects),
       about: JSON.stringify(draftAbout) !== JSON.stringify(about),
       testimonials: JSON.stringify(draftTestimonials) !== JSON.stringify(testimonials),
-      settings: JSON.stringify(draftSite) !== JSON.stringify(site),
       socials: JSON.stringify(draftSite) !== JSON.stringify(site),
-      changelog: false,
+      settings: JSON.stringify(draftSite) !== JSON.stringify(site),
     }),
     [
       appearance,
@@ -338,13 +324,21 @@ export function OwnerDashboardPage() {
       void runSave('Identity & Hero Content', () =>
         saveSite(draftSite, `Updated identity (${draftSite.name}) and hero copy`)
       );
+    else if (activeTab === 'socials')
+      void runSave('Social Links', () =>
+        saveSite(draftSite, `Updated links: ${(draftSite.socials ?? []).length} social, ${(draftSite.headerLinks ?? []).length} header, ${(draftSite.extraFooterLinks ?? []).length} footer pages`)
+      );
     else if (activeTab === 'experience')
       void runSave('Experience & Career', () =>
         saveExperience(draftExperience, `Updated ${draftExperience.length} career experience roles`)
       );
     else if (activeTab === 'projects')
       void runSave('Projects', () =>
-        saveProjects(projectGroups, draftProjects, `Updated ${draftProjects.length} portfolio projects`)
+        saveProjects(
+          projectGroups,
+          draftProjects.map((proj, i) => ({ ...proj, index: String(i + 1).padStart(2, '0') })),
+          `Updated ${draftProjects.length} portfolio projects`
+        )
       );
     else if (activeTab === 'about')
       void runSave('About, Skills & Book', () =>
@@ -352,17 +346,78 @@ export function OwnerDashboardPage() {
       );
     else if (activeTab === 'testimonials')
       void runSave('Testimonials', () =>
-        saveTestimonials(draftTestimonials, `Updated ${draftTestimonials.length} testimonials`)
+        saveTestimonials(
+          draftTestimonials.map((t, i) => ({ ...t, index: String(i + 1).padStart(2, '0') })),
+          `Updated ${draftTestimonials.length} testimonials`
+        )
       );
     else if (activeTab === 'settings')
       void runSave('SEO, Analytics & Access', () =>
         saveSite(draftSite, `Updated SEO, GA (${draftSite.gaTrackingId || 'none'}), and access settings`)
       );
-    else if (activeTab === 'socials')
-      void runSave('Social Links', () =>
-        saveSite(draftSite, `Updated links: ${(draftSite.socials ?? []).length} social, ${(draftSite.headerLinks ?? []).length} header, ${(draftSite.extraFooterLinks ?? []).length} footer pages`)
+    // overview has nothing to save.
+  };
+
+  // Save All: publish every section whose draft differs from the saved one.
+  const dirtySectionCount = [
+    JSON.stringify(draftAppearance) !== JSON.stringify(appearance),
+    JSON.stringify(draftSite) !== JSON.stringify(site),
+    JSON.stringify(draftAbout) !== JSON.stringify(about),
+    JSON.stringify(draftExperience) !== JSON.stringify(experience),
+    JSON.stringify(draftProjects) !== JSON.stringify(projects),
+    JSON.stringify(draftTestimonials) !== JSON.stringify(testimonials),
+  ].filter(Boolean).length;
+
+  const handleSaveAll = async () => {
+    setStatusError(null);
+    const jobs: Array<() => Promise<void>> = [];
+    if (JSON.stringify(draftAppearance) !== JSON.stringify(appearance))
+      jobs.push(() =>
+        saveAppearance(
+          draftAppearance,
+          `Updated appearance (mint: ${draftAppearance.mintAccent}, font: ${draftAppearance.displayFont})`
+        )
       );
-    // changelog has nothing to save.
+    if (JSON.stringify(draftSite) !== JSON.stringify(site))
+      jobs.push(() =>
+        saveSite(draftSite, `Updated identity (${draftSite.name}), hero copy, links and settings`)
+      );
+    if (JSON.stringify(draftAbout) !== JSON.stringify(about))
+      jobs.push(() =>
+        saveAbout(draftAbout, 'Updated About bio, skills, portrait, education & book metadata')
+      );
+    if (JSON.stringify(draftExperience) !== JSON.stringify(experience))
+      jobs.push(() =>
+        saveExperience(draftExperience, `Updated ${draftExperience.length} career experience roles`)
+      );
+    if (JSON.stringify(draftProjects) !== JSON.stringify(projects))
+      jobs.push(() =>
+        saveProjects(
+          projectGroups,
+          draftProjects.map((proj, i) => ({ ...proj, index: String(i + 1).padStart(2, '0') })),
+          `Updated ${draftProjects.length} portfolio projects`
+        )
+      );
+    if (JSON.stringify(draftTestimonials) !== JSON.stringify(testimonials))
+      jobs.push(() =>
+        saveTestimonials(
+          draftTestimonials.map((t, i) => ({ ...t, index: String(i + 1).padStart(2, '0') })),
+          `Updated ${draftTestimonials.length} testimonials`
+        )
+      );
+    if (jobs.length === 0) return;
+    try {
+      for (const job of jobs) await job();
+      showToast(
+        jobs.length === 1
+          ? 'Saved 1 section to cloud'
+          : `Saved ${jobs.length} sections to cloud`
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to save changes.';
+      setStatusError(msg);
+      showToast(`Error: ${msg}`);
+    }
   };
 
   // Ctrl/Cmd+S saves the open tab instead of the browser's save-page dialog.
@@ -664,6 +719,12 @@ export function OwnerDashboardPage() {
       setDraftSite((s) => ({
         ...s,
         coordinates: { ...s.coordinates, city, lat: formatLat(lat), lon: formatLon(lon) },
+        locationLines: cityName
+          ? [
+              `${cityName}${addr.state ? `, ${addr.state}` : ''}`,
+              `${country}${addr.postcode ? ` · ${addr.postcode}` : ''}`,
+            ]
+          : s.locationLines,
       }));
       let tzNote = '';
       try {
@@ -783,19 +844,6 @@ export function OwnerDashboardPage() {
     ? draftSite.authorizedOwners
     : ['mohitp846@gmail.com'];
 
-  const tabs: { id: TabId; label: string }[] = [
-    { id: 'overview', label: '00 · Overview & Health' },
-    { id: 'appearance', label: '01 · Fonts, Colors & Logo' },
-    { id: 'site', label: '02 · Identity & Hero Content' },
-    { id: 'socials', label: `03 · Social Links (${(draftSite.socials ?? []).length})` },
-    { id: 'projects', label: `04 · Projects & Passwords (${draftProjects.length})` },
-    { id: 'about', label: '05 · About, Skills & Book' },
-    { id: 'experience', label: `06 · Career & Experience (${draftExperience.length})` },
-    { id: 'testimonials', label: `07 · Testimonials (${draftTestimonials.length})` },
-    { id: 'settings', label: `08 · SEO, Analytics & Access (${authorizedOwnersList.length})` },
-    { id: 'changelog', label: `09 · Changelog & Revert (${auditEntries.length})` },
-  ];
-
   // Grouped sidebar navigation — System Console / Content Management /
   // System & Administration (shell from the AI Studio export; the Social
   // Links tab is restored into Content Management and the 01–09 numbering
@@ -822,7 +870,7 @@ export function OwnerDashboardPage() {
       items: [
         {
           id: 'overview',
-          label: '00 · Overview & Health',
+          label: '00 · Overview & Changelog',
           icon: LayoutDashboard,
           badge: 'MAIN',
         },
@@ -884,19 +932,13 @@ export function OwnerDashboardPage() {
           icon: ShieldCheck,
           count: authorizedOwnersList.length,
         },
-        {
-          id: 'changelog',
-          label: '09 · Changelog & Revert',
-          icon: History,
-          count: auditEntries.length,
-        },
       ],
     },
   ];
 
   const allNavTabs = navigationGroups.flatMap((g) => g.items);
   const currentTabDef = allNavTabs.find((t) => t.id === activeTab);
-  const activeTabLabel = currentTabDef ? currentTabDef.label : '00 · Overview & Health';
+  const activeTabLabel = currentTabDef ? currentTabDef.label : '00 · Overview & Changelog';
 
   return (
     <div className="animate-mp-route min-h-screen w-full bg-[var(--bg-canvas)] flex flex-col min-w-0 text-[var(--ink-primary)]">
@@ -935,14 +977,21 @@ export function OwnerDashboardPage() {
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--available-green)] animate-pulse" />
               <span>Firestore Realtime Connected</span>
             </span>
-            <span className="text-[var(--ink-tertiary)]">·</span>
-            <span className="text-[var(--ink-secondary)] font-mono-tabular">16ms Edge</span>
-            <span className="text-[var(--ink-tertiary)]">·</span>
-            <span className="text-[var(--ink-secondary)] font-mono-tabular">TLS 1.3</span>
           </div>
 
           {/* Right Controls — Uniform 36px (h-9) Alignment */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => void handleSaveAll()}
+              disabled={dirtySectionCount === 0}
+              className="chamfer-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--accent)] px-3 mono-label text-[11px] leading-none font-medium text-[var(--accent-fg)] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Save className="h-3.5 w-3.5" />
+              <span>
+                Save All{dirtySectionCount > 0 ? ` (${dirtySectionCount})` : ''}
+              </span>
+            </button>
             {activeTab !== 'overview' && (
               <button
                 type="button"
@@ -998,7 +1047,7 @@ export function OwnerDashboardPage() {
           aria-label="Dashboard navigation"
         >
           {/* Mobile nav toggle — on small screens the sidebar starts collapsed
-              so the tab content is reachable without scrolling past all 10 tabs. */}
+              so the tab content is reachable without scrolling past all the tabs. */}
           <button
             type="button"
             onClick={() => setMobileNavOpen((v) => !v)}
@@ -1094,7 +1143,7 @@ export function OwnerDashboardPage() {
         <main className="flex-1 w-full min-w-0 p-5 sm:p-8 lg:p-10 space-y-8 bg-[var(--bg-canvas)] overflow-y-auto">
 
           {/* =====================================================================
-              TAB 00: DASHBOARD OVERVIEW & SYSTEM HEALTH COCKPIT
+              TAB 00: OVERVIEW & CHANGELOG
              ===================================================================== */}
           {activeTab === 'overview' && (
             <div className="space-y-8 min-w-0">
@@ -1134,18 +1183,18 @@ export function OwnerDashboardPage() {
                   </div>
                   <div className="space-y-1">
                     <span className="block mono-label text-[10px] text-[var(--ink-tertiary)] uppercase">
-                      Security &amp; Auth
+                      Signed-in Owner
                     </span>
-                    <p className="font-mono-tabular text-[12.5px] font-medium text-[var(--ink-primary)]">
-                      TLS 1.3 · OAuth Strict
+                    <p className="font-mono-tabular text-[12.5px] font-medium text-[var(--ink-primary)] truncate" title={user?.email || ''}>
+                      {user?.email || '—'}
                     </p>
                   </div>
                   <div className="space-y-1">
                     <span className="block mono-label text-[10px] text-[var(--ink-tertiary)] uppercase">
-                      P99 Edge Latency
+                      Saved Sections
                     </span>
                     <p className="font-mono-tabular text-[12.5px] font-medium text-[var(--ink-primary)]">
-                      ~16ms (Optimal)
+                      {Object.values(existsOnServer).filter(Boolean).length} / 6 in Cloud
                     </p>
                   </div>
                   <div className="space-y-1">
@@ -1295,7 +1344,7 @@ export function OwnerDashboardPage() {
                       <div className="flex items-center gap-2 min-w-0">
                         <Globe className="h-4 w-4 shrink-0 text-[var(--ink-primary)]" />
                         <h4 className="font-display text-[15px] font-medium text-[var(--ink-primary)] truncate">
-                          Website &amp; Network Health
+                          Website &amp; Appearance
                         </h4>
                       </div>
                       <span className="inline-flex h-6 shrink-0 items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-[10px] font-medium text-[var(--ink-primary)]">
@@ -1306,24 +1355,29 @@ export function OwnerDashboardPage() {
 
                     <div className="flex-1 py-4 space-y-2.5 text-[12.5px]">
                       <div className="flex items-center justify-between gap-4">
-                        <span className="text-[var(--ink-secondary)] shrink-0">Edge CDN Routing</span>
-                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">Active (Vercel)</span>
+                        <span className="text-[var(--ink-secondary)] shrink-0">Hosting</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">Vercel</span>
                       </div>
                       <div className="flex items-center justify-between gap-4">
-                        <span className="text-[var(--ink-secondary)] shrink-0">HTTPS Protocol</span>
-                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">TLS 1.3 Enforced</span>
+                        <span className="text-[var(--ink-secondary)] shrink-0">Heading Font</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">
+                          {draftAppearance.displayFont}
+                          {draftAppearance.displayWeight ? ` · ${draftAppearance.displayWeight}` : ''}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between gap-4">
-                        <span className="text-[var(--ink-secondary)] shrink-0">Responsive Viewports</span>
-                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">320px — 2560px 4K</span>
+                        <span className="text-[var(--ink-secondary)] shrink-0">Body Font</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">{draftAppearance.bodyFont}</span>
                       </div>
                       <div className="flex items-center justify-between gap-4">
-                        <span className="text-[var(--ink-secondary)] shrink-0">Contrast &amp; Accessibility</span>
-                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">WCAG AA Compliant</span>
+                        <span className="text-[var(--ink-secondary)] shrink-0">Accent Color</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">{draftAppearance.mintAccent}</span>
                       </div>
                       <div className="flex items-center justify-between gap-4">
-                        <span className="text-[var(--ink-secondary)] shrink-0">Asset Optimization</span>
-                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">WebP + SVG Vectors</span>
+                        <span className="text-[var(--ink-secondary)] shrink-0">Cloud Background</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] text-right truncate">
+                          {draftAppearance.cloudBackground.enabled ? `On · ${draftAppearance.cloudBackground.opacity}%` : 'Off'}
+                        </span>
                       </div>
                     </div>
 
@@ -1445,10 +1499,10 @@ export function OwnerDashboardPage() {
                     <div className="border-t border-[var(--border-hairline)] pt-3.5">
                       <button
                         type="button"
-                        onClick={() => setActiveTab('changelog')}
+                        onClick={() => document.getElementById('changelog-section')?.scrollIntoView({ behavior: 'smooth' })}
                         className="chamfer-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
-                        <span>Inspect Audit Revisions</span>
+                        <span>Jump to Changelog</span>
                         <span>→</span>
                       </button>
                     </div>
@@ -1456,131 +1510,174 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
-              {/* Quick Command Launchpad */}
-              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                  <div className="flex items-center gap-2">
-                    <Activity className="h-4 w-4 text-[var(--ink-primary)]" />
+              {/* Changelog & Revert — merged into Overview */}
+              <div id="changelog-section" className="space-y-8 border-t border-[var(--border-hairline)] pt-8">
+                <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--ink-primary)]">
+                  Changelog &amp; Revert
+                </h2>
+              <div>
+                <h2 className="font-display text-2xl font-medium">Changelog &amp; Section Reversion</h2>
+                <p className="mt-2 text-[15px] text-[var(--ink-secondary)]">
+                  Review all saved updates and audit history recorded in Firestore. You can instantly reset
+                  or revert any section back to its original default code state.
+                </p>
+              </div>
+
+              {/* Backup & Restore — one JSON file holds every saved section */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
                     <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
-                      Quick Command Launchpad
+                      Backup &amp; Restore
                     </h3>
+                    <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+                      Download every saved setting as one JSON backup, or restore from a backup file.
+                      Restoring overwrites all sections.
+                    </p>
                   </div>
-                  <span className="mono-label text-[10.5px] text-[var(--ink-tertiary)]">
-                    Fast shortcuts
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('projects')}
-                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
-                  >
-                    <Plus className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
-                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">Add Project</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('testimonials')}
-                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
-                  >
-                    <MessageSquareQuote className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
-                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">Add Testimonial</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('appearance')}
-                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
-                  >
-                    <Palette className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
-                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">Fonts &amp; Colors</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('site')}
-                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
-                  >
-                    <User className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
-                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">Identity &amp; Hero</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('settings')}
-                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
-                  >
-                    <ShieldCheck className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
-                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">SEO &amp; Access</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('changelog')}
-                    className="chamfer-card group flex h-[84px] flex-col items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-3 text-center transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
-                  >
-                    <History className="h-4 w-4 text-[var(--ink-primary)] transition-transform group-hover:scale-110" />
-                    <span className="mono-label text-[11px] leading-tight text-[var(--ink-primary)]">Audit &amp; Revert</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleExportSettings}
+                      className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label font-medium text-[var(--accent-fg)]"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Export backup
+                    </button>
+                    <label className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2.5 mono-label text-[var(--ink-primary)]">
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Restore backup</span>
+                      <input
+                        type="file"
+                        accept="application/json,.json"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (file) void handleRestoreSettings(file);
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
               </div>
 
-              {/* Recent Cloud Activity Preview */}
-              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
-                  <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-[var(--ink-primary)]" />
-                    <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
-                      Recent Cloud Activity &amp; Audit Trail
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('changelog')}
-                    className="chamfer-btn inline-flex h-8 items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
-                  >
-                    View All {auditEntries.length} Revisions →
-                  </button>
-                </div>
+              {/* Reversion Cards — Stable Grid with min-w-0.
+                  `site` is split in three on purpose: Identity & Hero (Tab 02),
+                  Social Links (Tab 03) and SEO, Analytics & Access (Tab 08) are
+                  separate concerns that happen to live in one Firestore document,
+                  so each gets its own card and its own field-scoped reset. */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
+                {(
+                  [
+                    { key: 'appearance', label: '01 · Fonts, Colors & Logo', sectionId: 'appearance' },
+                    {
+                      key: 'site-identity',
+                      label: '02 · Identity & Hero',
+                      sectionId: 'site',
+                      fields: SITE_IDENTITY_FIELDS,
+                      otherLabel: 'social links, SEO, analytics and access settings',
+                      resetLabel: 'Identity & Hero',
+                    },
+                    {
+                      key: 'site-socials',
+                      label: '03 · Social Links',
+                      sectionId: 'site',
+                      fields: SITE_LINKS_FIELDS,
+                      otherLabel: 'identity, hero, SEO, analytics and access settings',
+                      resetLabel: 'Social Links',
+                    },
+                    { key: 'projects', label: '04 · Portfolio Projects', sectionId: 'projects' },
+                    { key: 'about', label: '05 · About, Skills & Book', sectionId: 'about' },
+                    { key: 'testimonials', label: '07 · Testimonials', sectionId: 'testimonials' },
+                    { key: 'experience', label: '06 · Career & Experience', sectionId: 'experience' },
+                    {
+                      key: 'site-seo',
+                      label: '08 · SEO, Analytics & Access',
+                      sectionId: 'site',
+                      fields: SITE_SEO_FIELDS,
+                      otherLabel: 'identity and hero content',
+                      resetLabel: 'SEO, Analytics & Access',
+                    },
+                  ] as {
+                    key: string;
+                    label: string;
+                    sectionId: CmsSectionId;
+                    fields?: (keyof CmsSiteSection)[];
+                    otherLabel?: string;
+                    resetLabel?: string;
+                  }[]
+                ).map((sec) => {
+                  const activeOverride = existsOnServer[sec.sectionId];
+                  return (
+                    <div
+                      key={sec.key}
+                      className="flex flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 min-w-0 overflow-hidden"
+                    >
+                      <div className="min-w-0">
+                        <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] truncate">
+                          {sec.label}
+                        </h3>
+                        <p className="mt-1 mono-label text-[var(--ink-secondary)]">
+                          {activeOverride ? 'Status: Saved to Cloud' : 'Status: Default Code'}
+                        </p>
+                      </div>
+                      <div className="mt-6 border-t border-[var(--border-hairline)] pt-4">
+                        <button
+                          type="button"
+                          disabled={!activeOverride || savingSection === sec.sectionId}
+                          onClick={() =>
+                            sec.fields
+                              ? void handleResetSiteFields(
+                                  sec.fields,
+                                  sec.resetLabel ?? sec.label,
+                                  sec.otherLabel ?? ''
+                                )
+                              : void handleResetSection(sec.sectionId)
+                          }
+                          className="chamfer-btn inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-[var(--redline)] bg-[var(--redline)]/10 px-3.5 py-2.5 mono-label text-[var(--redline)] hover:bg-[var(--redline)] hover:text-white disabled:opacity-30"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          <span>Revert Section</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
 
-                {auditEntries.length === 0 ? (
-                  <div className="p-6 text-center border border-dashed border-[var(--border-hairline)] bg-[var(--bg-canvas)] space-y-2">
-                    <CheckCircle2 className="mx-auto h-6 w-6 text-[var(--ink-primary)]" />
-                    <p className="mono-label text-[12px] text-[var(--ink-primary)]">
-                      Cloud system initialized &amp; clean
+              {/* Audit Trail Log */}
+              <div className="border-t border-[var(--border-hairline)] pt-8 min-w-0">
+                <h3 className="font-display text-xl font-medium">Activity Audit Trail</h3>
+                <div className="mt-4 divide-y divide-[var(--border-hairline)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] min-w-0 overflow-hidden">
+                  {auditEntries.length === 0 ? (
+                    <p className="p-4 mono-label text-[var(--ink-tertiary)]">
+                      No changes recorded in Firestore audit log yet.
                     </p>
-                    <p className="text-[12.5px] text-[var(--ink-secondary)] max-w-md mx-auto">
-                      Any edits you publish in the dashboard (projects, testimonials, appearance, identity) will automatically log here with instant rollback capability.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-[var(--border-hairline)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
-                    {auditEntries.slice(0, 4).map((entry) => (
+                  ) : (
+                    auditEntries.map((entry) => (
                       <div
                         key={entry.id}
-                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[13px]"
+                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 text-[13.5px] min-w-0"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="inline-flex h-5 shrink-0 items-center border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-1.5 font-mono-tabular text-[10px] uppercase font-semibold text-[var(--ink-primary)]">
-                            {entry.action}
+                        <div className="min-w-0 flex-1">
+                          <span className="mr-2.5 mono-label uppercase text-[var(--available-green)]">
+                            [{entry.action}]
                           </span>
-                          <span className="font-medium text-[var(--ink-primary)] capitalize">
-                            {entry.sectionId}:
+                          <span className="font-medium text-[var(--ink-primary)]">
+                            {entry.sectionId}
                           </span>
-                          <span className="text-[var(--ink-secondary)] truncate">
-                            {entry.summary}
-                          </span>
+                          <span className="ml-2 text-[var(--ink-secondary)] break-words">— {entry.summary}</span>
                         </div>
-                        <span className="font-mono-tabular text-[11px] text-[var(--ink-tertiary)] shrink-0">
+                        <span className="mono-label text-[var(--ink-tertiary)] shrink-0">
                           {formatTimestamp(entry.createdAtMs)}
                         </span>
                       </div>
-                    ))}
-                  </div>
-                )}
+                    ))
+                  )}
+                </div>
               </div>
+              </div>
+
             </div>
           )}
 
@@ -1589,16 +1686,17 @@ export function OwnerDashboardPage() {
              ===================================================================== */}
           {activeTab === 'appearance' && (
             <div className="space-y-6">
-              {/* Mint & Palette Customizer */}
+              {/* Colors — accent + background surfaces in one card */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
                   <div>
                     <div className="flex items-center gap-2">
                       <Palette className="h-4 w-4 text-[var(--ink-primary)]" />
-                      <h2 className="font-display text-xl font-medium">Mint &amp; Brand Accent Colors</h2>
+                      <h2 className="font-display text-xl font-medium">Colors</h2>
                     </div>
                     <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                      Customize the signature mint accent color (<code className="font-mono-tabular">#b2ffe1</code>).
+                      Accent, canvas and card background colors — all in one place. Text colors
+                      live with their fonts below.
                     </p>
                   </div>
                   {/* Live preview chip */}
@@ -1683,9 +1781,89 @@ export function OwnerDashboardPage() {
                     </div>
                   </div>
                 </div>
+
+                <div className="grid grid-cols-1 gap-6 border-t border-[var(--border-hairline)] pt-5 lg:grid-cols-2">
+                {/* Canvas Background — bg + gradients in one block */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block mono-label text-[var(--ink-primary)]">
+                      Canvas Background
+                    </label>
+                    <FieldReset
+                      show={draftAppearance.lightBg !== DEFAULT_APPEARANCE.lightBg}
+                      onReset={() =>
+                        setDraftAppearance((p) => ({ ...p, lightBg: DEFAULT_APPEARANCE.lightBg }))
+                      }
+                      label="Canvas Background"
+                    />
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      value={draftAppearance.lightBg}
+                      onChange={(e) => setDraftAppearance((p) => ({ ...p, lightBg: e.target.value }))}
+                      className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
+                    />
+                    <input
+                      type="text"
+                      value={draftAppearance.lightBg}
+                      onChange={(e) => setDraftAppearance((p) => ({ ...p, lightBg: e.target.value }))}
+                      placeholder="#D2D5D9"
+                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
+                    />
+                  </div>
+                  <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
+                    Default: #D2D5D9 (Pascal mineral grey paper)
+                  </p>
+                </div>
+
+                {/* Card Backgrounds — box / card surface colors */}
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    {(
+                      [
+                        ['cardBg', 'Card Background', '#C6CACF', 'Boxes, image frames, tech stack tiles, testimonial cards'],
+                        ['elevatedBg', 'Elevated Background', '#E4E6E9', 'Raised panels and dashboard cards'],
+                      ] as const
+                    ).map(([key, label, placeholder, hint]) => (
+                      <div key={key} className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="block mono-label text-[var(--ink-primary)]">{label}</label>
+                          <FieldReset
+                            show={draftAppearance[key] !== DEFAULT_APPEARANCE[key]}
+                            onReset={() =>
+                              setDraftAppearance((p) => ({ ...p, [key]: DEFAULT_APPEARANCE[key] }))
+                            }
+                            label={label}
+                          />
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="color"
+                            value={draftAppearance[key]}
+                            onChange={(e) => setDraftAppearance((p) => ({ ...p, [key]: e.target.value }))}
+                            className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
+                          />
+                          <input
+                            type="text"
+                            value={draftAppearance[key]}
+                            onChange={(e) => setDraftAppearance((p) => ({ ...p, [key]: e.target.value }))}
+                            placeholder={placeholder}
+                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
+                          />
+                        </div>
+                        <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
+                          Default: {placeholder} — {hint}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                </div>
               </div>
 
-              {/* Buttons & Links */}
+              {/* Buttons & Links — bg + text only; hover/border follow automatically */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
                 <div className="border-b border-[var(--border-hairline)] pb-4">
                   <div className="flex items-center gap-2">
@@ -1693,15 +1871,14 @@ export function OwnerDashboardPage() {
                     <h2 className="font-display text-xl font-medium">Buttons &amp; Link Colors</h2>
                   </div>
                   <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                    Primary, secondary and subtle buttons plus body and footer links. Leave a
-                    field empty to keep the theme default — set a color to override it.
+                    Just background and text — hover and border colors follow automatically.
+                    Leave a field empty to keep the theme default.
                   </p>
                 </div>
 
-                {/* Primary button */}
-                <div className="space-y-2.5">
-                  <h3 className="mono-label text-[var(--ink-primary)]">Primary Button</h3>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="space-y-3">
+                    <h3 className="mono-label text-[var(--ink-primary)]">Primary Button</h3>
                     <AppearanceColorField
                       label="Background"
                       value={draftAppearance.primaryBtnBg}
@@ -1709,41 +1886,20 @@ export function OwnerDashboardPage() {
                       placeholder="#aeffe0"
                     />
                     <AppearanceColorField
-                      label="Hover Background"
-                      value={draftAppearance.primaryBtnHover}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnHover: v }))}
-                      placeholder="#96f7d2"
-                    />
-                    <AppearanceColorField
                       label="Text"
                       value={draftAppearance.primaryBtnText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnText: v }))}
                       placeholder="#212224"
                     />
-                    <AppearanceColorField
-                      label="Hover Text"
-                      value={draftAppearance.primaryBtnHoverText}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnHoverText: v }))}
-                      placeholder="#212224"
+                    <AppearanceToggleField
+                      label="Border"
+                      checked={draftAppearance.primaryBtnBorderOn}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBorderOn: v }))}
+                      defaultValue={DEFAULT_APPEARANCE.primaryBtnBorderOn}
                     />
                   </div>
-                  <ButtonBorderControl
-                    borderOn={draftAppearance.primaryBtnBorderOn}
-                    onBorderOnChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBorderOn: v }))}
-                    border={draftAppearance.primaryBtnBorder}
-                    onBorderChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBorder: v }))}
-                    borderHover={draftAppearance.primaryBtnBorderHover}
-                    onBorderHoverChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBorderHover: v }))}
-                    defaultBorderOn={DEFAULT_APPEARANCE.primaryBtnBorderOn}
-                    defaultBorder={DEFAULT_APPEARANCE.primaryBtnBorder}
-                    defaultBorderHover={DEFAULT_APPEARANCE.primaryBtnBorderHover}
-                  />
-                </div>
-
-                {/* Secondary button */}
-                <div className="space-y-2.5">
-                  <h3 className="mono-label text-[var(--ink-primary)]">Secondary Button</h3>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="space-y-3">
+                    <h3 className="mono-label text-[var(--ink-primary)]">Secondary Button</h3>
                     <AppearanceColorField
                       label="Background"
                       value={draftAppearance.secondaryBtnBg}
@@ -1751,119 +1907,44 @@ export function OwnerDashboardPage() {
                       placeholder="#e4e6e9"
                     />
                     <AppearanceColorField
-                      label="Hover Background"
-                      value={draftAppearance.secondaryBtnHover}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnHover: v }))}
-                      placeholder="#babfc6"
-                    />
-                    <AppearanceColorField
                       label="Text"
                       value={draftAppearance.secondaryBtnText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnText: v }))}
                       placeholder="#212224"
                     />
-                    <AppearanceColorField
-                      label="Hover Text"
-                      value={draftAppearance.secondaryBtnHoverText}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnHoverText: v }))}
-                      placeholder="#212224"
+                    <AppearanceToggleField
+                      label="Border"
+                      checked={draftAppearance.secondaryBtnBorderOn}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBorderOn: v }))}
+                      defaultValue={DEFAULT_APPEARANCE.secondaryBtnBorderOn}
                     />
                   </div>
-                  <ButtonBorderControl
-                    borderOn={draftAppearance.secondaryBtnBorderOn}
-                    onBorderOnChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBorderOn: v }))}
-                    border={draftAppearance.secondaryBtnBorder}
-                    onBorderChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBorder: v }))}
-                    borderHover={draftAppearance.secondaryBtnBorderHover}
-                    onBorderHoverChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBorderHover: v }))}
-                    defaultBorderOn={DEFAULT_APPEARANCE.secondaryBtnBorderOn}
-                    defaultBorder={DEFAULT_APPEARANCE.secondaryBtnBorder}
-                    defaultBorderHover={DEFAULT_APPEARANCE.secondaryBtnBorderHover}
-                  />
-                </div>
-
-                {/* Subtle / tertiary button */}
-                <div className="space-y-2.5">
-                  <h3 className="mono-label text-[var(--ink-primary)]">Subtle / Tertiary Button</h3>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="space-y-3">
+                    <h3 className="mono-label text-[var(--ink-primary)]">Subtle Button</h3>
                     <AppearanceColorField
                       label="Text"
                       value={draftAppearance.subtleBtnText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnText: v }))}
                       placeholder="#212224"
                     />
-                    <AppearanceColorField
-                      label="Hover Text"
-                      value={draftAppearance.subtleBtnHoverText}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnHoverText: v }))}
-                      placeholder="#212224"
-                    />
-                    <AppearanceColorField
-                      label="Hover Background (soft wash)"
-                      value={draftAppearance.subtleBtnHover}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnHover: v }))}
-                      placeholder="#212224"
+                    <AppearanceToggleField
+                      label="Border"
+                      checked={draftAppearance.subtleBtnBorderOn}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnBorderOn: v }))}
+                      defaultValue={DEFAULT_APPEARANCE.subtleBtnBorderOn}
                     />
                   </div>
-                  <ButtonBorderControl
-                    borderOn={draftAppearance.subtleBtnBorderOn}
-                    onBorderOnChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnBorderOn: v }))}
-                    border={draftAppearance.subtleBtnBorder}
-                    onBorderChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnBorder: v }))}
-                    borderHover={draftAppearance.subtleBtnBorderHover}
-                    onBorderHoverChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnBorderHover: v }))}
-                    defaultBorderOn={DEFAULT_APPEARANCE.subtleBtnBorderOn}
-                    defaultBorder={DEFAULT_APPEARANCE.subtleBtnBorder}
-                    defaultBorderHover={DEFAULT_APPEARANCE.subtleBtnBorderHover}
-                  />
-                </div>
-
-                {/* Links */}
-                <div className="space-y-2.5">
-                  <h3 className="mono-label text-[var(--ink-primary)]">Links</h3>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div className="space-y-3">
+                    <h3 className="mono-label text-[var(--ink-primary)]">Links</h3>
                     <AppearanceColorField
-                      label="Body Link Color"
+                      label="Link Color"
                       value={draftAppearance.bodyLinkColor}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyLinkColor: v }))}
                       placeholder="#212224"
                     />
-                    <AppearanceColorField
-                      label="Body Link Hover"
-                      value={draftAppearance.bodyLinkHover}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyLinkHover: v }))}
-                      placeholder="#56585c"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <AppearanceColorField
-                      label="Footer Link Color"
-                      value={draftAppearance.footerLinkColor}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, footerLinkColor: v }))}
-                      placeholder="#212224"
-                    />
-                    <AppearanceColorField
-                      label="Footer Link Hover"
-                      value={draftAppearance.footerLinkHover}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, footerLinkHover: v }))}
-                      placeholder="#212224"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <AppearanceToggleField
-                      label="Body Link Underline"
-                      checked={draftAppearance.bodyLinkUnderline}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyLinkUnderline: v }))}
-                      defaultValue={DEFAULT_APPEARANCE.bodyLinkUnderline}
-                      hint="The line that slides in under a link on hover."
-                    />
-                    <AppearanceToggleField
-                      label="Footer Link Underline"
-                      checked={draftAppearance.footerLinkUnderline}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, footerLinkUnderline: v }))}
-                      defaultValue={DEFAULT_APPEARANCE.footerLinkUnderline}
-                      hint="The line that slides in under a footer link on hover."
-                    />
+                    <p className="text-[12px] leading-relaxed text-[var(--ink-tertiary)]">
+                      One color for body and footer links. Hover follows automatically.
+                    </p>
                   </div>
                 </div>
 
@@ -1880,7 +1961,7 @@ export function OwnerDashboardPage() {
                         backgroundColor: draftColorOr(draftAppearance.primaryBtnBg, '#aeffe0'),
                         color: draftColorOr(draftAppearance.primaryBtnText, '#212224'),
                         borderColor: draftAppearance.primaryBtnBorderOn
-                          ? draftColorOr(draftAppearance.primaryBtnBorder, 'rgba(33,34,36,0.14)')
+                          ? 'rgba(33,34,36,0.14)'
                           : 'transparent',
                       }}
                     >
@@ -1888,12 +1969,12 @@ export function OwnerDashboardPage() {
                     </button>
                     <button
                       type="button"
-                      className="chamfer-btn border border-[var(--border-hairline)] px-4 py-2 mono-label font-medium"
+                      className="chamfer-btn border px-4 py-2 mono-label font-medium"
                       style={{
                         backgroundColor: draftColorOr(draftAppearance.secondaryBtnBg, '#e4e6e9'),
                         color: draftColorOr(draftAppearance.secondaryBtnText, '#212224'),
                         borderColor: draftAppearance.secondaryBtnBorderOn
-                          ? draftColorOr(draftAppearance.secondaryBtnBorder, 'rgba(33,34,36,0.14)')
+                          ? 'rgba(33,34,36,0.14)'
                           : 'transparent',
                       }}
                     >
@@ -1901,42 +1982,25 @@ export function OwnerDashboardPage() {
                     </button>
                     <button
                       type="button"
-                      className="chamfer-btn border border-[var(--border-hairline)] px-4 py-2 mono-label font-medium"
+                      className="chamfer-btn border px-4 py-2 mono-label font-medium"
                       style={{
                         color: draftColorOr(draftAppearance.subtleBtnText, '#212224'),
                         borderColor: draftAppearance.subtleBtnBorderOn
-                          ? draftColorOr(draftAppearance.subtleBtnBorder, 'rgba(33,34,36,0.14)')
+                          ? 'rgba(33,34,36,0.14)'
                           : 'transparent',
                       }}
                     >
                       Subtle Button
                     </button>
                     <span
-                      className="text-[14px]"
-                      style={{
-                        color: draftColorOr(draftAppearance.bodyLinkColor, '#212224'),
-                        textDecoration: draftAppearance.bodyLinkUnderline ? 'underline' : 'none',
-                      }}
+                      className="text-[14px] underline"
+                      style={{ color: draftColorOr(draftAppearance.bodyLinkColor, '#212224') }}
                     >
-                      Body link
-                    </span>
-                    <span
-                      className="text-[14px]"
-                      style={{
-                        color: draftColorOr(draftAppearance.footerLinkColor, '#212224'),
-                        textDecoration: draftAppearance.footerLinkUnderline ? 'underline' : 'none',
-                      }}
-                    >
-                      Footer link
+                      Link
                     </span>
                   </div>
-                  <p className="mt-3 text-[12px] text-[var(--ink-tertiary)]">
-                    Preview shows resting colors, borders and underlines. Hover colors apply on
-                    hover after you Save Tab 01.
-                  </p>
                 </div>
 
-                {/* Reset only this section's button & link controls */}
                 <div className="flex justify-end">
                   <button
                     type="button"
@@ -1970,22 +2034,6 @@ export function OwnerDashboardPage() {
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, displayFont: v }))}
                       placeholder="Google Sans Flex"
                     />
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {DISPLAY_FONT_PRESETS.map((font) => (
-                      <button
-                        key={font}
-                        type="button"
-                        onClick={() => setDraftAppearance((p) => ({ ...p, displayFont: font }))}
-                        className={`cursor-pointer border px-2 py-1 text-[11.5px] ${
-                          draftAppearance.displayFont === font
-                            ? 'border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--accent-fg)]'
-                            : 'border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                        }`}
-                      >
-                        {font}
-                      </button>
-                    ))}
                   </div>
                   <div className="mt-5 flex items-center justify-between gap-2">
                     <label className="block mono-label text-[var(--ink-primary)]">
@@ -2063,22 +2111,6 @@ export function OwnerDashboardPage() {
                       placeholder="Google Sans Flex"
                     />
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {DISPLAY_FONT_PRESETS.map((font) => (
-                      <button
-                        key={font}
-                        type="button"
-                        onClick={() => setDraftAppearance((p) => ({ ...p, bodyFont: font }))}
-                        className={`cursor-pointer border px-2 py-1 text-[11.5px] ${
-                          draftAppearance.bodyFont === font
-                            ? 'border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--accent-fg)]'
-                            : 'border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                        }`}
-                      >
-                        {font}
-                      </button>
-                    ))}
-                  </div>
                   <div className="mt-5">
                     <AppearanceColorField
                       label="Body Text Color"
@@ -2109,22 +2141,6 @@ export function OwnerDashboardPage() {
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, monoFont: v }))}
                       placeholder="SF Mono"
                     />
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {MONO_FONT_PRESETS.map((font) => (
-                      <button
-                        key={font}
-                        type="button"
-                        onClick={() => setDraftAppearance((p) => ({ ...p, monoFont: font }))}
-                        className={`cursor-pointer border px-2 py-1 text-[11.5px] ${
-                          draftAppearance.monoFont === font
-                            ? 'border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--accent-fg)]'
-                            : 'border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                        }`}
-                      >
-                        {font}
-                      </button>
-                    ))}
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2 pt-1">
                     <label className="flex cursor-pointer items-center gap-2.5">
@@ -2165,19 +2181,18 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
-              {/* Background & Gradients (canvas bg + cloud wash + texture) */}
+              {/* Cloud Background — soft wash in hero + footer */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
                   <div>
                     <div className="flex items-center gap-2">
                       <Cloud className="h-4 w-4 text-[var(--ink-primary)]" />
-                      <h2 className="font-display text-xl font-medium">Background &amp; Gradients</h2>
+                      <h2 className="font-display text-xl font-medium">Cloud Background</h2>
                     </div>
                     <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                      Canvas and card background colors, plus a soft cloudy wash (like TypeSafe) — light in
-                      the hero, light in the footer, nothing in between. Grain always stays on
-                      even when the gradient is off; cloud colors and intensity can only change while
-                      the gradient is on.
+                      A soft cloudy wash — light in the hero, light in the footer, nothing in
+                      between. Pick a mood and set the intensity; grain always stays on even
+                      when the gradient is off.
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -2208,134 +2223,46 @@ export function OwnerDashboardPage() {
                   </div>
                 </div>
 
-                {/* Canvas Background — bg + gradients in one block */}
-                <div className="space-y-2.5 border-b border-[var(--border-hairline)] pb-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="block mono-label text-[var(--ink-primary)]">
-                      Canvas Background
-                    </label>
-                    <FieldReset
-                      show={draftAppearance.lightBg !== DEFAULT_APPEARANCE.lightBg}
-                      onReset={() =>
-                        setDraftAppearance((p) => ({ ...p, lightBg: DEFAULT_APPEARANCE.lightBg }))
-                      }
-                      label="Canvas Background"
-                    />
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="color"
-                      value={draftAppearance.lightBg}
-                      onChange={(e) => setDraftAppearance((p) => ({ ...p, lightBg: e.target.value }))}
-                      className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
-                    />
-                    <input
-                      type="text"
-                      value={draftAppearance.lightBg}
-                      onChange={(e) => setDraftAppearance((p) => ({ ...p, lightBg: e.target.value }))}
-                      placeholder="#D2D5D9"
-                      className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
-                    />
-                  </div>
-                  <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
-                    Default: #D2D5D9 (Pascal mineral grey paper)
-                  </p>
-                </div>
-
-                {/* Card Backgrounds — box / card surface colors */}
-                <div className="space-y-2.5 border-b border-[var(--border-hairline)] pb-5">
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    {(
-                      [
-                        ['cardBg', 'Card Background', '#C6CACF', 'Boxes, image frames, tech stack tiles, testimonial cards'],
-                        ['elevatedBg', 'Elevated Background', '#E4E6E9', 'Raised panels and dashboard cards'],
-                      ] as const
-                    ).map(([key, label, placeholder, hint]) => (
-                      <div key={key} className="space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <label className="block mono-label text-[var(--ink-primary)]">{label}</label>
-                          <FieldReset
-                            show={draftAppearance[key] !== DEFAULT_APPEARANCE[key]}
-                            onReset={() =>
-                              setDraftAppearance((p) => ({ ...p, [key]: DEFAULT_APPEARANCE[key] }))
-                            }
-                            label={label}
-                          />
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <input
-                            type="color"
-                            value={draftAppearance[key]}
-                            onChange={(e) => setDraftAppearance((p) => ({ ...p, [key]: e.target.value }))}
-                            className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
-                          />
-                          <input
-                            type="text"
-                            value={draftAppearance[key]}
-                            onChange={(e) => setDraftAppearance((p) => ({ ...p, [key]: e.target.value }))}
-                            placeholder={placeholder}
-                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
-                          />
-                        </div>
-                        <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
-                          Default: {placeholder} — {hint}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                  {(
-                    [
-                      ['color1', 'Cloud Color 1 · Mint', '#A8E6CF'],
-                      ['color2', 'Cloud Color 2 · Lavender', '#C6C9F2'],
-                      ['color3', 'Cloud Color 3 · Sky Blue', '#AED9E8'],
-                    ] as const
-                  ).map(([key, label, placeholder]) => (
-                    <div key={key} className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <label className="block mono-label text-[var(--ink-primary)]">{label}</label>
-                        <FieldReset
-                          show={draftAppearance.cloudBackground[key] !== DEFAULT_APPEARANCE.cloudBackground[key]}
-                          onReset={() =>
-                            setDraftAppearance((p) => ({
-                              ...p,
-                              cloudBackground: { ...p.cloudBackground, [key]: DEFAULT_APPEARANCE.cloudBackground[key] },
-                            }))
-                          }
-                          label={label}
-                        />
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="color"
-                          value={draftAppearance.cloudBackground[key]}
-                          onChange={(e) =>
-                            setDraftAppearance((p) => ({
-                              ...p,
-                              cloudBackground: { ...p.cloudBackground, [key]: e.target.value },
-                            }))
-                          }
+                <div className="space-y-2.5">
+                  <span className="block mono-label text-[var(--ink-primary)]">Cloud Mood</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {CLOUD_PRESETS.map((preset) => {
+                      const active =
+                        draftAppearance.cloudBackground.color1.toLowerCase() === preset.colors[0].toLowerCase() &&
+                        draftAppearance.cloudBackground.color2.toLowerCase() === preset.colors[1].toLowerCase() &&
+                        draftAppearance.cloudBackground.color3.toLowerCase() === preset.colors[2].toLowerCase();
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
                           disabled={draftAppearance.cloudBackground.enabled !== true}
-                          className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5 disabled:cursor-not-allowed disabled:opacity-40"
-                        />
-                        <input
-                          type="text"
-                          value={draftAppearance.cloudBackground[key]}
-                          onChange={(e) =>
+                          onClick={() =>
                             setDraftAppearance((p) => ({
                               ...p,
-                              cloudBackground: { ...p.cloudBackground, [key]: e.target.value },
+                              cloudBackground: {
+                                ...p.cloudBackground,
+                                color1: preset.colors[0],
+                                color2: preset.colors[1],
+                                color3: preset.colors[2],
+                              },
                             }))
                           }
-                          placeholder={placeholder}
-                          disabled={draftAppearance.cloudBackground.enabled !== true}
-                          className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)] disabled:opacity-40"
-                        />
-                      </div>
-                    </div>
-                  ))}
+                          className={`inline-flex items-center gap-2 border px-2.5 py-1.5 text-[11px] mono-label transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                            active
+                              ? 'border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--accent-fg)] font-medium'
+                              : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                          }`}
+                        >
+                          <span className="flex">
+                            {preset.colors.map((c) => (
+                              <span key={c} className="h-2.5 w-2.5 rounded-none border border-black/10" style={{ backgroundColor: c }} />
+                            ))}
+                          </span>
+                          <span>{preset.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -2371,61 +2298,31 @@ export function OwnerDashboardPage() {
                       className="w-full accent-[var(--accent)] disabled:opacity-40"
                     />
                   </div>
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="flex cursor-pointer items-center gap-2.5">
-                        <input
-                          type="checkbox"
-                          checked={draftAppearance.cloudBackground.grain === true}
-                          onChange={(e) =>
-                            setDraftAppearance((p) => ({
-                              ...p,
-                              cloudBackground: { ...p.cloudBackground, grain: e.target.checked },
-                            }))
-                          }
-                          className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
-                        />
-                        <span className="mono-label text-[var(--ink-primary)]">
-                          Grain / Noise ({draftAppearance.cloudBackground.grainOpacity}%)
-                        </span>
-                      </label>
-                      <FieldReset
-                        show={draftAppearance.cloudBackground.grain !== DEFAULT_APPEARANCE.cloudBackground.grain}
-                        onReset={() =>
-                          setDraftAppearance((p) => ({
-                            ...p,
-                            cloudBackground: { ...p.cloudBackground, grain: DEFAULT_APPEARANCE.cloudBackground.grain },
-                          }))
-                        }
-                        label="Grain / Noise"
-                      />
-                    </div>
-                    <div className="flex items-center gap-2">
+                  <div className="flex items-start justify-between gap-2 pt-1">
+                    <label className="flex cursor-pointer items-center gap-2.5">
                       <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={draftAppearance.cloudBackground.grainOpacity}
+                        type="checkbox"
+                        checked={draftAppearance.cloudBackground.grain === true}
                         onChange={(e) =>
                           setDraftAppearance((p) => ({
                             ...p,
-                            cloudBackground: { ...p.cloudBackground, grainOpacity: Number(e.target.value) },
+                            cloudBackground: { ...p.cloudBackground, grain: e.target.checked },
                           }))
                         }
-                        disabled={draftAppearance.cloudBackground.grain !== true}
-                        className="w-full accent-[var(--accent)] disabled:opacity-40"
+                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
                       />
-                      <FieldReset
-                        show={draftAppearance.cloudBackground.grainOpacity !== DEFAULT_APPEARANCE.cloudBackground.grainOpacity}
-                        onReset={() =>
-                          setDraftAppearance((p) => ({
-                            ...p,
-                            cloudBackground: { ...p.cloudBackground, grainOpacity: DEFAULT_APPEARANCE.cloudBackground.grainOpacity },
-                          }))
-                        }
-                        label="Grain Opacity"
-                      />
-                    </div>
+                      <span className="mono-label text-[var(--ink-primary)]">Grain / Noise</span>
+                    </label>
+                    <FieldReset
+                      show={draftAppearance.cloudBackground.grain !== DEFAULT_APPEARANCE.cloudBackground.grain}
+                      onReset={() =>
+                        setDraftAppearance((p) => ({
+                          ...p,
+                          cloudBackground: { ...p.cloudBackground, grain: DEFAULT_APPEARANCE.cloudBackground.grain },
+                        }))
+                      }
+                      label="Grain / Noise"
+                    />
                   </div>
                 </div>
               </div>
@@ -2526,7 +2423,7 @@ export function OwnerDashboardPage() {
           )}
 
           {/* =====================================================================
-              TAB 2: IDENTITY & HERO CONTENT (Visual & Text)
+              TAB 2: IDENTITY & HERO CONTENT
              ===================================================================== */}
           {activeTab === 'site' && (
             <div className="space-y-8">
@@ -2564,45 +2461,26 @@ export function OwnerDashboardPage() {
                     label="Email Address"
                     value={draftSite.email}
                     defaultValue={DEFAULT_SITE_SECTION.email}
-                    onChange={(v) => setDraftSite((s) => ({ ...s, email: v }))}
+                    onChange={(v) =>
+                      setDraftSite((s) => ({
+                        ...s,
+                        email: v,
+                        mailtoCta: buildMailto(v, mailtoSubject(s.mailtoCta)),
+                      }))
+                    }
                   />
                   <FieldInput
-                    label="Mailto CTA Link"
-                    value={draftSite.mailtoCta}
-                    defaultValue={DEFAULT_SITE_SECTION.mailtoCta}
-                    onChange={(v) => setDraftSite((s) => ({ ...s, mailtoCta: v }))}
+                    label="Contact Button Subject"
+                    value={mailtoSubject(draftSite.mailtoCta)}
+                    onChange={(v) =>
+                      setDraftSite((s) => ({ ...s, mailtoCta: buildMailto(s.email, v) }))
+                    }
                   />
-                  <div className="grid grid-cols-2 gap-3">
-                    <FieldInput
-                      label="Phone Display"
-                      value={draftSite.phoneDisplay}
-                      defaultValue={DEFAULT_SITE_SECTION.phoneDisplay}
-                      onChange={(v) => setDraftSite((s) => ({ ...s, phoneDisplay: v }))}
-                    />
-                    <FieldInput
-                      label="Phone Href"
-                      value={draftSite.phoneHref}
-                      defaultValue={DEFAULT_SITE_SECTION.phoneHref}
-                      onChange={(v) => setDraftSite((s) => ({ ...s, phoneHref: v }))}
-                    />
-                  </div>
                   <FieldInput
                     label="Resume PDF URL"
                     value={draftSite.resumeHref}
                     defaultValue={DEFAULT_SITE_SECTION.resumeHref}
                     onChange={(v) => setDraftSite((s) => ({ ...s, resumeHref: v }))}
-                  />
-                  <FieldTextarea
-                    label="Copyright Lines (one per line)"
-                    rows={2}
-                    value={draftSite.copyrightLines.join('\n')}
-                    defaultValue={DEFAULT_SITE_SECTION.copyrightLines.join('\n')}
-                    onChange={(v) =>
-                      setDraftSite((s) => ({
-                        ...s,
-                        copyrightLines: v.split('\n').filter((x) => x.length > 0),
-                      }))
-                    }
                   />
                   {/* Resume PDF — download / upload / delete */}
                   <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
@@ -2717,46 +2595,15 @@ export function OwnerDashboardPage() {
                           </button>
                         </div>
                         <p className="mt-1 text-[12px] leading-relaxed text-[var(--ink-tertiary)]">
-                          Looks up the place on OpenStreetMap and fills city, latitude and
-                          longitude below — plus the timezone when it can be determined.
+                          Looks up the place on OpenStreetMap and fills the location lines,
+                          coordinates and timezone automatically.
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-3">
-                        <FieldInput
-                          label="City"
-                          value={draftSite.coordinates.city}
-                          defaultValue={DEFAULT_SITE_SECTION.coordinates.city}
-                          onChange={(v) =>
-                            setDraftSite((s) => ({
-                              ...s,
-                              coordinates: { ...s.coordinates, city: v },
-                            }))
-                          }
-                        />
-                        <FieldInput
-                          label="Latitude"
-                          value={draftSite.coordinates.lat}
-                          defaultValue={DEFAULT_SITE_SECTION.coordinates.lat}
-                          onChange={(v) =>
-                            setDraftSite((s) => ({
-                              ...s,
-                              coordinates: { ...s.coordinates, lat: v },
-                            }))
-                          }
-                        />
-                        <FieldInput
-                          label="Longitude"
-                          value={draftSite.coordinates.lon}
-                          defaultValue={DEFAULT_SITE_SECTION.coordinates.lon}
-                          onChange={(v) =>
-                            setDraftSite((s) => ({
-                              ...s,
-                              coordinates: { ...s.coordinates, lon: v },
-                            }))
-                          }
-                        />
-                      </div>
+                      <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
+                        {draftSite.coordinates.city} · {draftSite.coordinates.lat},{' '}
+                        {draftSite.coordinates.lon}
+                      </p>
 
                       {/* Timezone */}
                       <div>
@@ -2791,27 +2638,6 @@ export function OwnerDashboardPage() {
                             placeholder="Asia/Kolkata"
                             className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
                           />
-                        </div>
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {TIMEZONE_PRESETS.map((tz) => (
-                            <button
-                              key={tz}
-                              type="button"
-                              onClick={() =>
-                                setDraftSite((s) => ({
-                                  ...s,
-                                  coordinates: { ...s.coordinates, timezone: tz },
-                                }))
-                              }
-                              className={`inline-flex items-center gap-1 border px-2 py-1 text-[11px] mono-label transition-colors ${
-                                draftSite.coordinates.timezone === tz
-                                  ? 'border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--accent-fg)] font-medium'
-                                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                              }`}
-                            >
-                              {tz}
-                            </button>
-                          ))}
                         </div>
                         <p className="mt-2 text-[12px] mono-label text-[var(--ink-tertiary)]">
                           {isValidTimezone(draftSite.coordinates.timezone)
@@ -2999,96 +2825,6 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
-              {/* Hero Links — show in the hero */}
-              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
-                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                  <span className="mono-label text-[var(--ink-primary)]">Hero Links</span>
-                  <span className="mono-label text-[var(--ink-secondary)]">Hero only</span>
-                </div>
-                <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
-                  These links show in the hero under &ldquo;Let&rsquo;s connect:&rdquo;. Add or delete hero links here &mdash; footer links are separate below.
-                </p>
-                <div className="mt-4 space-y-3">
-                  {(draftSite.socials ?? [])
-                    .map((s, i) => ({ s, i }))
-                    .filter(({ s }) => !s.showIn || s.showIn === 'both' || s.showIn === 'hero')
-                    .map(({ s, i }, n) => (
-                      <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
-                        <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
-                          {String(n + 1).padStart(2, '0')}
-                        </span>
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <input
-                              type="text"
-                              value={s.label}
-                              placeholder="Label (e.g. LinkedIn)"
-                              aria-label={`Hero link ${n + 1} label`}
-                              onChange={(e) => {
-                                const next = (draftSite.socials ?? []).map((item, j) =>
-                                  j === i ? { ...item, label: e.target.value } : item
-                                );
-                                setDraftSite((prev) => ({ ...prev, socials: next }));
-                              }}
-                              className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                            />
-                            <button
-                              type="button"
-                              aria-label={`Delete hero link ${s.label || n + 1}`}
-                              onClick={() => {
-                                const current = draftSite.socials ?? [];
-                                const item = current[i];
-                                let next;
-                                if (!item.showIn || item.showIn === 'both') {
-                                  // In both places — remove from this section only.
-                                  next = current.map((it, j) =>
-                                    j === i ? { ...it, showIn: 'footer' as const } : it
-                                  );
-                                } else {
-                                  next = current
-                                    .filter((_, j) => j !== i)
-                                    .map((it, j) => ({ ...it, index: String(j + 1).padStart(2, '0') }));
-                                }
-                                setDraftSite((prev) => ({ ...prev, socials: next }));
-                              }}
-                              className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                            >
-                              <Trash2 className="h-3 w-3" /> Delete
-                            </button>
-                          </div>
-                          <input
-                            type="url"
-                            value={s.href}
-                            placeholder="https://…"
-                            aria-label={`Hero link ${n + 1} URL`}
-                            onChange={(e) => {
-                              const next = (draftSite.socials ?? []).map((item, j) =>
-                                j === i ? { ...item, href: e.target.value } : item
-                              );
-                              setDraftSite((prev) => ({ ...prev, socials: next }));
-                            }}
-                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const current = draftSite.socials ?? [];
-                    const next = [
-                      ...current,
-                      { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), showIn: 'hero' as const },
-                    ];
-                    setDraftSite((prev) => ({ ...prev, socials: next }));
-                  }}
-                  className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-                >
-                  <Plus className="h-3 w-3" /> Add Hero Link
-                </button>
-              </div>
-
               {/* Homepage Sections — reorder the homepage sections (Hero, Work, About…). */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
                 <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
@@ -3150,6 +2886,7 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
+
               <SectionActionBar
                 saving={savingSection === 'site'}
                 hasOverride={existsOnServer.site}
@@ -3162,7 +2899,7 @@ export function OwnerDashboardPage() {
                   void handleResetSiteFields(
                     SITE_IDENTITY_FIELDS,
                     'Identity & Hero',
-                    'SEO, analytics and access settings'
+                    'social links, SEO, analytics and access settings'
                   )
                 }
               />
@@ -3170,7 +2907,275 @@ export function OwnerDashboardPage() {
           )}
 
           {/* =====================================================================
-              TAB 3: CAREER & EXPERIENCE
+              TAB 3: SOCIAL LINKS (Header, Hero/Footer socials, Footer page links)
+             ===================================================================== */}
+          {activeTab === 'socials' && (
+            <div className="space-y-8">
+              {/* Header Links — navigation links in the top header bar */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <span className="mono-label text-[var(--ink-primary)]">Header Links</span>
+                  <span className="mono-label text-[var(--ink-secondary)]">Header only</span>
+                </div>
+                <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
+                  These links show in the top navigation bar. Add or delete header links here.
+                </p>
+                <div className="mt-4 space-y-3">
+                  {(draftSite.headerLinks ?? []).map((l, i) => (
+                    <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
+                      <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="text"
+                            value={l.label}
+                            placeholder="Label (e.g. Work)"
+                            aria-label={`Header link ${i + 1} label`}
+                            onChange={(e) => {
+                              const next = (draftSite.headerLinks ?? []).map((item, j) =>
+                                j === i ? { ...item, label: e.target.value } : item
+                              );
+                              setDraftSite((prev) => ({ ...prev, headerLinks: next }));
+                            }}
+                            className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                          />
+                          <button
+                            type="button"
+                            aria-label={`Delete header link ${l.label || i + 1}`}
+                            onClick={() => {
+                              const next = (draftSite.headerLinks ?? []).filter((_, j) => j !== i);
+                              setDraftSite((prev) => ({ ...prev, headerLinks: next }));
+                            }}
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                          >
+                            <Trash2 className="h-3 w-3" /> Delete
+                          </button>
+                        </div>
+                        <input
+                          type="text"
+                          value={l.href}
+                          placeholder="/work or https://…"
+                          aria-label={`Header link ${i + 1} URL`}
+                          onChange={(e) => {
+                            const next = (draftSite.headerLinks ?? []).map((item, j) =>
+                              j === i ? { ...item, href: e.target.value } : item
+                            );
+                            setDraftSite((prev) => ({ ...prev, headerLinks: next }));
+                          }}
+                          className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const current = draftSite.headerLinks ?? [];
+                    const next = [...current, { label: '', href: '' }];
+                    setDraftSite((prev) => ({ ...prev, headerLinks: next }));
+                  }}
+                  className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <Plus className="h-3 w-3" /> Add Header Link
+                </button>
+              </div>
+
+              {/* Social Links — one list, each link picks where it shows */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <span className="mono-label text-[var(--ink-primary)]">Social Links</span>
+                  <span className="mono-label text-[var(--ink-secondary)]">Hero + Footer</span>
+                </div>
+                <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
+                  All social links in one list. Each link chooses where it shows — hero,
+                  footer, or both. Footer numbering follows this order.
+                </p>
+                <div className="mt-4 space-y-3">
+                  {(draftSite.socials ?? []).map((s, i) => (
+                    <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
+                      <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="text"
+                            value={s.label}
+                            placeholder="Label (e.g. LinkedIn)"
+                            aria-label={`Social link ${i + 1} label`}
+                            onChange={(e) => {
+                              const next = (draftSite.socials ?? []).map((item, j) =>
+                                j === i ? { ...item, label: e.target.value } : item
+                              );
+                              setDraftSite((prev) => ({ ...prev, socials: next }));
+                            }}
+                            className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                          />
+                          <select
+                            value={s.showIn ?? 'both'}
+                            aria-label={`Social link ${i + 1} placement`}
+                            onChange={(e) => {
+                              const next = (draftSite.socials ?? []).map((item, j) =>
+                                j === i
+                                  ? { ...item, showIn: e.target.value as 'both' | 'hero' | 'footer' }
+                                  : item
+                              );
+                              setDraftSite((prev) => ({ ...prev, socials: next }));
+                            }}
+                            className="shrink-0 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2 py-2 text-[13px] text-[var(--ink-primary)]"
+                          >
+                            <option value="both">Hero + Footer</option>
+                            <option value="hero">Hero only</option>
+                            <option value="footer">Footer only</option>
+                          </select>
+                          <button
+                            type="button"
+                            aria-label={`Delete social link ${s.label || i + 1}`}
+                            onClick={() => {
+                              const next = (draftSite.socials ?? [])
+                                .filter((_, j) => j !== i)
+                                .map((item, j) => ({ ...item, index: String(j + 1).padStart(2, '0') }));
+                              setDraftSite((prev) => ({ ...prev, socials: next }));
+                            }}
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                          >
+                            <Trash2 className="h-3 w-3" /> Delete
+                          </button>
+                        </div>
+                        <input
+                          type="url"
+                          value={s.href}
+                          placeholder="https://…"
+                          aria-label={`Social link ${i + 1} URL`}
+                          onChange={(e) => {
+                            const next = (draftSite.socials ?? []).map((item, j) =>
+                              j === i ? { ...item, href: e.target.value } : item
+                            );
+                            setDraftSite((prev) => ({ ...prev, socials: next }));
+                          }}
+                          className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const current = draftSite.socials ?? [];
+                    const next = [
+                      ...current,
+                      { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), showIn: 'both' as const },
+                    ];
+                    setDraftSite((prev) => ({ ...prev, socials: next }));
+                  }}
+                  className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <Plus className="h-3 w-3" /> Add Social Link
+                </button>
+              </div>
+
+              {/* Footer Page Links — Laws of UX, Atomic Design (numbered after footer socials) */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <span className="mono-label text-[var(--ink-primary)]">Footer Page Links</span>
+                  <span className="mono-label text-[var(--ink-secondary)]">Footer only</span>
+                </div>
+                <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
+                  Page links shown in the footer after the social links. Numbering is automatic.
+                </p>
+                <div className="mt-4 space-y-3">
+                  {(draftSite.extraFooterLinks ?? []).map((l, i) => (
+                    <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
+                      <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
+                        {String((draftSite.socials ?? []).filter((x) => !x.showIn || x.showIn === 'both' || x.showIn === 'footer').length + i + 1).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="text"
+                            value={l.label}
+                            placeholder="Label (e.g. Laws of UX)"
+                            aria-label={`Footer page link ${i + 1} label`}
+                            onChange={(e) => {
+                              const next = (draftSite.extraFooterLinks ?? []).map((item, j) =>
+                                j === i ? { ...item, label: e.target.value } : item
+                              );
+                              setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
+                            }}
+                            className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                          />
+                          <button
+                            type="button"
+                            aria-label={`Delete footer page link ${l.label || i + 1}`}
+                            onClick={() => {
+                              const next = (draftSite.extraFooterLinks ?? [])
+                                .filter((_, j) => j !== i)
+                                .map((item, j) => ({ ...item, index: String(j + 1).padStart(2, '0') }));
+                              setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
+                            }}
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                          >
+                            <Trash2 className="h-3 w-3" /> Delete
+                          </button>
+                        </div>
+                        <input
+                          type="text"
+                          value={l.href}
+                          placeholder="/laws-of-ux or https://…"
+                          aria-label={`Footer page link ${i + 1} URL`}
+                          onChange={(e) => {
+                            const next = (draftSite.extraFooterLinks ?? []).map((item, j) =>
+                              j === i ? { ...item, href: e.target.value } : item
+                            );
+                            setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
+                          }}
+                          className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const current = draftSite.extraFooterLinks ?? [];
+                    const next = [
+                      ...current,
+                      { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), isInternal: true },
+                    ];
+                    setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
+                  }}
+                  className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <Plus className="h-3 w-3" /> Add Page Link
+                </button>
+              </div>
+
+              <SectionActionBar
+                saving={savingSection === 'site'}
+                hasOverride={existsOnServer.site}
+                onSave={() =>
+                  void runSave('Social Links', () =>
+                    saveSite(draftSite, `Updated links: ${(draftSite.socials ?? []).length} social, ${(draftSite.headerLinks ?? []).length} header, ${(draftSite.extraFooterLinks ?? []).length} footer pages`)
+                  )
+                }
+                onReset={() =>
+                  void handleResetSiteFields(
+                    SITE_LINKS_FIELDS,
+                    'Social Links',
+                    'identity, hero, SEO, analytics and access settings'
+                  )
+                }
+              />
+            </div>
+          )}
+
+          {/* =====================================================================
+              TAB 6: CAREER & EXPERIENCE
              ===================================================================== */}
           {activeTab === 'experience' && (
             <div className="space-y-8">
@@ -3288,44 +3293,18 @@ export function OwnerDashboardPage() {
                         }
                       />
                       <FieldInput
-                        label="Period Label"
+                        label="Period (e.g. May 2021 – Nov 2023)"
                         value={role.period}
                         onChange={(v) =>
                           setDraftExperience((prev) =>
-                            prev.map((item, i) => (i === rIdx ? { ...item, period: v } : item))
+                            prev.map((item, i) =>
+                              i === rIdx
+                                ? { ...item, period: v, ...yearsFromPeriod(v, item) }
+                                : item
+                            )
                           )
                         }
                       />
-                      <div className="grid grid-cols-2 gap-2">
-                        <FieldInput
-                          label="Start Year"
-                          type="number"
-                          value={String(role.startYear)}
-                          onChange={(v) =>
-                            setDraftExperience((prev) =>
-                              prev.map((item, i) =>
-                                i === rIdx
-                                  ? { ...item, startYear: Math.round(Number(v)) || 2020 }
-                                  : item
-                              )
-                            )
-                          }
-                        />
-                        <FieldInput
-                          label="End Year"
-                          type="number"
-                          value={String(role.endYear)}
-                          onChange={(v) =>
-                            setDraftExperience((prev) =>
-                              prev.map((item, i) =>
-                                i === rIdx
-                                  ? { ...item, endYear: Math.round(Number(v)) || 2026 }
-                                  : item
-                              )
-                            )
-                          }
-                        />
-                      </div>
                     </div>
 
                     <div className="mt-4">
@@ -3340,6 +3319,70 @@ export function OwnerDashboardPage() {
                           )
                         }
                       />
+                    </div>
+
+                    <div className="mt-4 space-y-2">
+                      <span className="block mono-label text-[var(--ink-secondary)]">
+                        Highlights
+                      </span>
+                      {role.highlights.map((h, hIdx) => (
+                        <div key={hIdx} className="flex gap-2">
+                          <input
+                            type="text"
+                            value={h.text}
+                            aria-label={`Highlight ${hIdx + 1} for ${role.company}`}
+                            onChange={(e) =>
+                              setDraftExperience((prev) =>
+                                prev.map((item, i) =>
+                                  i === rIdx
+                                    ? {
+                                        ...item,
+                                        highlights: item.highlights.map((hh, j) =>
+                                          j === hIdx ? { ...hh, text: e.target.value } : hh
+                                        ),
+                                      }
+                                    : item
+                                )
+                              )
+                            }
+                            className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                          />
+                          <button
+                            type="button"
+                            aria-label={`Delete highlight ${hIdx + 1}`}
+                            onClick={() =>
+                              setDraftExperience((prev) =>
+                                prev.map((item, i) =>
+                                  i === rIdx
+                                    ? {
+                                        ...item,
+                                        highlights: item.highlights.filter((_, j) => j !== hIdx),
+                                      }
+                                    : item
+                                )
+                              )
+                            }
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                          >
+                            <Trash2 className="h-3 w-3" /> Delete
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDraftExperience((prev) =>
+                            prev.map((item, i) =>
+                              i === rIdx
+                                ? { ...item, highlights: [...item.highlights, { text: '' }] }
+                                : item
+                            )
+                          )
+                        }
+                        className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                      >
+                        <Plus className="h-3 w-3" /> Add Highlight
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -3362,7 +3405,7 @@ export function OwnerDashboardPage() {
           )}
 
           {/* =====================================================================
-              TAB 4: PROJECTS (with Password Protection option & Upload/Download)
+              TAB 4: PROJECTS & PASSWORDS
              ===================================================================== */}
           {activeTab === 'projects' && (
             <div className="space-y-8">
@@ -3406,7 +3449,7 @@ export function OwnerDashboardPage() {
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
                       <div className="flex items-center gap-2">
                         <span className="mono-label text-[var(--ink-primary)]">
-                          Project {proj.index} · {proj.title}
+                          Project {String(idx + 1).padStart(2, '0')} · {proj.title}
                         </span>
                         {proj.password ? (
                           <span className="inline-flex items-center gap-1 border border-[var(--accent)] bg-[var(--accent)]/15 px-2 py-0.5 mono-label text-[11px] text-[var(--ink-primary)] font-medium">
@@ -3420,6 +3463,38 @@ export function OwnerDashboardPage() {
                         )}
                       </div>
                       <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label="Move project up"
+                          onClick={() => {
+                            if (idx === 0) return;
+                            setDraftProjects((prev) => {
+                              const copy = [...prev];
+                              [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
+                              return copy;
+                            });
+                          }}
+                          disabled={idx === 0}
+                          className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 mono-label disabled:opacity-30"
+                        >
+                          <ArrowUp className="h-3 w-3" /> Up
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Move project down"
+                          onClick={() => {
+                            if (idx === draftProjects.length - 1) return;
+                            setDraftProjects((prev) => {
+                              const copy = [...prev];
+                              [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
+                              return copy;
+                            });
+                          }}
+                          disabled={idx === draftProjects.length - 1}
+                          className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 mono-label disabled:opacity-30"
+                        >
+                          <ArrowDown className="h-3 w-3" /> Down
+                        </button>
                         <label className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 mono-label hover:border-[var(--border-strong)]">
                           <Upload className="h-3 w-3" /> Upload Image
                           <input
@@ -3501,16 +3576,7 @@ export function OwnerDashboardPage() {
                           ))}
                         </select>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <FieldInput
-                          label="Index"
-                          value={proj.index}
-                          onChange={(v) =>
-                            setDraftProjects((prev) =>
-                              prev.map((p, i) => (i === idx ? { ...p, index: v } : p))
-                            )
-                          }
-                        />
+                      <div>
                         <FieldInput
                           label="Year"
                           value={proj.year || ''}
@@ -3563,7 +3629,10 @@ export function OwnerDashboardPage() {
                   void runSave('Projects', () =>
                     saveProjects(
                       projectGroups,
-                      draftProjects,
+                      draftProjects.map((proj, i) => ({
+                        ...proj,
+                        index: String(i + 1).padStart(2, '0'),
+                      })),
                       `Updated ${draftProjects.length} portfolio projects`
                     )
                   )
@@ -3574,7 +3643,7 @@ export function OwnerDashboardPage() {
           )}
 
           {/* =====================================================================
-              TAB 5: ABOUT, SKILLS & BOOK (with Portrait and Cover Upload/Download)
+              TAB 5: ABOUT, SKILLS & BOOK
              ===================================================================== */}
           {activeTab === 'about' && (
             <div className="space-y-8">
@@ -3808,25 +3877,77 @@ export function OwnerDashboardPage() {
                       }))
                     }
                   />
-                  <FieldTextarea
-                    label="Skills (comma separated)"
-                    rows={2}
-                    value={draftAbout.aboutCopy.skills.join(', ')}
-                    defaultValue={DEFAULT_ABOUT_SECTION.aboutCopy.skills.join(', ')}
-                    onChange={(v) =>
-                      setDraftAbout((a) => ({
-                        ...a,
-                        aboutCopy: {
-                          ...a.aboutCopy,
-                          skills: v
-                            .split(',')
-                            .map((s) => s.trim())
-                            .filter(Boolean)
-                            .slice(0, 40),
-                        },
-                      }))
-                    }
-                  />
+                  <div className="space-y-2">
+                    <span className="block mono-label text-[var(--ink-secondary)]">Skills</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {draftAbout.aboutCopy.skills.map((skill, sIdx) => (
+                        <span
+                          key={`${skill}-${sIdx}`}
+                          className="inline-flex items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-1 text-[12px] text-[var(--ink-primary)]"
+                        >
+                          {skill}
+                          <button
+                            type="button"
+                            aria-label={`Remove skill ${skill}`}
+                            onClick={() =>
+                              setDraftAbout((a) => ({
+                                ...a,
+                                aboutCopy: {
+                                  ...a.aboutCopy,
+                                  skills: a.aboutCopy.skills.filter((_, j) => j !== sIdx),
+                                },
+                              }))
+                            }
+                            className="cursor-pointer text-[var(--ink-tertiary)] hover:text-[var(--ink-primary)]"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={skillDraft}
+                        placeholder="Add a skill and press Enter"
+                        aria-label="Add a skill"
+                        onChange={(e) => setSkillDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter') return;
+                          e.preventDefault();
+                          const v = skillDraft.trim();
+                          if (!v) return;
+                          setDraftAbout((a) => ({
+                            ...a,
+                            aboutCopy: {
+                              ...a.aboutCopy,
+                              skills: [...a.aboutCopy.skills, v].slice(0, 40),
+                            },
+                          }));
+                          setSkillDraft('');
+                        }}
+                        className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const v = skillDraft.trim();
+                          if (!v) return;
+                          setDraftAbout((a) => ({
+                            ...a,
+                            aboutCopy: {
+                              ...a.aboutCopy,
+                              skills: [...a.aboutCopy.skills, v].slice(0, 40),
+                            },
+                          }));
+                          setSkillDraft('');
+                        }}
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                      >
+                        <Plus className="h-3 w-3" /> Add
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="space-y-4 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
@@ -3936,7 +4057,7 @@ export function OwnerDashboardPage() {
           )}
 
           {/* =====================================================================
-              TAB 6: TESTIMONIALS (with Avatar Upload/Download)
+              TAB 7: TESTIMONIALS
              ===================================================================== */}
           {activeTab === 'testimonials' && (
             <div className="space-y-8">
@@ -3977,9 +4098,41 @@ export function OwnerDashboardPage() {
                   >
                     <div className="mb-3 flex items-center justify-between border-b border-[var(--border-hairline)] pb-2">
                       <span className="mono-label text-[var(--ink-primary)]">
-                        {item.index} · {item.name}
+                        {String(idx + 1).padStart(2, '0')} · {item.name}
                       </span>
                       <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label="Move testimonial up"
+                          onClick={() => {
+                            if (idx === 0) return;
+                            setDraftTestimonials((prev) => {
+                              const copy = [...prev];
+                              [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
+                              return copy;
+                            });
+                          }}
+                          disabled={idx === 0}
+                          className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 mono-label disabled:opacity-30"
+                        >
+                          <ArrowUp className="h-3 w-3" /> Up
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Move testimonial down"
+                          onClick={() => {
+                            if (idx === draftTestimonials.length - 1) return;
+                            setDraftTestimonials((prev) => {
+                              const copy = [...prev];
+                              [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
+                              return copy;
+                            });
+                          }}
+                          disabled={idx === draftTestimonials.length - 1}
+                          className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 mono-label disabled:opacity-30"
+                        >
+                          <ArrowDown className="h-3 w-3" /> Down
+                        </button>
                         <label className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 mono-label hover:border-[var(--border-strong)]">
                           <Upload className="h-3 w-3" /> Upload Avatar
                           <input
@@ -4019,16 +4172,7 @@ export function OwnerDashboardPage() {
                         </button>
                       </div>
                     </div>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-                      <FieldInput
-                        label="Index"
-                        value={item.index}
-                        onChange={(v) =>
-                          setDraftTestimonials((prev) =>
-                            prev.map((t, i) => (i === idx ? { ...t, index: v } : t))
-                          )
-                        }
-                      />
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <FieldInput
                         label="Name"
                         value={item.name}
@@ -4056,7 +4200,7 @@ export function OwnerDashboardPage() {
                           )
                         }
                       />
-                      <div className="sm:col-span-3">
+                      <div className="sm:col-span-2">
                         <FieldTextarea
                           label="Quote"
                           rows={2}
@@ -4088,7 +4232,10 @@ export function OwnerDashboardPage() {
                 onSave={() =>
                   void runSave('Testimonials', () =>
                     saveTestimonials(
-                      draftTestimonials,
+                      draftTestimonials.map((t, i) => ({
+                        ...t,
+                        index: String(i + 1).padStart(2, '0'),
+                      })),
                       `Updated ${draftTestimonials.length} testimonials`
                     )
                   )
@@ -4099,7 +4246,7 @@ export function OwnerDashboardPage() {
           )}
 
           {/* =====================================================================
-              TAB 7: SEO, ANALYTICS & ACCESS CONTROL (Non-UI, Technical Configuration)
+              TAB 8: SEO, ANALYTICS & ACCESS
              ===================================================================== */}
           {activeTab === 'settings' && (
             <div className="space-y-8">
@@ -4120,6 +4267,11 @@ export function OwnerDashboardPage() {
                   </span>
                 </div>
 
+                <details>
+                  <summary className="cursor-pointer mono-label text-[var(--ink-primary)]">
+                    Manage owners
+                  </summary>
+                  <div className="mt-4 space-y-5">
                 {/* Add New Owner Form */}
                 <form onSubmit={handleAddOwner} className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
                   <div className="flex-1">
@@ -4187,6 +4339,8 @@ export function OwnerDashboardPage() {
                     );
                   })}
                 </div>
+                  </div>
+                </details>
               </div>
 
               {/* Google Analytics & SEO Panel */}
@@ -4214,13 +4368,21 @@ export function OwnerDashboardPage() {
                       {draftSite.gaTrackingId ? 'Live tracking active on all portfolio pageviews' : 'Leave empty to disable Google Analytics'}
                     </p>
                   </div>
-                  <FieldInput
-                    label="Canonical Site URL"
-                    value={draftSite.siteUrl}
-                    defaultValue={DEFAULT_SITE_SECTION.siteUrl}
-                    onChange={(v) => setDraftSite((s) => ({ ...s, siteUrl: v }))}
-                  />
                 </div>
+
+                <details className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3">
+                  <summary className="cursor-pointer mono-label text-[var(--ink-primary)]">
+                    Advanced
+                  </summary>
+                  <div className="mt-3 max-w-md">
+                    <FieldInput
+                      label="Canonical Site URL"
+                      value={draftSite.siteUrl}
+                      defaultValue={DEFAULT_SITE_SECTION.siteUrl}
+                      onChange={(v) => setDraftSite((s) => ({ ...s, siteUrl: v }))}
+                    />
+                  </div>
+                </details>
 
                 {/* GA status + live dashboard link (saved value = what the live site tracks) */}
                 <div className="space-y-3 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 text-[14px]">
@@ -4254,48 +4416,89 @@ export function OwnerDashboardPage() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 pt-2">
-                  <div className="space-y-3 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-                    <h3 className="font-display font-medium text-[var(--ink-primary)]">Search Engine Meta Tags</h3>
-                    <FieldInput
-                      label="Home SEO Title"
-                      value={draftSite.seoHome.title}
-                      defaultValue={DEFAULT_SITE_SECTION.seoHome.title}
-                      onChange={(v) =>
-                        setDraftSite((s) => ({ ...s, seoHome: { ...s.seoHome, title: v } }))
+                <div className="space-y-3 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+                  <h3 className="font-display font-medium text-[var(--ink-primary)]">Search &amp; Social Meta</h3>
+                  <FieldInput
+                    label="Home SEO Title"
+                    value={draftSite.seoHome.title}
+                    defaultValue={DEFAULT_SITE_SECTION.seoHome.title}
+                    onChange={(v) =>
+                      setDraftSite((s) => ({
+                        ...s,
+                        seoHome: {
+                          ...s.seoHome,
+                          title: v,
+                          ...(ogSeparate === false ? { ogTitle: v } : {}),
+                        },
+                      }))
+                    }
+                  />
+                  <FieldTextarea
+                    label="Meta Description"
+                    rows={3}
+                    value={draftSite.seoHome.description}
+                    defaultValue={DEFAULT_SITE_SECTION.seoHome.description}
+                    onChange={(v) =>
+                      setDraftSite((s) => ({
+                        ...s,
+                        seoHome: {
+                          ...s.seoHome,
+                          description: v,
+                          ...(ogSeparate === false ? { ogDescription: v } : {}),
+                        },
+                      }))
+                    }
+                  />
+                  <label className="flex cursor-pointer items-center gap-2.5 pt-1">
+                    <input
+                      type="checkbox"
+                      checked={
+                        ogSeparate ??
+                        (draftSite.seoHome.ogTitle !== draftSite.seoHome.title ||
+                          draftSite.seoHome.ogDescription !== draftSite.seoHome.description)
                       }
+                      onChange={(e) => {
+                        setOgSeparate(e.target.checked);
+                        if (!e.target.checked) {
+                          setDraftSite((s) => ({
+                            ...s,
+                            seoHome: {
+                              ...s.seoHome,
+                              ogTitle: s.seoHome.title,
+                              ogDescription: s.seoHome.description,
+                            },
+                          }));
+                        }
+                      }}
+                      className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
                     />
-                    <FieldTextarea
-                      label="Meta Description"
-                      rows={3}
-                      value={draftSite.seoHome.description}
-                      defaultValue={DEFAULT_SITE_SECTION.seoHome.description}
-                      onChange={(v) =>
-                        setDraftSite((s) => ({ ...s, seoHome: { ...s.seoHome, description: v } }))
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-3 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-                    <h3 className="font-display font-medium text-[var(--ink-primary)]">Social Share Cards (OpenGraph)</h3>
-                    <FieldInput
-                      label="OG Social Title"
-                      value={draftSite.seoHome.ogTitle}
-                      defaultValue={DEFAULT_SITE_SECTION.seoHome.ogTitle}
-                      onChange={(v) =>
-                        setDraftSite((s) => ({ ...s, seoHome: { ...s.seoHome, ogTitle: v } }))
-                      }
-                    />
-                    <FieldTextarea
-                      label="OG Social Description"
-                      rows={3}
-                      value={draftSite.seoHome.ogDescription}
-                      defaultValue={DEFAULT_SITE_SECTION.seoHome.ogDescription}
-                      onChange={(v) =>
-                        setDraftSite((s) => ({ ...s, seoHome: { ...s.seoHome, ogDescription: v } }))
-                      }
-                    />
-                  </div>
+                    <span className="mono-label text-[var(--ink-primary)]">
+                      Different text for social sharing (OpenGraph)
+                    </span>
+                  </label>
+                  {(ogSeparate ??
+                    (draftSite.seoHome.ogTitle !== draftSite.seoHome.title ||
+                      draftSite.seoHome.ogDescription !== draftSite.seoHome.description)) && (
+                    <div className="space-y-3 border-t border-[var(--border-hairline)] pt-3">
+                      <FieldInput
+                        label="OG Social Title"
+                        value={draftSite.seoHome.ogTitle}
+                        defaultValue={DEFAULT_SITE_SECTION.seoHome.ogTitle}
+                        onChange={(v) =>
+                          setDraftSite((s) => ({ ...s, seoHome: { ...s.seoHome, ogTitle: v } }))
+                        }
+                      />
+                      <FieldTextarea
+                        label="OG Social Description"
+                        rows={3}
+                        value={draftSite.seoHome.ogDescription}
+                        defaultValue={DEFAULT_SITE_SECTION.seoHome.ogDescription}
+                        onChange={(v) =>
+                          setDraftSite((s) => ({ ...s, seoHome: { ...s.seoHome, ogDescription: v } }))
+                        }
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -4318,435 +4521,7 @@ export function OwnerDashboardPage() {
             </div>
           )}
 
-          {/* =====================================================================
-              TAB 8: CHANGELOG & REVERT AUDIT TRAIL
-             ===================================================================== */}
-          {activeTab === 'changelog' && (
-            <div className="space-y-8 min-w-0">
-              <div>
-                <h2 className="font-display text-2xl font-medium">Changelog &amp; Section Reversion</h2>
-                <p className="mt-2 text-[15px] text-[var(--ink-secondary)]">
-                  Review all saved updates and audit history recorded in Firestore. You can instantly reset
-                  or revert any section back to its original default code state.
-                </p>
-              </div>
 
-              {/* Backup & Restore — one JSON file holds every saved section */}
-              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
-                      Backup &amp; Restore
-                    </h3>
-                    <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                      Download every saved setting as one JSON backup, or restore from a backup file.
-                      Restoring overwrites all sections.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleExportSettings}
-                      className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label font-medium text-[var(--accent-fg)]"
-                    >
-                      <Download className="h-3.5 w-3.5" /> Export backup
-                    </button>
-                    <label className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2.5 mono-label text-[var(--ink-primary)]">
-                      <Upload className="h-3.5 w-3.5" />
-                      <span>Restore backup</span>
-                      <input
-                        type="file"
-                        accept="application/json,.json"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          e.target.value = '';
-                          if (file) void handleRestoreSettings(file);
-                        }}
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              {/* Reversion Cards — Stable Grid with min-w-0.
-                  `site` is split in three on purpose: Identity & Hero (Tab 02),
-                  Social Links (Tab 03) and SEO, Analytics & Access (Tab 08) are
-                  separate concerns that happen to live in one Firestore document,
-                  so each gets its own card and its own field-scoped reset. The
-                  numbers match the Vault tab numbers, so nothing is forced together. */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
-                {(
-                  [
-                    { key: 'appearance', label: '01 · Fonts, Colors & Logo', sectionId: 'appearance' },
-                    {
-                      key: 'site-identity',
-                      label: '02 · Identity & Hero',
-                      sectionId: 'site',
-                      fields: SITE_IDENTITY_FIELDS,
-                      otherLabel: 'SEO, analytics and access settings',
-                      resetLabel: 'Identity & Hero',
-                    },
-                    {
-                      key: 'site-socials',
-                      label: '03 · Social Links',
-                      sectionId: 'site',
-                      fields: SITE_LINKS_FIELDS,
-                      otherLabel: 'identity, hero, SEO, analytics and access settings',
-                      resetLabel: 'Social Links',
-                    },
-                    { key: 'projects', label: '04 · Portfolio Projects', sectionId: 'projects' },
-                    { key: 'about', label: '05 · About, Skills & Book', sectionId: 'about' },
-                    { key: 'experience', label: '06 · Career & Experience', sectionId: 'experience' },
-                    { key: 'testimonials', label: '07 · Testimonials', sectionId: 'testimonials' },
-                    {
-                      key: 'site-seo',
-                      label: '08 · SEO, Analytics & Access',
-                      sectionId: 'site',
-                      fields: SITE_SEO_FIELDS,
-                      otherLabel: 'identity and hero content',
-                      resetLabel: 'SEO, Analytics & Access',
-                    },
-                  ] as {
-                    key: string;
-                    label: string;
-                    sectionId: CmsSectionId;
-                    fields?: (keyof CmsSiteSection)[];
-                    otherLabel?: string;
-                    resetLabel?: string;
-                  }[]
-                ).map((sec) => {
-                  const activeOverride = existsOnServer[sec.sectionId];
-                  return (
-                    <div
-                      key={sec.key}
-                      className="flex flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 min-w-0 overflow-hidden"
-                    >
-                      <div className="min-w-0">
-                        <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] truncate">
-                          {sec.label}
-                        </h3>
-                        <p className="mt-1 mono-label text-[var(--ink-secondary)]">
-                          {activeOverride ? 'Status: Saved to Cloud' : 'Status: Default Code'}
-                        </p>
-                      </div>
-                      <div className="mt-6 border-t border-[var(--border-hairline)] pt-4">
-                        <button
-                          type="button"
-                          disabled={!activeOverride || savingSection === sec.sectionId}
-                          onClick={() =>
-                            sec.fields
-                              ? void handleResetSiteFields(
-                                  sec.fields,
-                                  sec.resetLabel ?? sec.label,
-                                  sec.otherLabel ?? ''
-                                )
-                              : void handleResetSection(sec.sectionId)
-                          }
-                          className="chamfer-btn inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-[var(--redline)] bg-[var(--redline)]/10 px-3.5 py-2.5 mono-label text-[var(--redline)] hover:bg-[var(--redline)] hover:text-white disabled:opacity-30"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          <span>Revert Section</span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Audit Trail Log */}
-              <div className="border-t border-[var(--border-hairline)] pt-8 min-w-0">
-                <h3 className="font-display text-xl font-medium">Activity Audit Trail</h3>
-                <div className="mt-4 divide-y divide-[var(--border-hairline)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] min-w-0 overflow-hidden">
-                  {auditEntries.length === 0 ? (
-                    <p className="p-4 mono-label text-[var(--ink-tertiary)]">
-                      No changes recorded in Firestore audit log yet.
-                    </p>
-                  ) : (
-                    auditEntries.map((entry) => (
-                      <div
-                        key={entry.id}
-                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 text-[13.5px] min-w-0"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <span className="mr-2.5 mono-label uppercase text-[var(--available-green)]">
-                            [{entry.action}]
-                          </span>
-                          <span className="font-medium text-[var(--ink-primary)]">
-                            {entry.sectionId}
-                          </span>
-                          <span className="ml-2 text-[var(--ink-secondary)] break-words">— {entry.summary}</span>
-                        </div>
-                        <span className="mono-label text-[var(--ink-tertiary)] shrink-0">
-                          {formatTimestamp(entry.createdAtMs)}
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* =====================================================================
-              TAB 9: SOCIAL LINKS
-             ===================================================================== */}
-          {activeTab === 'socials' && (
-            <div className="space-y-8">
-
-              {/* Header Links — navigation links in the top header bar */}
-              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
-                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                  <span className="mono-label text-[var(--ink-primary)]">Header Links</span>
-                  <span className="mono-label text-[var(--ink-secondary)]">Header only</span>
-                </div>
-                <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
-                  These links show in the top navigation bar. Add or delete header links here.
-                </p>
-                <div className="mt-4 space-y-3">
-                  {(draftSite.headerLinks ?? []).map((l, i) => (
-                    <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
-                      <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <div className="min-w-0 flex-1 space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <input
-                            type="text"
-                            value={l.label}
-                            placeholder="Label (e.g. Work)"
-                            aria-label={`Header link ${i + 1} label`}
-                            onChange={(e) => {
-                              const next = (draftSite.headerLinks ?? []).map((item, j) =>
-                                j === i ? { ...item, label: e.target.value } : item
-                              );
-                              setDraftSite((prev) => ({ ...prev, headerLinks: next }));
-                            }}
-                            className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                          />
-                          <button
-                            type="button"
-                            aria-label={`Delete header link ${l.label || i + 1}`}
-                            onClick={() => {
-                              const next = (draftSite.headerLinks ?? []).filter((_, j) => j !== i);
-                              setDraftSite((prev) => ({ ...prev, headerLinks: next }));
-                            }}
-                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                          >
-                            <Trash2 className="h-3 w-3" /> Delete
-                          </button>
-                        </div>
-                        <input
-                          type="text"
-                          value={l.href}
-                          placeholder="/work or https://…"
-                          aria-label={`Header link ${i + 1} URL`}
-                          onChange={(e) => {
-                            const next = (draftSite.headerLinks ?? []).map((item, j) =>
-                              j === i ? { ...item, href: e.target.value } : item
-                            );
-                            setDraftSite((prev) => ({ ...prev, headerLinks: next }));
-                          }}
-                          className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const current = draftSite.headerLinks ?? [];
-                    const next = [...current, { label: '', href: '' }];
-                    setDraftSite((prev) => ({ ...prev, headerLinks: next }));
-                  }}
-                  className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-                >
-                  <Plus className="h-3 w-3" /> Add Header Link
-                </button>
-              </div>
-
-              {/* Footer Links — show in the footer */}
-              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
-                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-                  <span className="mono-label text-[var(--ink-primary)]">Footer Links</span>
-                  <span className="mono-label text-[var(--ink-secondary)]">Footer only</span>
-                </div>
-                <p className="mt-3 text-[13px] text-[var(--ink-secondary)]">
-                  These links show as numbered links in the footer. Add or delete footer links here &mdash; hero links are separate above.
-                </p>
-                <div className="mt-4 space-y-3">
-                  {(draftSite.socials ?? [])
-                    .map((s, i) => ({ s, i }))
-                    .filter(({ s }) => !s.showIn || s.showIn === 'both' || s.showIn === 'footer')
-                    .map(({ s, i }, n) => (
-                      <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
-                        <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
-                          {String(n + 1).padStart(2, '0')}
-                        </span>
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <input
-                              type="text"
-                              value={s.label}
-                              placeholder="Label (e.g. LinkedIn)"
-                              aria-label={`Footer link ${n + 1} label`}
-                              onChange={(e) => {
-                                const next = (draftSite.socials ?? []).map((item, j) =>
-                                  j === i ? { ...item, label: e.target.value } : item
-                                );
-                                setDraftSite((prev) => ({ ...prev, socials: next }));
-                              }}
-                              className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                            />
-                            <button
-                              type="button"
-                              aria-label={`Delete footer link ${s.label || n + 1}`}
-                              onClick={() => {
-                                const current = draftSite.socials ?? [];
-                                const item = current[i];
-                                let next;
-                                if (!item.showIn || item.showIn === 'both') {
-                                  // In both places — remove from this section only.
-                                  next = current.map((it, j) =>
-                                    j === i ? { ...it, showIn: 'hero' as const } : it
-                                  );
-                                } else {
-                                  next = current
-                                    .filter((_, j) => j !== i)
-                                    .map((it, j) => ({ ...it, index: String(j + 1).padStart(2, '0') }));
-                                }
-                                setDraftSite((prev) => ({ ...prev, socials: next }));
-                              }}
-                              className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                            >
-                              <Trash2 className="h-3 w-3" /> Delete
-                            </button>
-                          </div>
-                          <input
-                            type="url"
-                            value={s.href}
-                            placeholder="https://…"
-                            aria-label={`Footer link ${n + 1} URL`}
-                            onChange={(e) => {
-                              const next = (draftSite.socials ?? []).map((item, j) =>
-                                j === i ? { ...item, href: e.target.value } : item
-                              );
-                              setDraftSite((prev) => ({ ...prev, socials: next }));
-                            }}
-                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                </div>
-                {/* Footer page links — Laws of UX, Resume, Atomic Design (numbered after the socials) */}
-                <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
-                  <span className="mono-label text-[var(--ink-primary)]">Page Links</span>
-                  <p className="mt-2 text-[13px] text-[var(--ink-secondary)]">
-                    These page links show in the footer after the social links (06, 07, 08…). Add or delete them here.
-                  </p>
-                  <div className="mt-4 space-y-3">
-                    {(draftSite.extraFooterLinks ?? []).map((l, i) => (
-                      <div key={i} className="flex gap-2 border-b border-[var(--border-hairline)] pb-3 last:border-b-0 last:pb-0">
-                        <span className="mt-2 w-7 shrink-0 mono-label text-[var(--ink-tertiary)]">
-                          {String((draftSite.socials ?? []).filter((x) => !x.showIn || x.showIn === 'both' || x.showIn === 'footer').length + i + 1).padStart(2, '0')}
-                        </span>
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <input
-                              type="text"
-                              value={l.label}
-                              placeholder="Label (e.g. Laws of UX)"
-                              aria-label={`Footer page link ${i + 1} label`}
-                              onChange={(e) => {
-                                const next = (draftSite.extraFooterLinks ?? []).map((item, j) =>
-                                  j === i ? { ...item, label: e.target.value } : item
-                                );
-                                setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
-                              }}
-                              className="min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                            />
-                            <button
-                              type="button"
-                              aria-label={`Delete footer page link ${l.label || i + 1}`}
-                              onClick={() => {
-                                const next = (draftSite.extraFooterLinks ?? [])
-                                  .filter((_, j) => j !== i)
-                                  .map((item, j) => ({ ...item, index: String(j + 1).padStart(2, '0') }));
-                                setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
-                              }}
-                              className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--border-hairline)] px-2.5 py-2 mono-label text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                            >
-                              <Trash2 className="h-3 w-3" /> Delete
-                            </button>
-                          </div>
-                          <input
-                            type="text"
-                            value={l.href}
-                            placeholder="/laws-of-ux or https://…"
-                            aria-label={`Footer page link ${i + 1} URL`}
-                            onChange={(e) => {
-                              const next = (draftSite.extraFooterLinks ?? []).map((item, j) =>
-                                j === i ? { ...item, href: e.target.value } : item
-                              );
-                              setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
-                            }}
-                            className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--ink-primary)]"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const current = draftSite.extraFooterLinks ?? [];
-                      const next = [
-                        ...current,
-                        { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), isInternal: true },
-                      ];
-                      setDraftSite((prev) => ({ ...prev, extraFooterLinks: next }));
-                    }}
-                    className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-                  >
-                    <Plus className="h-3 w-3" /> Add Page Link
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const current = draftSite.socials ?? [];
-                    const next = [
-                      ...current,
-                      { label: '', href: '', index: String(current.length + 1).padStart(2, '0'), showIn: 'footer' as const },
-                    ];
-                    setDraftSite((prev) => ({ ...prev, socials: next }));
-                  }}
-                  className="ml-9 mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] px-3 py-2 mono-label text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-                >
-                  <Plus className="h-3 w-3" /> Add Footer Link
-                </button>
-              </div>
-
-              <SectionActionBar
-                saving={savingSection === 'site'}
-                hasOverride={existsOnServer.site}
-                onSave={() =>
-                  void runSave('Social Links', () =>
-                    saveSite(draftSite, `Updated links: ${(draftSite.socials ?? []).length} social, ${(draftSite.headerLinks ?? []).length} header, ${(draftSite.extraFooterLinks ?? []).length} footer pages`)
-                  )
-                }
-                onReset={() =>
-                  void handleResetSiteFields(
-                    SITE_LINKS_FIELDS,
-                    'Social Links',
-                    'identity, hero, SEO, analytics and access settings'
-                  )
-                }
-              />
-            </div>
-          )}
         </main>
       </div>
 
@@ -4798,6 +4573,34 @@ export function OwnerDashboardPage() {
         )}
     </div>
   );
+}
+
+// The contact button link is always mailto:<email>?subject=<subject> — the
+// dashboard edits email + subject, the link itself is derived.
+function mailtoSubject(mailto: string): string {
+  const query = mailto.split('?')[1] ?? '';
+  return new URLSearchParams(query).get('subject') ?? '';
+}
+
+function buildMailto(email: string, subject: string): string {
+  return subject.trim()
+    ? `mailto:${email}?subject=${encodeURIComponent(subject)}`
+    : `mailto:${email}`;
+}
+
+// Experience timeline years come from the Period label ("May 2021 – Nov
+// 2023", "2024 — Present") so there is one field to edit, not three.
+function yearsFromPeriod(
+  period: string,
+  fallback: { startYear: number; endYear: number }
+): { startYear: number; endYear: number } {
+  const years = (period.match(/\b(?:19|20)\d{2}\b/g) ?? []).map(Number);
+  if (years.length === 0) return fallback;
+  const present = /present|now|current/i.test(period);
+  return {
+    startYear: years[0],
+    endYear: present ? new Date().getFullYear() : years[years.length - 1],
+  };
 }
 
 function FieldInput({
@@ -4941,65 +4744,6 @@ function AppearanceToggleField({
       {hint ? (
         <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">{hint}</p>
       ) : null}
-    </div>
-  );
-}
-
-function ButtonBorderControl({
-  borderOn,
-  onBorderOnChange,
-  border,
-  onBorderChange,
-  borderHover,
-  onBorderHoverChange,
-  defaultBorderOn,
-  defaultBorder = '',
-  defaultBorderHover = '',
-}: {
-  borderOn: boolean;
-  onBorderOnChange: (value: boolean) => void;
-  border: string;
-  onBorderChange: (value: string) => void;
-  borderHover: string;
-  onBorderHoverChange: (value: string) => void;
-  // Per-field defaults for the reset icons (border colors default to '').
-  defaultBorderOn?: boolean;
-  defaultBorder?: string;
-  defaultBorderHover?: string;
-}) {
-  return (
-    <div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-      <AppearanceToggleField
-        label="Border"
-        checked={borderOn}
-        onChange={onBorderOnChange}
-        defaultValue={defaultBorderOn}
-        hint={
-          borderOn
-            ? 'Border is on — set its colors below, or leave them empty for the theme hairline.'
-            : 'Border is off — the button has no visible border.'
-        }
-      />
-      <div
-        className={`mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 ${
-          borderOn ? '' : 'pointer-events-none opacity-40'
-        }`}
-      >
-        <AppearanceColorField
-          label="Border Color"
-          value={border}
-          onChange={onBorderChange}
-          placeholder="#c9ccd0"
-          defaultValue={defaultBorder}
-        />
-        <AppearanceColorField
-          label="Hover Border Color"
-          value={borderHover}
-          onChange={onBorderHoverChange}
-          placeholder="#8a8f96"
-          defaultValue={defaultBorderHover}
-        />
-      </div>
     </div>
   );
 }

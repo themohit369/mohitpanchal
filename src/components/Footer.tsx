@@ -198,7 +198,7 @@ export function Footer() {
         <div className="mt-14 flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mono-label text-[var(--ink-secondary)]">
             <span onClick={handleStealthCopyrightClick} className="select-none">
-              {site.copyrightLines.join(' ')}
+              {`© ${new Date().getFullYear()} ${site.name}`}
             </span>
             <span
               onClick={handleHandClick}
