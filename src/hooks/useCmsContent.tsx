@@ -284,20 +284,7 @@ const SYSTEM_FONTS = new Set([
   // Locally hosted custom fonts (have an @font-face rule in index.css) —
   // never request these from Google Fonts.
   'apk avionica',
-  'baunk',
-  'miratrix',
   'dx neuegrid',
-  // Free Awwwards-style fonts (Fontshare, locally hosted in public/fonts).
-  'clash display',
-  'satoshi',
-  'general sans',
-  'cabinet grotesk',
-  'gambarino',
-  'boska',
-  'sentient',
-  'tanker',
-  'melodrama',
-  'gambetta',
 ]);
 
 function applyAppearanceToDom(appearance: CmsAppearance) {

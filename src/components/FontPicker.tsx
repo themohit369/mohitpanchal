@@ -4,26 +4,10 @@ import { GOOGLE_FONTS } from '../data/googleFonts';
 // Locally hosted custom fonts (not on Google Fonts) — shown first in the
 // picker. Each must have an @font-face rule in index.css pointing at a file
 // in public/fonts. Add new custom fonts here when a file is installed.
-export const CUSTOM_FONTS: string[] = ['APK Avionica', 'Baunk', 'Miratrix', 'Dx Neuegrid'];
-
-// Free Awwwards-style fonts (Fontshare, free for commercial use) — also
-// locally hosted in public/fonts with @font-face rules in index.css.
-// Shown as their own group in the picker, between Custom and Google Fonts.
-export const AWWWARDS_FONTS: string[] = [
-  'Clash Display',
-  'Satoshi',
-  'General Sans',
-  'Cabinet Grotesk',
-  'Gambarino',
-  'Boska',
-  'Sentient',
-  'Tanker',
-  'Melodrama',
-  'Gambetta',
-];
+export const CUSTOM_FONTS: string[] = ['APK Avionica', 'Dx Neuegrid'];
 
 // Every font that lives in public/fonts (never fetch these from Google Fonts).
-export const LOCAL_FONTS: string[] = [...CUSTOM_FONTS, ...AWWWARDS_FONTS];
+export const LOCAL_FONTS: string[] = [...CUSTOM_FONTS];
 
 /**
  * Searchable picker over the full Google Fonts catalog.
@@ -65,11 +49,10 @@ export function FontPicker({
 
   const needle = query.trim().toLowerCase();
   const match = (f: string) => needle === '' || f.toLowerCase().includes(needle);
-  // Grouped by source so it is always clear which font is Custom, which is
-  // a free Awwwards (Fontshare) font, and which is a Google Font.
+  // Grouped by source so it is always clear which font is Custom and
+  // which is a Google Font.
   const sections: { label: string; fonts: string[] }[] = [
     { label: 'Custom', fonts: CUSTOM_FONTS.filter(match) },
-    { label: 'Awwwards', fonts: AWWWARDS_FONTS.filter(match) },
     { label: 'Google Fonts', fonts: GOOGLE_FONTS.filter(match) },
   ].filter((s) => s.fonts.length > 0);
   const shown = sections.flatMap((s) => s.fonts);
@@ -167,7 +150,7 @@ export function FontPicker({
           <div className="border-b border-[var(--border-hairline)] px-3 py-1.5 mono-label text-[var(--ink-tertiary)]">
             {filtered.length === 0
               ? 'No match — press Enter to keep what you typed'
-              : `Custom · Awwwards · Google Fonts — ${filtered.length.toLocaleString('en-IN')} total, scroll for all`}
+              : `Custom · Google Fonts — ${filtered.length.toLocaleString('en-IN')} total, scroll for all`}
           </div>
           {(() => {
             let idx = -1;
@@ -175,7 +158,6 @@ export function FontPicker({
               <div key={section.label}>
                 <div className="sticky top-0 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1 mono-label text-[var(--ink-secondary)]">
                   {section.label}
-                  {section.label === 'Awwwards' ? ' — free (Fontshare)' : ''}
                   {section.label === 'Custom' ? ' — your fonts' : ''}
                 </div>
                 {section.fonts.map((font) => {
