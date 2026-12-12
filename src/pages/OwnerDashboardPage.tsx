@@ -1988,6 +1988,53 @@ export function OwnerDashboardPage() {
                       </button>
                     ))}
                   </div>
+                  <div className="mt-5 flex items-center justify-between gap-2">
+                    <label className="block mono-label text-[var(--ink-primary)]">
+                      Heading Weight
+                    </label>
+                    <FieldReset
+                      show={draftAppearance.displayWeight !== DEFAULT_APPEARANCE.displayWeight}
+                      onReset={() =>
+                        setDraftAppearance((p) => ({ ...p, displayWeight: DEFAULT_APPEARANCE.displayWeight }))
+                      }
+                      label="Heading Weight"
+                    />
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {[
+                      { value: 0, label: 'Default' },
+                      { value: 300, label: '300 Light' },
+                      { value: 400, label: '400 Regular' },
+                      { value: 500, label: '500 Medium' },
+                      { value: 600, label: '600 Semibold' },
+                      { value: 700, label: '700 Bold' },
+                      { value: 800, label: '800 Extra Bold' },
+                      { value: 900, label: '900 Black' },
+                    ].map((w) => (
+                      <button
+                        key={w.value}
+                        type="button"
+                        onClick={() => setDraftAppearance((p) => ({ ...p, displayWeight: w.value }))}
+                        className={`cursor-pointer border px-2 py-1 text-[11.5px] ${
+                          (draftAppearance.displayWeight || 0) === w.value
+                            ? 'border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--accent-fg)]'
+                            : 'border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                        }`}
+                        style={
+                          w.value > 0
+                            ? { fontFamily: `"${draftAppearance.displayFont}", sans-serif`, fontWeight: w.value }
+                            : undefined
+                        }
+                      >
+                        {w.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--ink-tertiary)]">
+                    Default keeps the designed heading weights. Single-weight fonts
+                    (APK Avionica, Geist Pixel) get a browser-made bold above their
+                    built-in weight.
+                  </p>
                 </div>
 
                 {/* Body Font */}

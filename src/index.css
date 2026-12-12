@@ -230,6 +230,15 @@ html[data-text-scale="xlarge"] {
   font-variation-settings: "opsz" 72, "wdth" 104, "wght" 500;
 }
 
+/* Dashboard heading-weight override (Tab 01, Heading Weight): only active
+   when a weight is chosen — unset keeps the designed weights untouched.
+   The wght variation setting is re-pointed too, so variable fonts
+   (Google Sans Flex) actually change weight instead of staying at 500. */
+html[data-display-weight] .font-display {
+  font-weight: var(--font-display-weight) !important;
+  font-variation-settings: "opsz" 72, "wdth" 104, "wght" var(--font-display-weight) !important;
+}
+
 .font-mono-tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

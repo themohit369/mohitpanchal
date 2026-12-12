@@ -51,6 +51,10 @@ export type CmsSectionId =
 
 export interface CmsAppearance {
   displayFont: string;
+  // Heading (display font) weight override. 0 = default, i.e. the designed
+  // weights exactly as they are; 300-900 forces that weight on all
+  // display-font text (headings).
+  displayWeight: number;
   bodyFont: string;
   monoFont: string;
   monoUppercase: boolean;
@@ -151,6 +155,7 @@ export interface CmsAuditRecord {
 
 export const DEFAULT_APPEARANCE: CmsAppearance = {
   displayFont: 'Google Sans Flex',
+  displayWeight: 0,
   bodyFont: 'Google Sans Flex',
   monoFont: 'SF Mono',
   monoUppercase: false,
@@ -309,6 +314,18 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   // Mono labels in capitals when the dashboard toggle is on.
   root.classList.toggle('mono-uppercase', appearance.monoUppercase === true);
 
+  // Heading weight override (dashboard Tab 01). Only applied when a weight
+  // is chosen; 0/unset leaves the designed heading weights untouched. The
+  // CSS rule lives in index.css (html[data-display-weight] .font-display).
+  const dw = Number(appearance.displayWeight) || 0;
+  if (dw >= 100 && dw <= 900) {
+    root.dataset.displayWeight = String(dw);
+    root.style.setProperty('--font-display-weight', String(dw));
+  } else {
+    delete root.dataset.displayWeight;
+    root.style.removeProperty('--font-display-weight');
+  }
+
   // Cloud background (TypeSafe-style cloudy wash) — colours / intensity are
   // dashboard-editable; the component reads these variables.
   const cb = appearance.cloudBackground || DEFAULT_APPEARANCE.cloudBackground;
@@ -335,7 +352,7 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
         if (name.toLowerCase() === 'google sans flex') {
           return 'family=Google+Sans+Flex:opsz,wdth,wght@6..144,25..151,100..900';
         }
-        return `family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@300;400;500;600;700`;
+        return `family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@300;400;500;600;700;800;900`;
       })
       .join('&');
     const href = `https://fonts.googleapis.com/css2?${queryStr}&display=swap`;
@@ -533,6 +550,7 @@ function removeCmsCacheSection(sectionId: CmsSectionId) {
 function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
   return {
     displayFont: String(data.displayFont || DEFAULT_APPEARANCE.displayFont),
+    displayWeight: Number(data.displayWeight) || 0,
     bodyFont: String(data.bodyFont || DEFAULT_APPEARANCE.bodyFont),
     monoFont: String(data.monoFont || DEFAULT_APPEARANCE.monoFont),
     monoUppercase: data.monoUppercase === undefined ? false : Boolean(data.monoUppercase),

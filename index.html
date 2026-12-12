@@ -34,6 +34,11 @@
             return '"' + clean + '", "Google Sans", system-ui, sans-serif';
           };
           if (a.displayFont) root.style.setProperty('--font-display', stack(a.displayFont));
+          var dw = Number(a.displayWeight) || 0;
+          if (dw >= 100 && dw <= 900) {
+            root.dataset.displayWeight = String(dw);
+            root.style.setProperty('--font-display-weight', String(dw));
+          }
           if (a.bodyFont) root.style.setProperty('--font-sans', stack(a.bodyFont));
           if (a.monoFont) {
             root.style.setProperty(
