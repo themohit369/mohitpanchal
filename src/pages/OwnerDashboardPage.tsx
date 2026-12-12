@@ -32,7 +32,6 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
-  Type,
   Upload,
   User,
   UserCheck,
@@ -2035,6 +2034,14 @@ export function OwnerDashboardPage() {
                     (APK Avionica, Geist Pixel) get a browser-made bold above their
                     built-in weight.
                   </p>
+                  <div className="mt-5">
+                    <AppearanceColorField
+                      label="Heading Color"
+                      value={draftAppearance.headingColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, headingColor: v }))}
+                      placeholder="#212224"
+                    />
+                  </div>
                 </div>
 
                 {/* Body Font */}
@@ -2071,6 +2078,14 @@ export function OwnerDashboardPage() {
                         {font}
                       </button>
                     ))}
+                  </div>
+                  <div className="mt-5">
+                    <AppearanceColorField
+                      label="Body Text Color"
+                      value={draftAppearance.bodyColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyColor: v }))}
+                      placeholder="#212224"
+                    />
                   </div>
                 </div>
 
@@ -2133,46 +2148,20 @@ export function OwnerDashboardPage() {
                       label="Mono labels in capitals"
                     />
                   </div>
-                </div>
-              </div>
-
-              {/* Text Colors */}
-              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
-                <div className="border-b border-[var(--border-hairline)] pb-4">
-                  <div className="flex items-center gap-2">
-                    <Type className="h-4 w-4 text-[var(--ink-primary)]" />
-                    <h2 className="font-display text-xl font-medium">Text Colors</h2>
+                  <div className="mt-5 space-y-4">
+                    <AppearanceColorField
+                      label="Secondary Text Color"
+                      value={draftAppearance.secondaryColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryColor: v }))}
+                      placeholder="#56585c"
+                    />
+                    <AppearanceColorField
+                      label="Muted Text Color"
+                      value={draftAppearance.mutedColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, mutedColor: v }))}
+                      placeholder="#6a6c70"
+                    />
                   </div>
-                  <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                    Heading, body and supporting text colors. Leave a field empty to keep the
-                    theme default — set a color to override it. Heading and body can differ.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <AppearanceColorField
-                    label="Heading Color"
-                    value={draftAppearance.headingColor}
-                    onChange={(v) => setDraftAppearance((p) => ({ ...p, headingColor: v }))}
-                    placeholder="#212224"
-                  />
-                  <AppearanceColorField
-                    label="Body Text Color"
-                    value={draftAppearance.bodyColor}
-                    onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyColor: v }))}
-                    placeholder="#212224"
-                  />
-                  <AppearanceColorField
-                    label="Secondary Text Color"
-                    value={draftAppearance.secondaryColor}
-                    onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryColor: v }))}
-                    placeholder="#56585c"
-                  />
-                  <AppearanceColorField
-                    label="Muted Text Color"
-                    value={draftAppearance.mutedColor}
-                    onChange={(v) => setDraftAppearance((p) => ({ ...p, mutedColor: v }))}
-                    placeholder="#6a6c70"
-                  />
                 </div>
               </div>
 
