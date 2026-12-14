@@ -486,9 +486,35 @@ span[class*="bg-[var(--accent)]"] {
 .chamfer-btn {
   border-radius: var(--radius-btn, 6px);
 }
-html[data-button-shape="chamfer"] .chamfer-btn {
+/* Chamfered is a SITE-WIDE shape (dashboard Shape & Radius): every
+   control gets the button cut, every card/panel/image gets the card cut. */
+html[data-button-shape="chamfer"] button[class*="border"],
+html[data-button-shape="chamfer"] button[class*="bg-"],
+html[data-button-shape="chamfer"] .chamfer-btn,
+html[data-button-shape="chamfer"] .chamfer-arrow,
+html[data-button-shape="chamfer"] input:not([type="color"]):not([type="checkbox"]):not([type="range"]):not([type="file"]),
+html[data-button-shape="chamfer"] select,
+html[data-button-shape="chamfer"] textarea,
+html[data-button-shape="chamfer"] [class*="inline-flex"][class*="border-[var(--border-hairline)]"]:not(a),
+html[data-button-shape="chamfer"] [class*="inline-flex"][class*="border-[var(--border-strong)]"]:not(a),
+html[data-button-shape="chamfer"] span[class*="bg-[var(--accent)]"] {
   clip-path: var(--button-shape);
   border-radius: 0;
+}
+html[data-button-shape="chamfer"] .chamfer-card,
+html[data-button-shape="chamfer"] [class*="bg-[var(--bg-elevated)]"]:not(aside):not(header):not(footer):not(button):not([class*="border-l"]):not([class*="inline-flex"]),
+html[data-button-shape="chamfer"] [class*="bg-[var(--bg-surface)]"]:not(aside):not(header):not(footer):not(button):not([class*="inline-flex"]),
+html[data-button-shape="chamfer"] [class*="bg-[var(--bg-canvas)]"][class*=" p-"]:not(input):not(textarea):not(select):not(aside):not(header):not(footer),
+html[data-button-shape="chamfer"] img:not(.site-logo) {
+  clip-path: var(--chamfer-card);
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Header/footer chrome stays unclipped in chamfer mode. */
+html[data-button-shape="chamfer"] header img,
+html[data-button-shape="chamfer"] footer img,
+html[data-button-shape="chamfer"] header button {
+  clip-path: none;
 }
 
 @keyframes arrow-pass {

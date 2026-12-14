@@ -2266,14 +2266,15 @@ export function OwnerDashboardPage() {
                     <h2 className="font-display text-xl font-medium">Shape &amp; Radius</h2>
                   </div>
                   <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                    One corner system for the whole site. Button radius covers buttons,
-                    inputs and chips. Box radius covers cards, panels and images.
+                    One corner system for the whole site. Rounded uses the radius
+                    sliders below. Chamfered cuts the corners of everything — buttons,
+                    inputs, chips, cards, panels and images.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                   <div className="space-y-2">
-                    <span className="mono-label text-[11px] text-[var(--ink-secondary)]">Button Shape</span>
+                    <span className="mono-label text-[11px] text-[var(--ink-secondary)]">Site Shape</span>
                     <div className="grid grid-cols-2 gap-2">
                       {(
                         [
