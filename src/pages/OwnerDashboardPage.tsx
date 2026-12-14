@@ -2967,7 +2967,7 @@ export function OwnerDashboardPage() {
                       </div>
                     </div>
                     <div className="mt-4 flex items-center gap-4">
-                      <div className="h-20 w-16 shrink-0 overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+                      <div className="h-20 w-16 shrink-0 overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-canvas)]" style={draftSite.homeCopy.aboutTeaser.imageBg ? { backgroundColor: draftSite.homeCopy.aboutTeaser.imageBg } : undefined}>
                         <img
                           src={draftSite.homeCopy.aboutTeaser.image.src}
                           alt="Hero portrait preview"
@@ -3010,6 +3010,60 @@ export function OwnerDashboardPage() {
                           }))
                         }
                       />
+                    </div>
+                    <div className="mt-4 border-t border-[var(--border-hairline)] pt-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="block mono-label text-[var(--ink-primary)]">
+                          Hero Image Background
+                        </label>
+                        <FieldReset
+                          show={Boolean(draftSite.homeCopy.aboutTeaser.imageBg)}
+                          onReset={() =>
+                            setDraftSite((s) => ({
+                              ...s,
+                              homeCopy: {
+                                ...s.homeCopy,
+                                aboutTeaser: { ...s.homeCopy.aboutTeaser, imageBg: '' },
+                              },
+                            }))
+                          }
+                          label="Hero Image Background"
+                        />
+                      </div>
+                      <p className="mt-1 text-[12.5px] text-[var(--ink-secondary)]">
+                        Background behind the hero portrait. Leave empty for the theme surface color.
+                      </p>
+                      <div className="mt-2 flex items-center gap-3">
+                        <input
+                          type="color"
+                          value={draftSite.homeCopy.aboutTeaser.imageBg || '#fafafa'}
+                          onChange={(e) =>
+                            setDraftSite((s) => ({
+                              ...s,
+                              homeCopy: {
+                                ...s.homeCopy,
+                                aboutTeaser: { ...s.homeCopy.aboutTeaser, imageBg: e.target.value },
+                              },
+                            }))
+                          }
+                          className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
+                        />
+                        <input
+                          type="text"
+                          value={draftSite.homeCopy.aboutTeaser.imageBg ?? ''}
+                          placeholder="Theme default"
+                          onChange={(e) =>
+                            setDraftSite((s) => ({
+                              ...s,
+                              homeCopy: {
+                                ...s.homeCopy,
+                                aboutTeaser: { ...s.homeCopy.aboutTeaser, imageBg: e.target.value },
+                              },
+                            }))
+                          }
+                          className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[12.5px] text-[var(--ink-primary)]"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -3923,6 +3977,52 @@ export function OwnerDashboardPage() {
                       }
                       className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[12.5px] text-[var(--ink-primary)]"
                     />
+                  </div>
+
+                  <div className="mt-4 border-t border-[var(--border-hairline)] pt-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block mono-label text-[var(--ink-primary)]">
+                        Portrait Background
+                      </label>
+                      <FieldReset
+                        show={Boolean(draftAbout.aboutCopy.portraitBg)}
+                        onReset={() =>
+                          setDraftAbout((a) => ({
+                            ...a,
+                            aboutCopy: { ...a.aboutCopy, portraitBg: '' },
+                          }))
+                        }
+                        label="Portrait Background"
+                      />
+                    </div>
+                    <p className="mt-1 text-[12.5px] text-[var(--ink-secondary)]">
+                      Background behind the About portrait. Leave empty for the theme surface color.
+                    </p>
+                    <div className="mt-2 flex items-center gap-3">
+                      <input
+                        type="color"
+                        value={draftAbout.aboutCopy.portraitBg || '#fafafa'}
+                        onChange={(e) =>
+                          setDraftAbout((a) => ({
+                            ...a,
+                            aboutCopy: { ...a.aboutCopy, portraitBg: e.target.value },
+                          }))
+                        }
+                        className="h-10 w-12 cursor-pointer border border-[var(--border-strong)] bg-transparent p-0.5"
+                      />
+                      <input
+                        type="text"
+                        value={draftAbout.aboutCopy.portraitBg ?? ''}
+                        placeholder="Theme default"
+                        onChange={(e) =>
+                          setDraftAbout((a) => ({
+                            ...a,
+                            aboutCopy: { ...a.aboutCopy, portraitBg: e.target.value },
+                          }))
+                        }
+                        className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[12.5px] text-[var(--ink-primary)]"
+                      />
+                    </div>
                   </div>
                 </div>
 

@@ -18,10 +18,12 @@ export function PortraitFrame({
   // own portrait so the two are independent — changing the hero photo must
   // never change the About photo.
   image,
+  bgColor,
 }: {
   aspectClass?: string;
   priority?: boolean;
   image?: PortraitImage;
+  bgColor?: string;
 }) {
   const { site } = useCmsContent();
   const istTime = useIstClock(site.coordinates.timezone);
@@ -31,6 +33,7 @@ export function PortraitFrame({
   const [hovered, setHovered] = useState(false);
 
   const portraitImg = image ?? site.homeCopy.aboutTeaser.image;
+  const frameBg = bgColor ?? site.homeCopy.aboutTeaser.imageBg;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (wcag.reducedMotion) return;
@@ -72,6 +75,7 @@ export function PortraitFrame({
         onMouseEnter={() => setHovered(true)}
         onMouseMove={handleMouseMove}
         onMouseLeave={resetPointer}
+        style={frameBg ? { backgroundColor: frameBg } : undefined}
         className={`chamfer-card group relative w-full cursor-pointer overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)] select-none ${aspectClass}`}
       >
         <img

@@ -154,6 +154,7 @@ export const homeCopy = {
       'I believe great products happen when clarity, systems, & human intuition work together.',
     body: "Over the past 10+ years, I've helped startups, SaaS companies, and product teams design digital experiences that feel effortless, intentional, and meaningful. My approach combines product thinking, UI/UX design, interface craft, and front-end awareness to create products that work clearly in the real world. I'm based in India and open to remote product design roles and select freelance collaborations worldwide.",
     cta: 'More about me',
+    imageBg: '',
     image: {
       src: '/images/mohit-hero.png',
       srcSm: '/images/mohit-hero-sm.png',
@@ -189,6 +190,7 @@ export const aboutCopy = {
     "I'm Mohit Panchal, a product and UI/UX designer based in India, working with startups and SaaS teams worldwide. I focus on turning complex product problems into clear interfaces, scalable design systems, and useful digital experiences.",
   resumeSummary:
     'Design websites, product interfaces, theme templates, and visual assets for digital products. Work across interface design, responsive layouts, prototyping, and reusable UI patterns for startups and SaaS teams worldwide.',
+  portraitBg: '',
   portrait: {
     src: '/images/about-portrait.webp',
     srcSm: '/images/about-portrait-sm.webp',
