@@ -1908,7 +1908,7 @@ export function OwnerDashboardPage() {
                 <div className="border-b border-[var(--border-hairline)] pb-4">
                   <div className="flex items-center gap-2">
                     <MousePointerClick className="h-4 w-4 text-[var(--ink-primary)]" />
-                    <h2 className="font-display text-xl font-medium">Buttons &amp; Link Colors</h2>
+                    <h2 className="font-display text-xl font-medium">Buttons &amp; Link Colors — Light Theme</h2>
                   </div>
                   <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
                     Background, text and hover colors for each button. Border colors
@@ -2025,19 +2025,19 @@ export function OwnerDashboardPage() {
                 </div>
 
                 {/* Live preview (draft values, resting colors) */}
-                <div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-                  <span className="mono-label text-[var(--ink-tertiary)] mb-2 block">
-                    Live Preview (draft values):
+                <div className="border border-[var(--border-hairline)] bg-white p-4">
+                  <span className="mono-label text-[#666666] mb-2 block">
+                    Live Preview — Light Theme (draft values):
                   </span>
                   <div className="flex flex-wrap items-center gap-4">
                     <button
                       type="button"
                       className="chamfer-btn border px-4 py-2 mono-label font-medium"
                       style={{
-                        backgroundColor: draftColorOr(draftAppearance.primaryBtnBg, '#aeffe0'),
-                        color: draftColorOr(draftAppearance.primaryBtnText, '#212224'),
+                        backgroundColor: draftColorOr(draftAppearance.primaryBtnBg, '#171717'),
+                        color: draftColorOr(draftAppearance.primaryBtnText, '#ffffff'),
                         borderColor: draftAppearance.primaryBtnBorderOn
-                          ? 'rgba(33,34,36,0.14)'
+                          ? 'rgba(23,23,23,0.16)'
                           : 'transparent',
                       }}
                     >
@@ -2047,10 +2047,10 @@ export function OwnerDashboardPage() {
                       type="button"
                       className="chamfer-btn border px-4 py-2 mono-label font-medium"
                       style={{
-                        backgroundColor: draftColorOr(draftAppearance.secondaryBtnBg, '#e4e6e9'),
-                        color: draftColorOr(draftAppearance.secondaryBtnText, '#212224'),
+                        backgroundColor: draftColorOr(draftAppearance.secondaryBtnBg, '#ffffff'),
+                        color: draftColorOr(draftAppearance.secondaryBtnText, '#171717'),
                         borderColor: draftAppearance.secondaryBtnBorderOn
-                          ? 'rgba(33,34,36,0.14)'
+                          ? 'rgba(23,23,23,0.16)'
                           : 'transparent',
                       }}
                     >
@@ -2060,9 +2060,10 @@ export function OwnerDashboardPage() {
                       type="button"
                       className="chamfer-btn border px-4 py-2 mono-label font-medium"
                       style={{
-                        color: draftColorOr(draftAppearance.subtleBtnText, '#212224'),
+                        backgroundColor: '#f2f2f2',
+                        color: draftColorOr(draftAppearance.subtleBtnText, '#171717'),
                         borderColor: draftAppearance.subtleBtnBorderOn
-                          ? 'rgba(33,34,36,0.14)'
+                          ? 'rgba(23,23,23,0.16)'
                           : 'transparent',
                       }}
                     >
@@ -2070,7 +2071,7 @@ export function OwnerDashboardPage() {
                     </button>
                     <span
                       className="text-[14px] underline"
-                      style={{ color: draftColorOr(draftAppearance.bodyLinkColor, '#212224') }}
+                      style={{ color: draftColorOr(draftAppearance.bodyLinkColor, '#006bff') }}
                     >
                       Link
                     </span>
@@ -5141,7 +5142,7 @@ function AppearanceColorField({
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Theme default"
+          placeholder={placeholder ?? 'Theme default'}
           className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
         />
         {value ? (
@@ -5155,11 +5156,6 @@ function AppearanceColorField({
           </button>
         ) : null}
       </div>
-      {!value ? (
-        <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
-          Theme default{placeholder ? ` (${placeholder})` : ''} — leave empty to keep it.
-        </p>
-      ) : null}
     </div>
   );
 }
