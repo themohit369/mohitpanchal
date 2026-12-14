@@ -147,12 +147,12 @@ const CLOUD_PRESETS: Array<{ label: string; colors: [string, string, string] }> 
 ];
 
 const MINT_COLOR_PRESETS = [
-  { label: 'Mohit Mint (Active)', hex: '#b2ffe1' },
-  { label: 'Vibrant Mint', hex: '#aeffe0' },
-  { label: 'Emerald Mint', hex: '#00e599' },
-  { label: 'Cyber Cyan', hex: '#00f0ff' },
-  { label: 'Signal Yellow', hex: '#ffe600' },
-  { label: 'Coral Flame', hex: '#ff5e62' },
+  { label: 'Geist Black', hex: '#171717' },
+  { label: 'Geist Blue', hex: '#006bff' },
+  { label: 'Geist Gray', hex: '#666666' },
+  { label: 'Geist Green', hex: '#17a34a' },
+  { label: 'Geist Amber', hex: '#f5a623' },
+  { label: 'Geist Red', hex: '#da2f35' },
 ];
 
 const GROUP_OPTIONS: ProjectGroup['id'][] = ['case-studies', 'brand-identity', 'websites', 'templates'];
@@ -1523,7 +1523,7 @@ export function OwnerDashboardPage() {
           )}
 
           {/* =====================================================================
-              TAB 1: FONTS, COLORS & LOGO (with Mint Accent #b2ffe1 customization)
+              TAB 1: FONTS, COLORS & LOGO (Geist design system)
              ===================================================================== */}
           {activeTab === 'appearance' && (
             <div className="space-y-6">
@@ -1576,7 +1576,7 @@ export function OwnerDashboardPage() {
                         type="text"
                         value={draftAppearance.mintAccent}
                         onChange={(e) => setDraftAppearance((p) => ({ ...p, mintAccent: e.target.value }))}
-                        placeholder="#b2ffe1"
+                        placeholder="#171717"
                         className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
                       />
                     </div>
@@ -1649,7 +1649,7 @@ export function OwnerDashboardPage() {
                       type="text"
                       value={draftAppearance.lightBg}
                       onChange={(e) => setDraftAppearance((p) => ({ ...p, lightBg: e.target.value }))}
-                      placeholder="#D2D5D9"
+                      placeholder="#ffffff"
                       className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono-tabular text-[13px] text-[var(--ink-primary)]"
                     />
                   </div>
@@ -1724,25 +1724,25 @@ export function OwnerDashboardPage() {
                       label="Background"
                       value={draftAppearance.primaryBtnBg}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnBg: v }))}
-                      placeholder="#aeffe0"
+                      placeholder="#171717"
                     />
                     <AppearanceColorField
                       label="Text"
                       value={draftAppearance.primaryBtnText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnText: v }))}
-                      placeholder="#212224"
+                      placeholder="#171717"
                     />
                     <AppearanceColorField
                       label="Hover Background"
                       value={draftAppearance.primaryBtnHover}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnHover: v }))}
-                      placeholder="#96f7d2"
+                      placeholder="#383838"
                     />
                     <AppearanceColorField
                       label="Hover Text"
                       value={draftAppearance.primaryBtnHoverText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnHoverText: v }))}
-                      placeholder="#212224"
+                      placeholder="#171717"
                     />
                     <AppearanceToggleField
                       label="Border"
@@ -1757,25 +1757,25 @@ export function OwnerDashboardPage() {
                       label="Background"
                       value={draftAppearance.secondaryBtnBg}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnBg: v }))}
-                      placeholder="#e4e6e9"
+                      placeholder="#ffffff"
                     />
                     <AppearanceColorField
                       label="Text"
                       value={draftAppearance.secondaryBtnText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnText: v }))}
-                      placeholder="#212224"
+                      placeholder="#171717"
                     />
                     <AppearanceColorField
                       label="Hover Background"
                       value={draftAppearance.secondaryBtnHover}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnHover: v }))}
-                      placeholder="#d8dbe0"
+                      placeholder="#f2f2f2"
                     />
                     <AppearanceColorField
                       label="Hover Text"
                       value={draftAppearance.secondaryBtnHoverText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnHoverText: v }))}
-                      placeholder="#212224"
+                      placeholder="#171717"
                     />
                     <AppearanceToggleField
                       label="Border"
@@ -1790,19 +1790,19 @@ export function OwnerDashboardPage() {
                       label="Text"
                       value={draftAppearance.subtleBtnText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnText: v }))}
-                      placeholder="#212224"
+                      placeholder="#171717"
                     />
                     <AppearanceColorField
                       label="Hover Background"
                       value={draftAppearance.subtleBtnHover}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnHover: v }))}
-                      placeholder="#aeffe0"
+                      placeholder="#171717"
                     />
                     <AppearanceColorField
                       label="Hover Text"
                       value={draftAppearance.subtleBtnHoverText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnHoverText: v }))}
-                      placeholder="#212224"
+                      placeholder="#171717"
                     />
                     <AppearanceToggleField
                       label="Border"
@@ -1817,7 +1817,7 @@ export function OwnerDashboardPage() {
                       label="Link Color"
                       value={draftAppearance.bodyLinkColor}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyLinkColor: v }))}
-                      placeholder="#212224"
+                      placeholder="#171717"
                     />
                     <p className="text-[12px] leading-relaxed text-[var(--ink-tertiary)]">
                       One color for body and footer links. Hover follows automatically.
@@ -1964,7 +1964,7 @@ export function OwnerDashboardPage() {
                       label="Heading Color"
                       value={draftAppearance.headingColor}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, headingColor: v }))}
-                      placeholder="#212224"
+                      placeholder="#171717"
                     />
                   </div>
                 </div>
@@ -1993,7 +1993,7 @@ export function OwnerDashboardPage() {
                       label="Body Text Color"
                       value={draftAppearance.bodyColor}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyColor: v }))}
-                      placeholder="#212224"
+                      placeholder="#171717"
                     />
                   </div>
                 </div>
@@ -2046,13 +2046,13 @@ export function OwnerDashboardPage() {
                       label="Secondary Text Color"
                       value={draftAppearance.secondaryColor}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryColor: v }))}
-                      placeholder="#56585c"
+                      placeholder="#666666"
                     />
                     <AppearanceColorField
                       label="Muted Text Color"
                       value={draftAppearance.mutedColor}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, mutedColor: v }))}
-                      placeholder="#6a6c70"
+                      placeholder="#8f8f8f"
                     />
                   </div>
                 </div>

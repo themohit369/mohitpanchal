@@ -161,14 +161,14 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   monoUppercase: false,
   logoDark: defaultSiteConfig.logos.dark,
   showLogo: true,
-  lightBg: '#D2D5D9',
-  cardBg: '#C6CACF',
-  elevatedBg: '#E4E6E9',
+  lightBg: '#ffffff',
+  cardBg: '#ffffff',
+  elevatedBg: '#fafafa',
   headingColor: '',
   bodyColor: '',
   secondaryColor: '',
   mutedColor: '',
-  mintAccent: '#b2ffe1',
+  mintAccent: '#171717',
   primaryBtnBg: '',
   primaryBtnHover: '',
   primaryBtnText: '',
@@ -373,10 +373,10 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     themeStyle.id = 'cms-dynamic-palette';
     document.head.appendChild(themeStyle);
   }
-  const lightBg = /^#[0-9a-fA-F]{6}$/.test(appearance.lightBg) ? appearance.lightBg : '#D2D5D9';
-  const mint = /^#[0-9a-fA-F]{6}$/i.test(appearance.mintAccent) ? appearance.mintAccent : '#b2ffe1';
-  const cardBg = /^#[0-9a-fA-F]{6}$/.test(appearance.cardBg) ? appearance.cardBg : '#C6CACF';
-  const elevatedBg = /^#[0-9a-fA-F]{6}$/.test(appearance.elevatedBg) ? appearance.elevatedBg : '#E4E6E9';
+  const lightBg = /^#[0-9a-fA-F]{6}$/.test(appearance.lightBg) ? appearance.lightBg : '#ffffff';
+  const mint = /^#[0-9a-fA-F]{6}$/i.test(appearance.mintAccent) ? appearance.mintAccent : '#171717';
+  const cardBg = /^#[0-9a-fA-F]{6}$/.test(appearance.cardBg) ? appearance.cardBg : '#ffffff';
+  const elevatedBg = /^#[0-9a-fA-F]{6}$/.test(appearance.elevatedBg) ? appearance.elevatedBg : '#fafafa';
   // Hover state is a slightly darker card background, so it stays in step
   // when the card color changes.
   const darken = (hex: string, factor: number) => {

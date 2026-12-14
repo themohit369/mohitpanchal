@@ -38,31 +38,35 @@
 }
 
 /* ============================================================================
-   DESIGN TOKENS — Editorial Portfolio System
-   Matched to pascalstrasche.com light palette (#DADADA / #212224 / #AEFFE0 mint)
+   DESIGN TOKENS — Vercel Geist design system (light)
+   background-100 #ffffff · background-200 #fafafa · gray-100 #f2f2f2
+   gray-200 #ebebeb (border) · gray-700 #8f8f8f · gray-900 #666666
+   gray-1000 #171717 (text) · blue-700 #006bff (brand/focus)
+   Fonts are NOT part of this change — display/body/mono stay as chosen.
    ============================================================================ */
 :root {
-  --bg-canvas: #d2d5d9;
-  --bg-surface: #c6cacf;
-  --bg-surface-hover: #babfc6;
-  --bg-elevated: #e4e6e9;
+  --bg-canvas: #ffffff;
+  --bg-surface: #fafafa;
+  --bg-surface-hover: #f2f2f2;
+  --bg-elevated: #ffffff;
 
-  --ink-primary: #212224;
-  --ink-soft: #46484b;
-  --ink-secondary: #56585c;
-  --ink-tertiary: #6a6c70;
+  --ink-primary: #171717;
+  --ink-soft: #4d4d4d;
+  --ink-secondary: #666666;
+  --ink-tertiary: #8f8f8f;
 
-  --mint: #aeffe0;
-  --mint-hover: #96f7d2;
-  --green: #00c077;
+  --mint: #171717;
+  --mint-hover: #383838;
+  --green: #17a34a;
 
-  /* Primary chamfer CTA uses reference mint fill + dark ink; secondary uses elevated grey */
-  --accent: #aeffe0;
-  --accent-fg: #212224;
-  --accent-hover: #96f7d2;
-  --accent-ink: #212224;
-  --accent-soft: rgba(33, 34, 36, 0.06);
-  --accent-mark: #212224;
+  /* Geist primary = black fill + white text; blue is brand/focus only */
+  --accent: #171717;
+  --accent-fg: #ffffff;
+  --accent-hover: #383838;
+  --accent-ink: #171717;
+  --accent-soft: rgba(0, 0, 0, 0.06);
+  --accent-mark: #171717;
+  --brand: #006bff;
 
   /* Button & link colors — customizable from Vault Tab 01 (empty = these theme defaults) */
   --btn-primary-bg: var(--accent);
@@ -71,7 +75,7 @@
   --btn-primary-hover-text: var(--btn-primary-text);
   --btn-primary-border: transparent;
   --btn-primary-border-hover: transparent;
-  --btn-secondary-bg: var(--bg-elevated);
+  --btn-secondary-bg: #ffffff;
   --btn-secondary-hover: var(--bg-surface-hover);
   --btn-secondary-text: var(--ink-primary);
   --btn-secondary-hover-text: var(--btn-secondary-text);
@@ -83,23 +87,27 @@
   --btn-subtle-border: var(--border-hairline);
   --btn-subtle-border-hover: var(--border-strong);
   --link-color: var(--ink-primary);
-  --link-hover: var(--ink-secondary);
+  --link-hover: var(--ink-primary);
   --footer-link-color: var(--ink-primary);
   --footer-link-hover: var(--ink-primary);
 
-  --border-hairline: rgba(33, 34, 36, 0.14);
-  --border-strong: rgba(33, 34, 36, 0.28);
-  --guide-line: rgba(134, 171, 201, 0.34);
+  --border-hairline: #ebebeb;
+  --border-strong: #d4d4d4;
+  --guide-line: rgba(0, 107, 255, 0.25);
 
-  --focus-ring: #487aa2;
+  --focus-ring: #006bff;
   --inspect-blue: #a7c3d9;
   --inspect-blue-line: #86abc9;
-  --redline: #f24822;
-  --available-green: #00c077;
+  --redline: #da2f35;
+  --available-green: #17a34a;
 
-  --glass-bg: rgba(210, 213, 217, 0.62);
-  --glass-surface: rgba(228, 230, 233, 0.92);
-  --glass-border: rgba(33, 34, 36, 0.14);
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-surface: rgba(255, 255, 255, 0.92);
+  --glass-border: #ebebeb;
+
+  /* Geist shadows — hairline border does most of the work */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
 
   /* Typography: Google Sans Flex (variable) + SF Mono */
   --font-display: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
@@ -112,8 +120,8 @@
   --section-py: clamp(56px, 7vw, 112px);
 
   /* Radii & Chamfered Shapes (reference geometry) */
-  --radius-sm: 4px;
-  --radius-md: 12px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
   --button-shape: polygon(
     14px 1.2px, 16px 0.3px, 18px 0,
     calc(100% - 8px) 0, calc(100% - 6px) 0.3px, calc(100% - 4.5px) 1.2px,
@@ -150,10 +158,23 @@
   --duration-slow: 540ms;
 }
 
-/* Text selection tint matching reference */
+/* Geist selection tint */
 ::selection {
-  background-color: var(--mint);
-  color: #212224;
+  background-color: rgba(0, 107, 255, 0.16);
+  color: #171717;
+}
+
+/* Geist form controls: 6px radius, blue focus ring */
+input,
+textarea,
+select {
+  border-radius: 6px;
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 
 /* High contrast WCAG mode */
@@ -297,18 +318,7 @@ html[data-display-weight] .font-display {
   background-size: 100% 100%, 100% 100%;
   background-position: 0 0, 0 0;
 }
-.editorial-canvas::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.15;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3.5' intercept='-1.1'/%3E%3CfeFuncG type='linear' slope='3.5' intercept='-1.1'/%3E%3CfeFuncB type='linear' slope='3.5' intercept='-1.1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 140px 140px;
-}
+/* Grain overlay removed with the Geist system — clean surfaces. */
 
 /* Cloud background (Pascal-style pastel aurora) — feathered on ALL four sides
    so there is never a visible rectangular edge; the wash melts into the page
@@ -374,15 +384,17 @@ footer .editorial-link::after {
   opacity: var(--footer-link-underline, 1);
 }
 
-/* Reference-style chamfered button & arrow pass animation */
+/* Geist shapes: 6px buttons, 12px cards, hairline + subtle shadow.
+   Class names kept (chamfer-*) so no markup changes were needed. */
 .chamfer-btn {
-  clip-path: var(--button-shape);
+  border-radius: 6px;
 }
 .chamfer-arrow {
-  clip-path: var(--arrow-shape);
+  border-radius: 6px;
 }
 .chamfer-card {
-  clip-path: var(--chamfer-card);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
 }
 
 @keyframes arrow-pass {
