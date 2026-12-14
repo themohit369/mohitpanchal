@@ -23,6 +23,7 @@ import {
   MapPin,
   MessageSquareQuote,
   Moon,
+  Sun,
   MousePointerClick,
   Palette,
   Plus,
@@ -874,9 +875,8 @@ export function OwnerDashboardPage() {
       items: [
         {
           id: 'overview',
-          label: '00 · Overview',
+          label: 'Overview',
           icon: LayoutDashboard,
-          badge: 'MAIN',
         },
       ],
     },
@@ -885,36 +885,41 @@ export function OwnerDashboardPage() {
       label: 'Content Management',
       items: [
         {
+          id: 'appearance',
+          label: 'Fonts, Colors & Logo',
+          icon: Palette,
+        },
+        {
           id: 'site',
-          label: '02 · Identity & Hero Content',
+          label: 'Identity & Hero',
           icon: User,
         },
         {
           id: 'socials',
-          label: '03 · Social Links',
+          label: 'Social Links',
           icon: Link2,
           count: (draftSite.socials ?? []).length,
         },
         {
           id: 'projects',
-          label: '04 · Projects & Passwords',
+          label: 'Projects & Passwords',
           icon: FolderGit2,
           count: draftProjects.length,
         },
         {
           id: 'about',
-          label: '05 · About, Skills & Book',
+          label: 'About, Skills & Book',
           icon: Sparkles,
         },
         {
           id: 'experience',
-          label: '06 · Career & Experience',
+          label: 'Career & Experience',
           icon: Briefcase,
           count: draftExperience.length,
         },
         {
           id: 'testimonials',
-          label: '07 · Testimonials',
+          label: 'Testimonials',
           icon: MessageSquareQuote,
           count: draftTestimonials.length,
         },
@@ -925,20 +930,14 @@ export function OwnerDashboardPage() {
       label: 'System & Administration',
       items: [
         {
-          id: 'appearance',
-          label: '01 · Fonts, Colors & Logo',
-          icon: Palette,
-          badge: 'THEME',
-        },
-        {
           id: 'settings',
-          label: '08 · SEO, Analytics & Access',
+          label: 'SEO, Analytics & Access',
           icon: ShieldCheck,
           count: authorizedOwnersList.length,
         },
         {
           id: 'changelog',
-          label: '09 · Changelog & Revert',
+          label: 'Changelog & Revert',
           icon: History,
           count: auditEntries.length,
         },
@@ -948,7 +947,26 @@ export function OwnerDashboardPage() {
 
   const allNavTabs = navigationGroups.flatMap((g) => g.items);
   const currentTabDef = allNavTabs.find((t) => t.id === activeTab);
-  const activeTabLabel = currentTabDef ? currentTabDef.label : '00 · Overview';
+  const activeTabLabel = currentTabDef ? currentTabDef.label : 'Overview';
+  const [darkTheme, setDarkTheme] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark',
+  );
+  const toggleTheme = () => {
+    const next = !darkTheme;
+    setDarkTheme(next);
+    const root = document.documentElement;
+    if (next) root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    root.style.colorScheme = next ? 'dark' : 'light';
+    root.style.backgroundColor = next ? '#000000' : '';
+    try {
+      localStorage.setItem('mp-theme', next ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', next ? '#000000' : '#ffffff');
+  };
 
   return (
     <div className="vault-dashboard animate-mp-route min-h-screen w-full bg-[var(--bg-canvas)] flex flex-col min-w-0 text-[var(--ink-primary)]">
@@ -1033,6 +1051,18 @@ export function OwnerDashboardPage() {
 
             <button
               type="button"
+              role="switch"
+              aria-checked={darkTheme}
+              onClick={toggleTheme}
+              title={darkTheme ? 'Switch to light theme' : 'Switch to black theme'}
+              aria-label={darkTheme ? 'Switch to light theme' : 'Switch to black theme'}
+              className="chamfer-btn inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
+            >
+              {darkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
               onClick={() => void signOutOwner()}
               className="chamfer-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-[var(--border-strong)] bg-[var(--ink-primary)] px-3.5 mono-label text-[11px] leading-none text-[var(--bg-canvas)] hover:opacity-90 transition-opacity"
             >
@@ -1071,7 +1101,7 @@ export function OwnerDashboardPage() {
             {navigationGroups.map((group) => (
               <div key={group.id} className="space-y-1">
                 <div className="flex items-center justify-between px-2.5 pb-1.5 border-b border-[var(--border-hairline)]">
-                  <span className="mono-label text-[10px] uppercase tracking-wider text-[var(--ink-tertiary)]">
+                  <span className="mono-label text-[12px] text-[var(--ink-tertiary)]">
                     {group.label}
                   </span>
                   {group.id === 'console' && (
@@ -4730,10 +4760,10 @@ export function OwnerDashboardPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
                 {(
                   [
-                    { key: 'appearance', label: '01 · Fonts, Colors & Logo', sectionId: 'appearance' },
+                    { key: 'appearance', label: 'Fonts, Colors & Logo', sectionId: 'appearance' },
                     {
                       key: 'site-identity',
-                      label: '02 · Identity & Hero',
+                      label: 'Identity & Hero',
                       sectionId: 'site',
                       fields: SITE_IDENTITY_FIELDS,
                       otherLabel: 'social links, SEO, analytics and access settings',
@@ -4741,19 +4771,19 @@ export function OwnerDashboardPage() {
                     },
                     {
                       key: 'site-socials',
-                      label: '03 · Social Links',
+                      label: 'Social Links',
                       sectionId: 'site',
                       fields: SITE_LINKS_FIELDS,
                       otherLabel: 'identity, hero, SEO, analytics and access settings',
                       resetLabel: 'Social Links',
                     },
-                    { key: 'projects', label: '04 · Portfolio Projects', sectionId: 'projects' },
-                    { key: 'about', label: '05 · About, Skills & Book', sectionId: 'about' },
-                    { key: 'testimonials', label: '07 · Testimonials', sectionId: 'testimonials' },
-                    { key: 'experience', label: '06 · Career & Experience', sectionId: 'experience' },
+                    { key: 'projects', label: 'Portfolio Projects', sectionId: 'projects' },
+                    { key: 'about', label: 'About, Skills & Book', sectionId: 'about' },
+                    { key: 'testimonials', label: 'Testimonials', sectionId: 'testimonials' },
+                    { key: 'experience', label: 'Career & Experience', sectionId: 'experience' },
                     {
                       key: 'site-seo',
-                      label: '08 · SEO, Analytics & Access',
+                      label: 'SEO, Analytics & Access',
                       sectionId: 'site',
                       fields: SITE_SEO_FIELDS,
                       otherLabel: 'identity and hero content',
