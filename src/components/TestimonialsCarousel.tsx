@@ -98,7 +98,7 @@ export function TestimonialsCarousel() {
                             width={48}
                             height={48}
                             loading="lazy"
-                            className="h-12 w-12 shrink-0 rounded-sm border border-[var(--border-hairline)] object-cover"
+                            className="h-12 w-12 shrink-0 rounded-lg border border-[var(--border-hairline)] object-cover"
                           />
                           <div>
                             <p className="font-display text-[16px] font-medium text-[var(--ink-primary)]">

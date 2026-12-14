@@ -71,6 +71,14 @@ export interface CmsAppearance {
   secondaryColor: string;
   mutedColor: string;
   mintAccent: string;
+  // Corner shape system (dashboard Tab 01, Shape & Radius card).
+  // buttonShape: 'rounded' = corner radius, 'chamfer' = the original
+  // cut-corner button (one side cut more than the other).
+  // buttonRadius drives buttons/inputs/chips; cardRadius drives
+  // cards, boxes, panels and images. Pixels, 0-32.
+  buttonShape: 'rounded' | 'chamfer';
+  buttonRadius: number;
+  cardRadius: number;
   // Button & link colors. Empty string = use the site theme token (the live
   // look today); a hex value overrides it.
   // Hover text: empty = keep the normal text color on hover. Border: empty
@@ -169,6 +177,9 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   secondaryColor: '',
   mutedColor: '',
   mintAccent: '#171717',
+  buttonShape: 'rounded',
+  buttonRadius: 6,
+  cardRadius: 12,
   primaryBtnBg: '',
   primaryBtnHover: '',
   primaryBtnText: '',
@@ -324,6 +335,14 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     delete root.dataset.displayWeight;
     root.style.removeProperty('--font-display-weight');
   }
+
+  // Corner shape system (dashboard Tab 01): shape attribute + radius vars
+  // read by index.css (.chamfer-btn, cards/panels layer).
+  root.dataset.buttonShape = appearance.buttonShape === 'chamfer' ? 'chamfer' : 'rounded';
+  const clampRadius = (v: number, fallback: number) =>
+    Number.isFinite(v) ? Math.max(0, Math.min(32, v)) : fallback;
+  root.style.setProperty('--radius-btn', `${clampRadius(appearance.buttonRadius, 6)}px`);
+  root.style.setProperty('--radius-card', `${clampRadius(appearance.cardRadius, 12)}px`);
 
   // Cloud background (TypeSafe-style cloudy wash) — colours / intensity are
   // dashboard-editable; the component reads these variables.
@@ -565,6 +584,9 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     secondaryColor: String(data.secondaryColor || ''),
     mutedColor: String(data.mutedColor || ''),
     mintAccent: String(data.mintAccent || DEFAULT_APPEARANCE.mintAccent),
+    buttonShape: data.buttonShape === 'chamfer' ? 'chamfer' : 'rounded',
+    buttonRadius: Math.max(0, Math.min(32, Number(data.buttonRadius ?? DEFAULT_APPEARANCE.buttonRadius) || 0)),
+    cardRadius: Math.max(0, Math.min(32, Number(data.cardRadius ?? DEFAULT_APPEARANCE.cardRadius) || 0)),
     primaryBtnBg: String(data.primaryBtnBg || ''),
     primaryBtnHover: String(data.primaryBtnHover || ''),
     primaryBtnText: String(data.primaryBtnText || ''),

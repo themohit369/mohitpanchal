@@ -1543,7 +1543,7 @@ export function OwnerDashboardPage() {
                   {/* Live preview chip */}
                   <div className="flex items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 mono-label">
                     <span
-                      className="h-3.5 w-3.5 rounded-none border border-black/20"
+                      className="h-3.5 w-3.5 rounded-[4px] border border-black/20"
                       style={{ backgroundColor: draftAppearance.mintAccent }}
                     />
                     <span>Active: {draftAppearance.mintAccent}</span>
@@ -1592,7 +1592,7 @@ export function OwnerDashboardPage() {
                               : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                           }`}
                         >
-                          <span className="h-2 w-2 rounded-none" style={{ backgroundColor: preset.hex }} />
+                          <span className="h-2 w-2 rounded-[4px]" style={{ backgroundColor: preset.hex }} />
                           <span>{preset.hex}</span>
                         </button>
                       ))}
@@ -2058,6 +2058,119 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
+
+              {/* Shape & Radius — button shape + corner radius for buttons and boxes */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
+                <div className="border-b border-[var(--border-hairline)] pb-4">
+                  <div className="flex items-center gap-2">
+                    <MousePointerClick className="h-4 w-4 text-[var(--ink-primary)]" />
+                    <h2 className="font-display text-xl font-medium">Shape &amp; Radius</h2>
+                  </div>
+                  <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+                    One corner system for the whole site. Button radius covers buttons,
+                    inputs and chips. Box radius covers cards, panels and images.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                  <div className="space-y-2">
+                    <span className="mono-label text-[11px] text-[var(--ink-secondary)]">Button Shape</span>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(
+                        [
+                          { value: 'rounded', label: 'Rounded' },
+                          { value: 'chamfer', label: 'Chamfered' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setDraftAppearance((p) => ({ ...p, buttonShape: opt.value }))}
+                          className={`flex cursor-pointer flex-col items-center gap-2 border px-3 py-3 transition-colors ${
+                            draftAppearance.buttonShape === opt.value
+                              ? 'border-[var(--ink-primary)] bg-[var(--bg-canvas)]'
+                              : 'border-[var(--border-hairline)] hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <span
+                            className="flex h-9 w-full items-center justify-center bg-[var(--ink-primary)] font-mono-tabular text-[11px] text-[var(--bg-canvas)]"
+                            style={
+                              opt.value === 'chamfer'
+                                ? { clipPath: 'polygon(10px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 6px 100%, 0 calc(100% - 6px), 0 10px)' }
+                                : { borderRadius: `${draftAppearance.buttonRadius}px` }
+                            }
+                          >
+                            Button
+                          </span>
+                          <span className="mono-label text-[11px] text-[var(--ink-primary)]">{opt.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[12px] text-[var(--ink-tertiary)]">
+                      Chamfered is the original cut-corner button — one side cut more
+                      than the other.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="flex items-center justify-between gap-2">
+                      <span className="mono-label text-[11px] text-[var(--ink-secondary)]">Button Radius</span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="font-mono-tabular text-[12px]">{draftAppearance.buttonRadius}px</span>
+                        <FieldReset
+                          show={draftAppearance.buttonRadius !== DEFAULT_APPEARANCE.buttonRadius}
+                          onReset={() => setDraftAppearance((p) => ({ ...p, buttonRadius: DEFAULT_APPEARANCE.buttonRadius }))}
+                          label="Button Radius"
+                        />
+                      </span>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={24}
+                      value={draftAppearance.buttonRadius}
+                      onChange={(e) => setDraftAppearance((p) => ({ ...p, buttonRadius: Number(e.target.value) }))}
+                      disabled={draftAppearance.buttonShape === 'chamfer'}
+                      className="w-full accent-[var(--accent)] disabled:opacity-40"
+                    />
+                    <div
+                      className="flex h-11 items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-canvas)] font-mono-tabular text-[12px] text-[var(--ink-primary)]"
+                      style={{ borderRadius: `${draftAppearance.buttonRadius}px` }}
+                    >
+                      Buttons, inputs, chips
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="flex items-center justify-between gap-2">
+                      <span className="mono-label text-[11px] text-[var(--ink-secondary)]">Box Radius</span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="font-mono-tabular text-[12px]">{draftAppearance.cardRadius}px</span>
+                        <FieldReset
+                          show={draftAppearance.cardRadius !== DEFAULT_APPEARANCE.cardRadius}
+                          onReset={() => setDraftAppearance((p) => ({ ...p, cardRadius: DEFAULT_APPEARANCE.cardRadius }))}
+                          label="Box Radius"
+                        />
+                      </span>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={24}
+                      value={draftAppearance.cardRadius}
+                      onChange={(e) => setDraftAppearance((p) => ({ ...p, cardRadius: Number(e.target.value) }))}
+                      className="w-full accent-[var(--accent)]"
+                    />
+                    <div
+                      className="flex h-11 items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-canvas)] font-mono-tabular text-[12px] text-[var(--ink-primary)]"
+                      style={{ borderRadius: `${draftAppearance.cardRadius}px` }}
+                    >
+                      Cards, boxes, images
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Cloud Background — soft wash in hero + footer */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
@@ -2132,7 +2245,7 @@ export function OwnerDashboardPage() {
                         >
                           <span className="flex">
                             {preset.colors.map((c) => (
-                              <span key={c} className="h-2.5 w-2.5 rounded-none border border-black/10" style={{ backgroundColor: c }} />
+                              <span key={c} className="h-2.5 w-2.5 rounded-[4px] border border-black/10" style={{ backgroundColor: c }} />
                             ))}
                           </span>
                           <span>{preset.label}</span>

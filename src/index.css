@@ -168,7 +168,7 @@
 input,
 textarea,
 select {
-  border-radius: 6px;
+  border-radius: var(--radius-btn, 6px);
 }
 input:focus-visible,
 textarea:focus-visible,
@@ -387,14 +387,46 @@ footer .editorial-link::after {
 /* Geist shapes: buttons 6px radius, cards 12px radius.
    Class names kept (chamfer-*) so no markup changes were needed. */
 .chamfer-btn {
-  border-radius: 6px;
+  border-radius: var(--radius-btn, 6px);
 }
 .chamfer-arrow {
-  border-radius: 6px;
+  border-radius: var(--radius-btn, 6px);
 }
 .chamfer-card {
-  border-radius: 12px;
+  border-radius: var(--radius-card, 12px);
   box-shadow: var(--shadow-card);
+}
+/* Chamfered button shape (dashboard Shape & Radius): the original
+   cut-corner button — one side cut more than the other. */
+html[data-button-shape="chamfer"] .chamfer-btn {
+  clip-path: var(--button-shape);
+  border-radius: 0;
+}
+
+/* One radius scale everywhere (Geist): controls 6px, cards/panels/images 12px.
+   Divider rows (border-b/t only) and full-height chrome (header/sidebar/drawer)
+   stay straight on purpose. */
+button {
+  border-radius: var(--radius-btn, 6px);
+}
+[class*="inline-flex"][class*="border-[var(--border-hairline)]"],
+[class*="inline-flex"][class*="border-[var(--border-strong)]"] {
+  border-radius: var(--radius-btn, 6px);
+}
+[class*="bg-[var(--bg-elevated)]"]:not(aside):not(header):not(footer):not(button):not([class*="border-l"]),
+[class*="bg-[var(--bg-surface)]"]:not(aside):not(header):not(footer):not(button),
+[class*="bg-[var(--bg-canvas)]"][class*=" p-"]:not(input):not(textarea):not(select):not(aside):not(header):not(footer) {
+  border-radius: var(--radius-card, 12px);
+}
+span[class*="bg-[var(--accent)]"] {
+  border-radius: var(--radius-btn, 6px);
+}
+.chamfer-btn {
+  border-radius: var(--radius-btn, 6px);
+}
+html[data-button-shape="chamfer"] .chamfer-btn {
+  clip-path: var(--button-shape);
+  border-radius: 0;
 }
 
 @keyframes arrow-pass {

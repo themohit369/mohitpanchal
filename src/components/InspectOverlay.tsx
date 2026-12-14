@@ -497,7 +497,7 @@ export function InspectOverlay() {
       )}
 
       {/* Subtle bottom-center Inspect legend */}
-      <div className="pointer-events-none fixed bottom-0 left-1/2 z-40 -translate-x-1/2 rounded-t-[3px] border border-b-0 border-[var(--inspect-blue-line)] bg-[var(--inspect-blue)] px-3 py-1 font-mono-tabular text-[11px] text-[#212224]">
+      <div className="pointer-events-none fixed bottom-0 left-1/2 z-40 -translate-x-1/2 rounded-t-md border border-b-0 border-[var(--inspect-blue-line)] bg-[var(--inspect-blue)] px-3 py-1 font-mono-tabular text-[11px] text-[#212224]">
         Inspect · Green: padding · Orange: margin · Red: bounds &amp; gaps · Esc / G to exit
       </div>
     </div>

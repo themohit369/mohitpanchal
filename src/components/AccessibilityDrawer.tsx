@@ -31,7 +31,7 @@ export function AccessibilityDrawer() {
       onClick={() => setA11yOpen(false)}
     >
       <div
-        className="animate-mp-fade flex h-full w-full max-w-md flex-col justify-between border-l border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 text-[var(--ink-primary)] shadow-2xl"
+        className="animate-mp-fade flex h-full w-full max-w-md flex-col justify-between rounded-l-[12px] border-l border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 text-[var(--ink-primary)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div>

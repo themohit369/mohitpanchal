@@ -117,17 +117,17 @@ export function AtomicAssembler() {
               <div className="space-y-5">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3 text-center">
-                    <span className="h-6 w-6 mx-auto block bg-[#b2ffe1] border border-black/20" />
+                    <span className="h-6 w-6 mx-auto block rounded-md bg-[#b2ffe1] border border-black/20" />
                     <span className="mt-2 block mono-label text-[11px]">var(--accent)</span>
                     <span className="font-mono-tabular text-[10px] text-[var(--ink-tertiary)]">#b2ffe1</span>
                   </div>
                   <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3 text-center">
-                    <span className="h-6 w-6 mx-auto block bg-[#212224]" />
+                    <span className="h-6 w-6 mx-auto block rounded-md bg-[#212224]" />
                     <span className="mt-2 block mono-label text-[11px]">var(--ink-primary)</span>
                     <span className="font-mono-tabular text-[10px] text-[var(--ink-tertiary)]">#212224</span>
                   </div>
                   <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3 text-center">
-                    <span className="h-6 w-6 mx-auto block bg-[#d2d5d9] border border-black/20" />
+                    <span className="h-6 w-6 mx-auto block rounded-md bg-[#d2d5d9] border border-black/20" />
                     <span className="mt-2 block mono-label text-[11px]">var(--bg-canvas)</span>
                     <span className="font-mono-tabular text-[10px] text-[var(--ink-tertiary)]">#d2d5d9</span>
                   </div>
