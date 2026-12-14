@@ -1704,7 +1704,7 @@ export function OwnerDashboardPage() {
                 </div>
               </div>
 
-              {/* Buttons & Links — bg + text only; hover/border follow automatically */}
+              {/* Buttons & Links — bg, text and hover per button; border follows automatically */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
                 <div className="border-b border-[var(--border-hairline)] pb-4">
                   <div className="flex items-center gap-2">
@@ -1712,8 +1712,8 @@ export function OwnerDashboardPage() {
                     <h2 className="font-display text-xl font-medium">Buttons &amp; Link Colors</h2>
                   </div>
                   <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                    Just background and text — hover and border colors follow automatically.
-                    Leave a field empty to keep the theme default.
+                    Background, text and hover colors for each button. Border colors
+                    follow automatically. Leave a field empty to keep the theme default.
                   </p>
                 </div>
 
@@ -1730,6 +1730,18 @@ export function OwnerDashboardPage() {
                       label="Text"
                       value={draftAppearance.primaryBtnText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnText: v }))}
+                      placeholder="#212224"
+                    />
+                    <AppearanceColorField
+                      label="Hover Background"
+                      value={draftAppearance.primaryBtnHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnHover: v }))}
+                      placeholder="#96f7d2"
+                    />
+                    <AppearanceColorField
+                      label="Hover Text"
+                      value={draftAppearance.primaryBtnHoverText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, primaryBtnHoverText: v }))}
                       placeholder="#212224"
                     />
                     <AppearanceToggleField
@@ -1753,6 +1765,18 @@ export function OwnerDashboardPage() {
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnText: v }))}
                       placeholder="#212224"
                     />
+                    <AppearanceColorField
+                      label="Hover Background"
+                      value={draftAppearance.secondaryBtnHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnHover: v }))}
+                      placeholder="#d8dbe0"
+                    />
+                    <AppearanceColorField
+                      label="Hover Text"
+                      value={draftAppearance.secondaryBtnHoverText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, secondaryBtnHoverText: v }))}
+                      placeholder="#212224"
+                    />
                     <AppearanceToggleField
                       label="Border"
                       checked={draftAppearance.secondaryBtnBorderOn}
@@ -1766,6 +1790,18 @@ export function OwnerDashboardPage() {
                       label="Text"
                       value={draftAppearance.subtleBtnText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnText: v }))}
+                      placeholder="#212224"
+                    />
+                    <AppearanceColorField
+                      label="Hover Background"
+                      value={draftAppearance.subtleBtnHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnHover: v }))}
+                      placeholder="#aeffe0"
+                    />
+                    <AppearanceColorField
+                      label="Hover Text"
+                      value={draftAppearance.subtleBtnHoverText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, subtleBtnHoverText: v }))}
                       placeholder="#212224"
                     />
                     <AppearanceToggleField
