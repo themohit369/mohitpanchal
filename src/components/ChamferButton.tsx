@@ -21,10 +21,11 @@ interface ChamferButtonProps {
   dataSpec?: string;
 }
 
+/* Geist button sizes: small 32px, medium 40px, large 48px */
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: 'h-9 px-3.5 text-[12.5px]',
-  md: 'h-11 px-5 text-[13.5px]',
-  lg: 'h-12 px-6 text-[14px]',
+  sm: 'h-8 px-3 text-[13px]',
+  md: 'h-10 px-4 text-sm',
+  lg: 'h-12 px-5 text-sm',
 };
 
 function ActionGlyph({ kind }: { kind: NonNullable<ChamferButtonProps['icon']> }) {
@@ -141,7 +142,7 @@ export function ChamferButton({
 
   const inner = (
     <span
-      className={`chamfer-btn inline-flex items-center justify-center gap-2 font-mono-tabular tracking-[0.04em] transition-colors duration-200 ${SIZE_CLASSES[size]} ${bodySurface}`}
+      className={`chamfer-btn inline-flex items-center justify-center gap-2 font-sans font-medium tracking-normal transition-colors duration-200 ${SIZE_CLASSES[size]} ${bodySurface}`}
     >
       {labelString !== null ? (
         <span className="btn-roll-wrap">

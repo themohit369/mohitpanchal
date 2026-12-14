@@ -305,7 +305,7 @@ export function Header() {
             >
               <span>Inspect mode</span>
               <span
-                className={`relative inline-flex h-4 w-7 items-center rounded-md border transition-colors ${
+                className={`relative inline-flex h-5 w-9 items-center rounded-full border transition-colors ${
                   inspectMode
                     ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)]'
                     : 'border-[var(--border-strong)] bg-transparent'
@@ -313,9 +313,9 @@ export function Header() {
                 aria-hidden="true"
               >
                 <span
-                  className={`block h-2.5 w-2.5 rounded-[3px] transition-transform ${
+                  className={`block h-3.5 w-3.5 rounded-full transition-transform ${
                     inspectMode
-                      ? 'translate-x-4 bg-[var(--bg-canvas)]'
+                      ? 'translate-x-[18px] bg-[var(--bg-canvas)]'
                       : 'translate-x-0.5 bg-[var(--ink-primary)]'
                   }`}
                 />

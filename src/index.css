@@ -86,8 +86,8 @@
   --btn-subtle-hover-text: var(--btn-subtle-text);
   --btn-subtle-border: var(--border-hairline);
   --btn-subtle-border-hover: var(--border-strong);
-  --link-color: var(--ink-primary);
-  --link-hover: var(--ink-primary);
+  --link-color: #006bff;
+  --link-hover: #0057d6;
   --footer-link-color: var(--ink-primary);
   --footer-link-hover: var(--ink-primary);
 
@@ -175,14 +175,16 @@ html[data-theme="dark"] {
   --ink-soft: #d4d4d4;
   --ink-secondary: #a1a1a1;
   --ink-tertiary: #8f8f8f;
-  --mint: #ededed;
-  --mint-hover: #cccccc;
-  --accent: #ededed;
-  --accent-fg: #000000;
-  --accent-hover: #cccccc;
-  --accent-ink: #ededed;
-  --accent-soft: rgba(255, 255, 255, 0.08);
-  --accent-mark: #ededed;
+  /* Vercel blue accent (Geist dark blue-700 / blue-900 for text) */
+  --mint: #0070f3;
+  --mint-hover: #3291ff;
+  --accent: #0070f3;
+  --accent-fg: #ffffff;
+  --accent-hover: #0060df;
+  --accent-ink: #3291ff;
+  --accent-soft: rgba(0, 112, 243, 0.16);
+  --accent-mark: #0070f3;
+  --focus-ring: #0070f3;
   --btn-primary-bg: #ededed;
   --btn-primary-hover: #cccccc;
   --btn-primary-text: #000000;
@@ -194,8 +196,8 @@ html[data-theme="dark"] {
   --btn-subtle-text: #ededed;
   --btn-subtle-hover-text: #ffffff;
   --btn-subtle-hover-bg: #1a1a1a;
-  --link-color: #ededed;
-  --link-hover: #ffffff;
+  --link-color: #3291ff;
+  --link-hover: #52a8ff;
   --footer-link-color: #ededed;
   --footer-link-hover: #ffffff;
   --border-hairline: #2e2e2e;
@@ -789,4 +791,20 @@ html.fonts-ready .animate-mp-route > *:nth-child(n + 7) { animation-delay: 420ms
   body.mp-resume-print .resume-section-head {
     break-after: avoid;
   }
+}
+
+/* ============================================================================
+   GEIST COMPONENT ALIGNMENT
+   Badge/chip = pill · Toggle = pill · Input = 40px · focus ring blue
+   ============================================================================ */
+span[class*="inline-flex"][class*="border"]:not(.chamfer-btn):not(.chamfer-arrow) {
+  border-radius: 9999px;
+}
+input:not([type="color"]):not([type="checkbox"]):not([type="range"]):not([type="file"]),
+select,
+textarea {
+  min-height: 40px;
+}
+html[data-theme="dark"] ::selection {
+  background-color: rgba(0, 112, 243, 0.35);
 }

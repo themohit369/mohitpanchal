@@ -1743,13 +1743,13 @@ export function OwnerDashboardPage() {
                       label="Accent"
                       value={draftAppearance.darkAccent}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, darkAccent: v }))}
-                      placeholder="#ededed"
+                      placeholder="#0070f3"
                     />
                     <AppearanceColorField
                       label="Accent Text"
                       value={draftAppearance.darkAccentText}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, darkAccentText: v }))}
-                      placeholder="#000000"
+                      placeholder="#ffffff"
                     />
                   </div>
                   <div className="space-y-3">
@@ -1782,7 +1782,7 @@ export function OwnerDashboardPage() {
                       label="Link"
                       value={draftAppearance.darkLinkColor}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, darkLinkColor: v }))}
-                      placeholder="#ededed"
+                      placeholder="#3291ff"
                     />
                   </div>
                   <div className="space-y-3">
