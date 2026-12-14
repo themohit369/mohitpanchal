@@ -22,6 +22,7 @@ import {
   LogOut,
   MapPin,
   MessageSquareQuote,
+  Moon,
   MousePointerClick,
   Palette,
   Plus,
@@ -1654,7 +1655,7 @@ export function OwnerDashboardPage() {
                     />
                   </div>
                   <p className="text-[12px] mono-label text-[var(--ink-tertiary)]">
-                    Default: #D2D5D9 (Pascal mineral grey paper)
+                    Default: #ffffff (Geist canvas)
                   </p>
                 </div>
 
@@ -1663,8 +1664,8 @@ export function OwnerDashboardPage() {
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     {(
                       [
-                        ['cardBg', 'Card Background', '#C6CACF', 'Boxes, image frames, tech stack tiles, testimonial cards'],
-                        ['elevatedBg', 'Elevated Background', '#E4E6E9', 'Raised panels and dashboard cards'],
+                        ['cardBg', 'Card Background', '#ffffff', 'Boxes, image frames, tech stack tiles, testimonial cards'],
+                        ['elevatedBg', 'Elevated Background', '#fafafa', 'Raised panels and dashboard cards'],
                       ] as const
                     ).map(([key, label, placeholder, hint]) => (
                       <div key={key} className="space-y-2.5">
@@ -1701,6 +1702,164 @@ export function OwnerDashboardPage() {
                   </div>
                 </div>
 
+                </div>
+              </div>
+
+
+              {/* Black Theme Colors — dark values, empty = Geist standard */}
+              <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
+                <div className="border-b border-[var(--border-hairline)] pb-4">
+                  <div className="flex items-center gap-2">
+                    <Moon className="h-4 w-4 text-[var(--ink-primary)]" />
+                    <h2 className="font-display text-xl font-medium">Black Theme Colors</h2>
+                  </div>
+                  <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+                    Colors for the black theme only. Leave a field empty to keep
+                    the Geist dark standard shown as the placeholder.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+                  <div className="space-y-3">
+                    <h3 className="mono-label text-[var(--ink-primary)]">Backgrounds</h3>
+                    <AppearanceColorField
+                      label="Canvas Background"
+                      value={draftAppearance.darkCanvas}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkCanvas: v }))}
+                      placeholder="#000000"
+                    />
+                    <AppearanceColorField
+                      label="Card Background"
+                      value={draftAppearance.darkSurface}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkSurface: v }))}
+                      placeholder="#0a0a0a"
+                    />
+                    <AppearanceColorField
+                      label="Elevated Background"
+                      value={draftAppearance.darkElevated}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkElevated: v }))}
+                      placeholder="#0a0a0a"
+                    />
+                    <AppearanceColorField
+                      label="Accent"
+                      value={draftAppearance.darkAccent}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkAccent: v }))}
+                      placeholder="#ededed"
+                    />
+                    <AppearanceColorField
+                      label="Accent Text"
+                      value={draftAppearance.darkAccentText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkAccentText: v }))}
+                      placeholder="#000000"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <h3 className="mono-label text-[var(--ink-primary)]">Text</h3>
+                    <AppearanceColorField
+                      label="Heading"
+                      value={draftAppearance.darkHeadingColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkHeadingColor: v }))}
+                      placeholder="#ededed"
+                    />
+                    <AppearanceColorField
+                      label="Body"
+                      value={draftAppearance.darkBodyColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkBodyColor: v }))}
+                      placeholder="#a1a1a1"
+                    />
+                    <AppearanceColorField
+                      label="Secondary"
+                      value={draftAppearance.darkSecondaryColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkSecondaryColor: v }))}
+                      placeholder="#a1a1a1"
+                    />
+                    <AppearanceColorField
+                      label="Muted"
+                      value={draftAppearance.darkMutedColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkMutedColor: v }))}
+                      placeholder="#8f8f8f"
+                    />
+                    <AppearanceColorField
+                      label="Link"
+                      value={draftAppearance.darkLinkColor}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkLinkColor: v }))}
+                      placeholder="#ededed"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <h3 className="mono-label text-[var(--ink-primary)]">Primary Button</h3>
+                    <AppearanceColorField
+                      label="Background"
+                      value={draftAppearance.darkPrimaryBtnBg}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkPrimaryBtnBg: v }))}
+                      placeholder="#ededed"
+                    />
+                    <AppearanceColorField
+                      label="Text"
+                      value={draftAppearance.darkPrimaryBtnText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkPrimaryBtnText: v }))}
+                      placeholder="#000000"
+                    />
+                    <AppearanceColorField
+                      label="Hover Background"
+                      value={draftAppearance.darkPrimaryBtnHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkPrimaryBtnHover: v }))}
+                      placeholder="#cccccc"
+                    />
+                    <AppearanceColorField
+                      label="Hover Text"
+                      value={draftAppearance.darkPrimaryBtnHoverText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkPrimaryBtnHoverText: v }))}
+                      placeholder="#000000"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <h3 className="mono-label text-[var(--ink-primary)]">Secondary Button</h3>
+                    <AppearanceColorField
+                      label="Background"
+                      value={draftAppearance.darkSecondaryBtnBg}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkSecondaryBtnBg: v }))}
+                      placeholder="#0a0a0a"
+                    />
+                    <AppearanceColorField
+                      label="Text"
+                      value={draftAppearance.darkSecondaryBtnText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkSecondaryBtnText: v }))}
+                      placeholder="#ededed"
+                    />
+                    <AppearanceColorField
+                      label="Hover Background"
+                      value={draftAppearance.darkSecondaryBtnHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkSecondaryBtnHover: v }))}
+                      placeholder="#1a1a1a"
+                    />
+                    <AppearanceColorField
+                      label="Hover Text"
+                      value={draftAppearance.darkSecondaryBtnHoverText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkSecondaryBtnHoverText: v }))}
+                      placeholder="#ffffff"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <h3 className="mono-label text-[var(--ink-primary)]">Tertiary Button</h3>
+                    <AppearanceColorField
+                      label="Text"
+                      value={draftAppearance.darkSubtleBtnText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkSubtleBtnText: v }))}
+                      placeholder="#ededed"
+                    />
+                    <AppearanceColorField
+                      label="Hover Background"
+                      value={draftAppearance.darkSubtleBtnHover}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkSubtleBtnHover: v }))}
+                      placeholder="#1a1a1a"
+                    />
+                    <AppearanceColorField
+                      label="Hover Text"
+                      value={draftAppearance.darkSubtleBtnHoverText}
+                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkSubtleBtnHoverText: v }))}
+                      placeholder="#ffffff"
+                    />
+                  </div>
                 </div>
               </div>
 

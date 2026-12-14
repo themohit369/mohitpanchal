@@ -209,9 +209,13 @@ html[data-theme="dark"] {
 html[data-theme="dark"] .site-logo {
   filter: invert(1);
 }
+/* Pure black in dark: no canvas wash, no cloud — Geist clean. */
+html[data-theme="dark"] .editorial-canvas::before {
+  background-image: none;
+}
 html[data-theme="dark"] .cloud-bg-hero,
 html[data-theme="dark"] .cloud-bg-footer {
-  opacity: 0.35;
+  display: none;
 }
 
 /* Geist selection tint */

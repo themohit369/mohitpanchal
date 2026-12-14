@@ -104,6 +104,29 @@ export interface CmsAppearance {
   subtleBtnBorder: string;
   subtleBtnBorderHover: string;
   subtleBtnBorderOn: boolean;
+  // Black theme colors (dashboard Tab 01, Black Theme Colors card).
+  // Empty string = Geist dark standard value from the stylesheet.
+  darkCanvas: string;
+  darkSurface: string;
+  darkElevated: string;
+  darkAccent: string;
+  darkAccentText: string;
+  darkHeadingColor: string;
+  darkBodyColor: string;
+  darkSecondaryColor: string;
+  darkMutedColor: string;
+  darkPrimaryBtnBg: string;
+  darkPrimaryBtnText: string;
+  darkPrimaryBtnHover: string;
+  darkPrimaryBtnHoverText: string;
+  darkSecondaryBtnBg: string;
+  darkSecondaryBtnText: string;
+  darkSecondaryBtnHover: string;
+  darkSecondaryBtnHoverText: string;
+  darkSubtleBtnText: string;
+  darkSubtleBtnHover: string;
+  darkSubtleBtnHoverText: string;
+  darkLinkColor: string;
   bodyLinkColor: string;
   bodyLinkHover: string;
   bodyLinkUnderline: boolean;
@@ -200,6 +223,27 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   subtleBtnBorder: '',
   subtleBtnBorderHover: '',
   subtleBtnBorderOn: true,
+  darkCanvas: '',
+  darkSurface: '',
+  darkElevated: '',
+  darkAccent: '',
+  darkAccentText: '',
+  darkHeadingColor: '',
+  darkBodyColor: '',
+  darkSecondaryColor: '',
+  darkMutedColor: '',
+  darkPrimaryBtnBg: '',
+  darkPrimaryBtnText: '',
+  darkPrimaryBtnHover: '',
+  darkPrimaryBtnHoverText: '',
+  darkSecondaryBtnBg: '',
+  darkSecondaryBtnText: '',
+  darkSecondaryBtnHover: '',
+  darkSecondaryBtnHoverText: '',
+  darkSubtleBtnText: '',
+  darkSubtleBtnHover: '',
+  darkSubtleBtnHoverText: '',
+  darkLinkColor: '',
   bodyLinkColor: '',
   bodyLinkHover: '',
   bodyLinkUnderline: true,
@@ -335,6 +379,47 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     delete root.dataset.displayWeight;
     root.style.removeProperty('--font-display-weight');
   }
+
+  // Black theme colors: non-empty dashboard values override the Geist
+  // dark tokens under html[data-theme="dark"].
+  const darkVars: Array<[string, string]> = [
+    ['--bg-canvas', appearance.darkCanvas],
+    ['--bg-surface', appearance.darkSurface],
+    ['--bg-elevated', appearance.darkElevated],
+    ['--accent', appearance.darkAccent],
+    ['--mint', appearance.darkAccent],
+    ['--accent-mark', appearance.darkAccent],
+    ['--accent-ink', appearance.darkAccent],
+    ['--accent-fg', appearance.darkAccentText],
+    ['--ink-primary', appearance.darkHeadingColor],
+    ['--ink-soft', appearance.darkBodyColor],
+    ['--ink-secondary', appearance.darkSecondaryColor],
+    ['--ink-tertiary', appearance.darkMutedColor],
+    ['--btn-primary-bg', appearance.darkPrimaryBtnBg],
+    ['--btn-primary-text', appearance.darkPrimaryBtnText],
+    ['--btn-primary-hover', appearance.darkPrimaryBtnHover],
+    ['--btn-primary-hover-text', appearance.darkPrimaryBtnHoverText],
+    ['--btn-secondary-bg', appearance.darkSecondaryBtnBg],
+    ['--btn-secondary-text', appearance.darkSecondaryBtnText],
+    ['--btn-secondary-hover', appearance.darkSecondaryBtnHover],
+    ['--btn-secondary-hover-text', appearance.darkSecondaryBtnHoverText],
+    ['--btn-subtle-text', appearance.darkSubtleBtnText],
+    ['--btn-subtle-hover-bg', appearance.darkSubtleBtnHover],
+    ['--btn-subtle-hover-text', appearance.darkSubtleBtnHoverText],
+    ['--link-color', appearance.darkLinkColor],
+    ['--footer-link-color', appearance.darkLinkColor],
+  ];
+  const darkCss = darkVars
+    .filter(([, v]) => v && v.trim())
+    .map(([k, v]) => `${k}: ${v.trim()};`)
+    .join(' ');
+  let darkStyle = document.getElementById('cms-dark-palette') as HTMLStyleElement | null;
+  if (!darkStyle) {
+    darkStyle = document.createElement('style');
+    darkStyle.id = 'cms-dark-palette';
+    document.head.appendChild(darkStyle);
+  }
+  darkStyle.textContent = darkCss ? `html[data-theme="dark"] { ${darkCss} }` : '';
 
   // Corner shape system (dashboard Tab 01): shape attribute + radius vars
   // read by index.css (.chamfer-btn, cards/panels layer).
@@ -607,6 +692,27 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     subtleBtnBorder: String(data.subtleBtnBorder || ''),
     subtleBtnBorderHover: String(data.subtleBtnBorderHover || ''),
     subtleBtnBorderOn: data.subtleBtnBorderOn === undefined ? true : Boolean(data.subtleBtnBorderOn),
+    darkCanvas: String(data.darkCanvas || ''),
+    darkSurface: String(data.darkSurface || ''),
+    darkElevated: String(data.darkElevated || ''),
+    darkAccent: String(data.darkAccent || ''),
+    darkAccentText: String(data.darkAccentText || ''),
+    darkHeadingColor: String(data.darkHeadingColor || ''),
+    darkBodyColor: String(data.darkBodyColor || ''),
+    darkSecondaryColor: String(data.darkSecondaryColor || ''),
+    darkMutedColor: String(data.darkMutedColor || ''),
+    darkPrimaryBtnBg: String(data.darkPrimaryBtnBg || ''),
+    darkPrimaryBtnText: String(data.darkPrimaryBtnText || ''),
+    darkPrimaryBtnHover: String(data.darkPrimaryBtnHover || ''),
+    darkPrimaryBtnHoverText: String(data.darkPrimaryBtnHoverText || ''),
+    darkSecondaryBtnBg: String(data.darkSecondaryBtnBg || ''),
+    darkSecondaryBtnText: String(data.darkSecondaryBtnText || ''),
+    darkSecondaryBtnHover: String(data.darkSecondaryBtnHover || ''),
+    darkSecondaryBtnHoverText: String(data.darkSecondaryBtnHoverText || ''),
+    darkSubtleBtnText: String(data.darkSubtleBtnText || ''),
+    darkSubtleBtnHover: String(data.darkSubtleBtnHover || ''),
+    darkSubtleBtnHoverText: String(data.darkSubtleBtnHoverText || ''),
+    darkLinkColor: String(data.darkLinkColor || ''),
     bodyLinkColor: String(data.bodyLinkColor || ''),
     bodyLinkHover: String(data.bodyLinkHover || ''),
     bodyLinkUnderline: data.bodyLinkUnderline === undefined ? true : Boolean(data.bodyLinkUnderline),
