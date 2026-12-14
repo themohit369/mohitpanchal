@@ -27,12 +27,6 @@ const SIZE_CLASSES: Record<Size, string> = {
   lg: 'h-12 px-6 text-[14px]',
 };
 
-const ARROW_SIZE_CLASSES: Record<Size, string> = {
-  sm: 'w-9 h-9',
-  md: 'w-11 h-11',
-  lg: 'w-12 h-12',
-};
-
 function ActionGlyph({ kind }: { kind: NonNullable<ChamferButtonProps['icon']> }) {
   if (kind === 'none') return null;
   if (kind === 'lock') {
@@ -127,10 +121,10 @@ export function ChamferButton({
   disabled,
   dataSpec,
 }: ChamferButtonProps) {
-  const showArrowChip = icon !== 'none';
+  const showArrowChip = icon !== 'none'; // glyph sits inside the same button block
 
-  /* Reference style: primary = mint fill (--accent #aeffe0) + dark ink + grey bevelled arrow chip;
-     secondary = light elevated grey (--bg-elevated #e5e5e5) + dark ink.
+  /* One single block: label + glyph together on the chamfer shape.
+     Geist colors: primary = black fill + white text; secondary = white + hairline.
      Colors come from the Vault Tab 01 button controls (--btn-* vars); each
      falls back to the theme token, so an empty control keeps the live look.
      Hover text defaults to the normal text color; the border color is
@@ -141,42 +135,30 @@ export function ChamferButton({
       ? 'bg-[var(--btn-primary-bg,var(--accent))] text-[var(--btn-primary-text,var(--accent-fg))] border border-[var(--btn-primary-border,transparent)] group-hover/btn:bg-[var(--btn-primary-hover,var(--accent-hover))] group-hover/btn:border-[var(--btn-primary-border-hover,transparent)] group-hover/btn:text-[var(--btn-primary-hover-text,var(--btn-primary-text,var(--accent-fg)))]'
       : variant === 'secondary'
         ? 'bg-[var(--btn-secondary-bg,var(--bg-elevated))] text-[var(--btn-secondary-text,var(--ink-primary))] border border-[var(--btn-secondary-border,var(--border-hairline))] group-hover/btn:bg-[var(--btn-secondary-hover,var(--bg-surface-hover))] group-hover/btn:border-[var(--btn-secondary-border-hover,var(--border-strong))] group-hover/btn:text-[var(--btn-secondary-hover-text,var(--btn-secondary-text,var(--ink-primary)))]'
-        : 'bg-transparent text-[var(--btn-subtle-text,var(--ink-primary))] border border-[var(--btn-subtle-border,var(--border-hairline))] group-hover/btn:border-[var(--btn-subtle-border-hover,var(--border-strong))] group-hover/btn:bg-[var(--btn-subtle-hover-bg,var(--accent-soft))] group-hover/btn:text-[var(--btn-subtle-hover-text,var(--btn-subtle-text,var(--ink-primary)))]';
-
-  const chipSurface =
-    variant === 'primary'
-      ? 'bg-[var(--bg-elevated)] text-[var(--ink-primary)] border border-[var(--border-hairline)] group-hover/btn:bg-[var(--ink-primary)] group-hover/btn:text-[var(--bg-canvas)]'
-      : variant === 'secondary'
-        ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-hairline)] group-hover/btn:bg-[var(--ink-primary)] group-hover/btn:text-[var(--bg-canvas)]'
-        : 'bg-transparent text-[var(--ink-primary)] border border-[var(--border-hairline)] group-hover/btn:bg-[var(--ink-primary)] group-hover/btn:text-[var(--bg-canvas)]';
+        : 'bg-[var(--bg-surface-hover)] text-[var(--btn-subtle-text,var(--ink-primary))] border border-[var(--btn-subtle-border,var(--border-hairline))] group-hover/btn:border-[var(--btn-subtle-border-hover,var(--border-strong))] group-hover/btn:bg-[var(--btn-subtle-hover-bg,#ebebeb)] group-hover/btn:text-[var(--btn-subtle-hover-text,var(--btn-subtle-text,var(--ink-primary)))]';
 
   const labelString = typeof children === 'string' || typeof children === 'number' ? String(children) : null;
 
   const inner = (
-    <>
-      <span
-        className={`chamfer-btn inline-flex items-center justify-center font-mono-tabular tracking-[0.04em] transition-colors duration-200 ${SIZE_CLASSES[size]} ${bodySurface}`}
-      >
-        {labelString !== null ? (
-          <span className="btn-roll-wrap">
-            <span className="btn-roll-primary">{labelString}</span>
-            <span className="btn-roll-clone" aria-hidden="true">
-              {labelString}
-            </span>
+    <span
+      className={`chamfer-btn inline-flex items-center justify-center gap-2 font-mono-tabular tracking-[0.04em] transition-colors duration-200 ${SIZE_CLASSES[size]} ${bodySurface}`}
+    >
+      {labelString !== null ? (
+        <span className="btn-roll-wrap">
+          <span className="btn-roll-primary">{labelString}</span>
+          <span className="btn-roll-clone" aria-hidden="true">
+            {labelString}
           </span>
-        ) : (
-          <span>{children}</span>
-        )}
-      </span>
+        </span>
+      ) : (
+        <span>{children}</span>
+      )}
       {showArrowChip && (
-        <span
-          className={`chamfer-arrow -ml-[1px] inline-flex items-center justify-center overflow-hidden transition-colors duration-200 ${ARROW_SIZE_CLASSES[size]} ${chipSurface}`}
-          aria-hidden="true"
-        >
+        <span className="inline-flex items-center justify-center overflow-hidden" aria-hidden="true">
           <ActionGlyph kind={icon} />
         </span>
       )}
-    </>
+    </span>
   );
 
   const wrapperClass = `group-btn group/btn inline-flex items-center select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] disabled:opacity-50 disabled:pointer-events-none ${className}`;

@@ -384,10 +384,10 @@ footer .editorial-link::after {
   opacity: var(--footer-link-underline, 1);
 }
 
-/* Geist shapes: 6px buttons, 12px cards, hairline + subtle shadow.
+/* Buttons keep the original chamfer shape; cards are Geist 12px radius.
    Class names kept (chamfer-*) so no markup changes were needed. */
 .chamfer-btn {
-  border-radius: 6px;
+  clip-path: var(--button-shape);
 }
 .chamfer-arrow {
   border-radius: 6px;
