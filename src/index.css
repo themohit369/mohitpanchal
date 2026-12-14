@@ -808,3 +808,39 @@ textarea {
 html[data-theme="dark"] ::selection {
   background-color: rgba(0, 112, 243, 0.35);
 }
+
+/* ============================================================================
+   VAULT DASHBOARD — Vercel Geist style
+   Sans labels in normal case, Geist headings, 14px base, blue focus.
+   ============================================================================ */
+.vault-dashboard {
+  font-family: var(--font-sans, inherit);
+  font-size: 14px;
+}
+.vault-dashboard .mono-label {
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+.vault-dashboard h1,
+.vault-dashboard h2,
+.vault-dashboard h3 {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.vault-dashboard button {
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.vault-dashboard input,
+.vault-dashboard select,
+.vault-dashboard textarea {
+  font-size: 14px;
+}
+.vault-dashboard aside button {
+  border-radius: var(--radius-btn, 6px);
+}

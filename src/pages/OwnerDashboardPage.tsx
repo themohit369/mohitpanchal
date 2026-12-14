@@ -808,7 +808,7 @@ export function OwnerDashboardPage() {
 
   if (!user || !isAuthorizedOwner) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-6">
+      <div className="vault-dashboard flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-6">
         <div className="chamfer-card max-w-md w-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-8 text-center shadow-2xl">
           <ShieldCheck className="mx-auto h-12 w-12 text-[var(--ink-primary)]" />
           <h1 className="mt-4 font-display text-2xl font-medium tracking-tight text-[var(--ink-primary)]">
@@ -951,7 +951,7 @@ export function OwnerDashboardPage() {
   const activeTabLabel = currentTabDef ? currentTabDef.label : '00 · Overview';
 
   return (
-    <div className="animate-mp-route min-h-screen w-full bg-[var(--bg-canvas)] flex flex-col min-w-0 text-[var(--ink-primary)]">
+    <div className="vault-dashboard animate-mp-route min-h-screen w-full bg-[var(--bg-canvas)] flex flex-col min-w-0 text-[var(--ink-primary)]">
       {/* Top Application Header Bar Across Full Viewport */}
       <header className="sticky top-0 z-40 w-full border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] backdrop-blur-md">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
@@ -995,7 +995,7 @@ export function OwnerDashboardPage() {
               type="button"
               onClick={() => void handleSaveAll()}
               disabled={dirtySectionCount === 0}
-              className="chamfer-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--accent)] px-3 mono-label text-[11px] leading-none font-medium text-[var(--accent-fg)] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              className="chamfer-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-transparent bg-[var(--ink-primary)] px-3 mono-label text-[11px] leading-none font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Save className="h-3.5 w-3.5" />
               <span>
@@ -1062,7 +1062,7 @@ export function OwnerDashboardPage() {
             type="button"
             onClick={() => setMobileNavOpen((v) => !v)}
             aria-expanded={mobileNavOpen}
-            className="lg:hidden flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 border border-[var(--ink-primary)] bg-[var(--accent)] px-3 py-2 text-left mono-label font-medium text-[var(--accent-fg)]"
+            className="lg:hidden flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-3 py-2 text-left mono-label font-medium text-[var(--bg-canvas)]"
           >
             <span className="truncate">{activeTabLabel}</span>
             <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${mobileNavOpen ? 'rotate-180' : ''}`} />
@@ -1092,7 +1092,7 @@ export function OwnerDashboardPage() {
                         onClick={() => { setActiveTab(tab.id); setMobileNavOpen(false); }}
                         className={`flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left mono-label transition-colors ${
                           active
-                            ? 'border border-[var(--ink-primary)] bg-[var(--accent)] font-medium text-[var(--accent-fg)] shadow-sm'
+                            ? 'border border-transparent bg-[var(--bg-surface-hover)] font-medium text-[var(--ink-primary)]'
                             : 'border border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
