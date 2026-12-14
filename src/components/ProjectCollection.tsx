@@ -203,7 +203,7 @@ export function ProjectCollection({
         <div
           role="group"
           aria-label="Project layout view"
-          className="inline-flex border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5"
+          className="inline-flex rounded-[calc(var(--radius-btn,6px)+2px)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5"
         >
           <button
             type="button"

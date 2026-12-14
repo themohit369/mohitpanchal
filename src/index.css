@@ -413,8 +413,8 @@ button {
 [class*="inline-flex"][class*="border-[var(--border-strong)]"] {
   border-radius: var(--radius-btn, 6px);
 }
-[class*="bg-[var(--bg-elevated)]"]:not(aside):not(header):not(footer):not(button):not([class*="border-l"]),
-[class*="bg-[var(--bg-surface)]"]:not(aside):not(header):not(footer):not(button),
+[class*="bg-[var(--bg-elevated)]"]:not(aside):not(header):not(footer):not(button):not([class*="border-l"]):not([class*="inline-flex"]),
+[class*="bg-[var(--bg-surface)]"]:not(aside):not(header):not(footer):not(button):not([class*="inline-flex"]),
 [class*="bg-[var(--bg-canvas)]"][class*=" p-"]:not(input):not(textarea):not(select):not(aside):not(header):not(footer) {
   border-radius: var(--radius-card, 12px);
 }
