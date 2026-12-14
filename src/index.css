@@ -266,8 +266,6 @@ html[data-text-scale="xlarge"] {
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     /* Vertical overscroll stays on so mobile Chrome pull-to-refresh works;
        only horizontal overscroll is blocked. (overscroll-behavior: none
        used to kill pull-to-refresh entirely.) */
