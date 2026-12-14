@@ -510,10 +510,35 @@ html[data-button-shape="chamfer"] img:not(.site-logo) {
   border-radius: 0;
   box-shadow: none;
 }
+/* Chamfer border fix: clip-path slices the real border at the cut
+   corners, so a 1px drop-shadow outline follows the cut shape instead. */
+html[data-button-shape="chamfer"] .chamfer-btn,
+html[data-button-shape="chamfer"] button[class*="border"],
+html[data-button-shape="chamfer"] input:not([type="color"]):not([type="checkbox"]):not([type="range"]):not([type="file"]),
+html[data-button-shape="chamfer"] select,
+html[data-button-shape="chamfer"] textarea,
+html[data-button-shape="chamfer"] [class*="inline-flex"][class*="border-[var(--border-hairline)]"]:not(a),
+html[data-button-shape="chamfer"] [class*="inline-flex"][class*="border-[var(--border-strong)]"]:not(a),
+html[data-button-shape="chamfer"] .chamfer-card,
+html[data-button-shape="chamfer"] [class*="bg-[var(--bg-elevated)]"]:not(aside):not(header):not(footer):not(button):not([class*="border-l"]):not([class*="inline-flex"]),
+html[data-button-shape="chamfer"] [class*="bg-[var(--bg-surface)]"]:not(aside):not(header):not(footer):not(button):not([class*="inline-flex"]),
+html[data-button-shape="chamfer"] [class*="bg-[var(--bg-canvas)]"][class*=" p-"]:not(input):not(textarea):not(select):not(aside):not(header):not(footer) {
+  border-color: transparent;
+  filter:
+    drop-shadow(1px 0 0 var(--border-hairline))
+    drop-shadow(-1px 0 0 var(--border-hairline))
+    drop-shadow(0 1px 0 var(--border-hairline))
+    drop-shadow(0 -1px 0 var(--border-hairline));
+}
+html[data-button-shape="chamfer"] header button[class],
+html[data-button-shape="chamfer"] header span[class] {
+  clip-path: none !important;
+  filter: none !important;
+}
+
 /* Header/footer chrome stays unclipped in chamfer mode. */
 html[data-button-shape="chamfer"] header img,
-html[data-button-shape="chamfer"] footer img,
-html[data-button-shape="chamfer"] header button {
+html[data-button-shape="chamfer"] footer img {
   clip-path: none;
 }
 
