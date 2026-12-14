@@ -141,6 +141,16 @@ const SITE_SEO_FIELDS: (keyof CmsSiteSection)[] = [
 const draftColorOr = (value: string, fallback: string) =>
   /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
 
+/* Readable text color on any accent background (black on light, white on dark). */
+function contrastText(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec((hex || '').trim());
+  if (!m) return '#ffffff';
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.6 ? '#171717' : '#ffffff';
+}
+
 const CLOUD_PRESETS: Array<{ label: string; colors: [string, string, string] }> = [
   { label: 'Mint Sky', colors: ['#A8E6CF', '#C6C9F2', '#AED9E8'] },
   { label: 'Lavender Dream', colors: ['#D9C6F2', '#C6C9F2', '#F2C6E0'] },
@@ -1637,13 +1647,13 @@ export function OwnerDashboardPage() {
                       <button
                         type="button"
                         className="chamfer-btn px-4 py-2 mono-label font-medium"
-                        style={{ backgroundColor: draftAppearance.mintAccent, color: '#212224' }}
+                        style={{ backgroundColor: draftAppearance.mintAccent, color: contrastText(draftAppearance.mintAccent) }}
                       >
-                        Sample Chamfer Button
+                        Sample Button
                       </button>
                       <span
                         className="px-2.5 py-1 mono-label text-[12px] border border-black/20"
-                        style={{ backgroundColor: draftAppearance.mintAccent, color: '#212224' }}
+                        style={{ backgroundColor: draftAppearance.mintAccent, color: contrastText(draftAppearance.mintAccent) }}
                       >
                         Tag Highlight
                       </span>
