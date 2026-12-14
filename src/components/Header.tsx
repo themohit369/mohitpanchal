@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Menu, X } from 'lucide-react';
+import { ChevronLeft, Menu, Moon, Sun, X } from 'lucide-react';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { usePortfolioState } from '../hooks/usePortfolioState';
 import { AmbientSound } from './AmbientSound';
@@ -253,7 +253,7 @@ export function Header() {
                 alt={site.name}
                 width={24}
                 height={24}
-                className="h-6 w-6 shrink-0 object-contain"
+                className="site-logo h-6 w-6 shrink-0 object-contain"
               />
             )}
             {/* Hidden on mobile per request: only logo mark appears in mobile header */}
@@ -322,6 +322,8 @@ export function Header() {
               </span>
             </button>
 
+            <ThemeSwitch />
+
             <AmbientSound />
 
             {/* Reference-style beveled mobile menu toggle button */}
@@ -381,5 +383,41 @@ export function Header() {
         </div>
       )}
     </>
+  );
+}
+
+/* Geist black theme switch — light is the default, choice is remembered. */
+function ThemeSwitch() {
+  const [dark, setDark] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark',
+  );
+  const toggle = () => {
+    const next = !dark;
+    setDark(next);
+    const root = document.documentElement;
+    if (next) root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    root.style.colorScheme = next ? 'dark' : 'light';
+    root.style.backgroundColor = next ? '#000000' : '';
+    try {
+      localStorage.setItem('mp-theme', next ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', next ? '#000000' : '#ffffff');
+  };
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      onClick={toggle}
+      title={dark ? 'Switch to light theme' : 'Switch to black theme'}
+      aria-label={dark ? 'Switch to light theme' : 'Switch to black theme'}
+      className="inline-flex cursor-pointer items-center justify-center bg-transparent text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+    >
+      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </button>
   );
 }

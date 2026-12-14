@@ -482,7 +482,7 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
 ${btnVars}${textVars}    }
 ${headingRule}  `;
 
-  root.style.backgroundColor = lightBg;
+  root.style.backgroundColor = root.dataset.theme === 'dark' ? '#000000' : lightBg;
 }
 
 interface CmsContextValue {

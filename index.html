@@ -163,15 +163,17 @@
     />
     <meta name="twitter:image" content="/images/og-image.webp" />
 
-    <!-- Accessibility Init (light-only site) -->
+    <!-- Theme + Accessibility Init (Geist light default, black theme optional) -->
     <script>
       (function () {
         try {
           var root = document.documentElement;
-          root.style.backgroundColor = '#D2D5D9';
-          root.style.colorScheme = 'light';
+          var dark = localStorage.getItem('mp-theme') === 'dark';
+          if (dark) root.dataset.theme = 'dark';
+          root.style.backgroundColor = dark ? '#000000' : '#ffffff';
+          root.style.colorScheme = dark ? 'dark' : 'light';
           var metaTheme = document.querySelector('meta[name="theme-color"]');
-          if (metaTheme) metaTheme.setAttribute('content', '#D2D5D9');
+          if (metaTheme) metaTheme.setAttribute('content', dark ? '#000000' : '#ffffff');
           var a11yRaw = localStorage.getItem('mp-wcag');
           if (a11yRaw) {
             var a11y = JSON.parse(a11yRaw);

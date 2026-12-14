@@ -959,7 +959,7 @@ export function OwnerDashboardPage() {
             <img
               src={draftAppearance.logoDark}
               alt="Mohit Panchal logo"
-              className="h-9 w-9 shrink-0 object-contain"
+              className="site-logo h-9 w-9 shrink-0 object-contain"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
