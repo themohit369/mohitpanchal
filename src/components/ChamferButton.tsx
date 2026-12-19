@@ -138,22 +138,11 @@ export function ChamferButton({
         ? 'bg-[var(--btn-secondary-bg,var(--bg-elevated))] text-[var(--btn-secondary-text,var(--ink-primary))] border border-[var(--btn-secondary-border,var(--border-hairline))] group-hover/btn:bg-[var(--btn-secondary-hover,var(--bg-surface-hover))] group-hover/btn:border-[var(--btn-secondary-border-hover,var(--border-strong))] group-hover/btn:text-[var(--btn-secondary-hover-text,var(--btn-secondary-text,var(--ink-primary)))]'
         : 'bg-[var(--bg-surface-hover)] text-[var(--btn-subtle-text,var(--ink-primary))] border border-[var(--btn-subtle-border,var(--border-hairline))] group-hover/btn:border-[var(--btn-subtle-border-hover,var(--border-strong))] group-hover/btn:bg-[var(--btn-subtle-hover-bg,#ebebeb)] group-hover/btn:text-[var(--btn-subtle-hover-text,var(--btn-subtle-text,var(--ink-primary)))]';
 
-  const labelString = typeof children === 'string' || typeof children === 'number' ? String(children) : null;
-
   const inner = (
     <span
       className={`chamfer-btn inline-flex items-center justify-center gap-2 font-sans font-medium tracking-normal transition-colors duration-200 ${SIZE_CLASSES[size]} ${bodySurface}`}
     >
-      {labelString !== null ? (
-        <span className="btn-roll-wrap">
-          <span className="btn-roll-primary">{labelString}</span>
-          <span className="btn-roll-clone" aria-hidden="true">
-            {labelString}
-          </span>
-        </span>
-      ) : (
-        <span>{children}</span>
-      )}
+      <span>{children}</span>
       {showArrowChip && (
         <span className="inline-flex items-center justify-center overflow-hidden" aria-hidden="true">
           <ActionGlyph kind={icon} />

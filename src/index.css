@@ -429,15 +429,12 @@ html[data-display-weight] .font-display {
   background-color: currentColor;
   /* Underline switch from Vault Tab 01: 1 = hover line shows (today's
      look), 0 = no line at all. */
-  opacity: var(--link-underline, 1);
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 240ms var(--ease-editorial);
+  opacity: 0;
+  transition: opacity 150ms ease;
 }
 .editorial-link:hover::after,
 .editorial-link:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left center;
+  opacity: var(--link-underline, 1);
 }
 /* Footer links use their own underline switch. */
 footer .editorial-link::after {
@@ -540,51 +537,8 @@ html[data-button-shape="chamfer"] footer img {
   clip-path: none;
 }
 
-@keyframes arrow-pass {
-  0% { transform: translate(0, 0); }
-  49% { transform: translate(135%, -135%); }
-  50% { transform: translate(-135%, 135%); }
-  100% { transform: translate(0, 0); }
-}
 
-/* Hover-only motion: on touch devices the first tap triggers :hover, so the
-   roll/arrow would eat the tap and the button feels dead until a second tap.
-   Gate hover motion behind (hover: hover); keyboard focus keeps it on all
-   devices. */
-@media (hover: hover) {
-  .group-btn:hover .arrow-pass-icon {
-    animation: arrow-pass 280ms var(--ease-snap);
-  }
 
-  .group-btn:hover .btn-roll-primary,
-  .group-btn:hover .btn-roll-clone {
-    transform: translateY(-100%);
-  }
-}
-
-/* Button text-roll effect */
-.btn-roll-wrap {
-  position: relative;
-  display: inline-flex;
-  overflow: hidden;
-  line-height: 1.25;
-}
-.btn-roll-primary,
-.btn-roll-clone {
-  display: inline-block;
-  transition: transform 240ms var(--ease-editorial);
-}
-.btn-roll-clone {
-  position: absolute;
-  left: 0;
-  top: 100%;
-}
-/* :hover roll lives in the (hover: hover) block above; only keyboard focus
-   stays here so touch taps never trigger the roll. */
-.group-btn:focus-visible .btn-roll-primary,
-.group-btn:focus-visible .btn-roll-clone {
-  transform: translateY(-100%);
-}
 
 /* Route transition — a slow, soft entrance. The shell only fades (no
    transform, so it never traps fixed overlays); the page sections rise in
@@ -916,8 +870,8 @@ footer button {
 button,
 a {
   transition-property: color, background-color, border-color, opacity, box-shadow;
-  transition-duration: 220ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-duration: 150ms;
+  transition-timing-function: ease;
 }
 
 /* Hick's Law: secondary header controls stay quiet until hover */

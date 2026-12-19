@@ -184,13 +184,6 @@ export function TechStackSection() {
                     const inner = (
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-start gap-3">
-                          <span className="mt-0.5 inline-flex shrink-0 items-center justify-center text-[var(--ink-tertiary)]">
-                            <ToolIcon
-                              name={tool.name}
-                              groupIndex={group.index}
-                              className="h-4 w-4"
-                            />
-                          </span>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <span className="ts-tool-meta font-mono-tabular text-[11px] text-[var(--ink-tertiary)]">
@@ -208,12 +201,21 @@ export function TechStackSection() {
                           </div>
                         </div>
 
-                        {tool.href && (
-                          <ArrowUpRight
-                            className="mt-1 h-4 w-4 shrink-0 text-[var(--ink-tertiary)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]"
-                            aria-hidden="true"
-                          />
-                        )}
+                        <span className="relative mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center text-[var(--ink-tertiary)]">
+                          <span className="absolute inset-0 inline-flex items-center justify-center transition-opacity duration-150 group-hover:opacity-0">
+                            <ToolIcon
+                              name={tool.name}
+                              groupIndex={group.index}
+                              className="h-4 w-4"
+                            />
+                          </span>
+                          {tool.href && (
+                            <ArrowUpRight
+                              className="absolute inset-0 h-4 w-4 text-[var(--ink-primary)] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </span>
                       </div>
                     );
 
