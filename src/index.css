@@ -936,3 +936,8 @@ header button[title*="sound" i]:hover,
 header button[title*="theme" i]:hover {
   opacity: 1;
 }
+
+/* Accessibility icon: dark PNG, invert on black theme */
+html[data-theme="dark"] .a11y-icon {
+  filter: invert(1);
+}

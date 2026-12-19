@@ -124,7 +124,7 @@ export function Footer() {
                   className="ml-auto inline-flex cursor-pointer items-center gap-1.5 mono-label text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
                 >
                   <span>Back to top</span>
-                  <ArrowUp className="h-3.5 w-3.5" />
+                  <ArrowUp className="a11y-icon h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
