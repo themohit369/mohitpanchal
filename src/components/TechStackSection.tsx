@@ -45,8 +45,8 @@ function ToolIcon({
   else if (lower.includes('claude')) slug = 'claude';
   else if (lower.includes('gemini')) slug = 'googlegemini';
   else if (lower.includes('chatgpt') || lower.includes('openai')) slug = 'openai';
-  else if (lower.includes('muse')) slug = 'meta';
-  else if (lower.includes('ai studio') || lower.includes('google ai')) slug = 'google';
+  else if (lower.includes('muse')) slug = 'muse';
+  else if (lower.includes('ai studio') || lower.includes('google ai')) slug = 'aistudio';
   else if (lower.includes('slack')) slug = 'slack';
   else if (lower.includes('asana')) slug = 'asana';
   else if (lower.includes('sketch')) slug = 'sketch';
@@ -207,7 +207,13 @@ export function TechStackSection() {
                         </div>
 
                         <span className="relative mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center text-[var(--ink-tertiary)]">
-                          <span className="absolute inset-0 inline-flex items-center justify-center transition-opacity duration-150 group-hover:opacity-0">
+                          <span
+                            className={
+                              tool.href
+                                ? 'absolute inset-0 inline-flex items-center justify-center transition-opacity duration-150 group-hover:opacity-0'
+                                : 'absolute inset-0 inline-flex items-center justify-center transition-colors duration-150 group-hover:text-[var(--ink-primary)]'
+                            }
+                          >
                             <ToolIcon
                               name={tool.name}
                               groupIndex={group.index}
