@@ -911,11 +911,6 @@ footer a,
 footer button {
   min-height: 40px;
 }
-header button,
-footer a {
-  display: inline-flex;
-  align-items: center;
-}
 
 /* Geist: one hover speed everywhere (Doherty: feels instant) */
 button,
