@@ -890,3 +890,21 @@ header button[title*="theme" i]:hover {
 html[data-theme="dark"] .a11y-icon {
   filter: invert(1);
 }
+
+/* Footer email marquee (Duo Studio style): Anton condensed heavy,
+   red band, black type, steady left scroll */
+.footer-marquee-text {
+  font-family: "Anton", "Arial Narrow", sans-serif;
+  font-size: clamp(56px, 7.5vw, 116px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.footer-marquee-track {
+  font-size: clamp(56px, 7.5vw, 116px);
+  animation: footer-marquee-scroll 26s linear infinite;
+}
+@keyframes footer-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}

@@ -179,6 +179,29 @@ export function Footer() {
           </div>
         </div>
 
+        {/* Duo-style email marquee: red band, condensed heavy type,
+            click copies the email. Sits above the bottom bar. */}
+        <button
+          type="button"
+          onClick={() => copyText(site.email, `Copied ${site.email}`)}
+          aria-label={`Copy ${site.email} to clipboard`}
+          title="Copy email"
+          className="footer-marquee relative left-1/2 mt-14 block w-screen -translate-x-1/2 cursor-pointer overflow-hidden bg-[#d72424] py-6 text-black sm:py-7"
+        >
+          <span className="footer-marquee-track flex w-max items-center">
+            {[0, 1].map((half) => (
+              <span key={half} className="flex items-center" aria-hidden={half === 1}>
+                {[0, 1, 2, 3].map((i) => (
+                  <span key={i} className="flex items-center">
+                    <span className="footer-marquee-text px-6 uppercase">{site.email}</span>
+                    <img src="/images/brand/mohit-dark.svg" alt="" className="h-[0.85em] w-auto shrink-0 brightness-0" />
+                  </span>
+                ))}
+              </span>
+            ))}
+          </span>
+        </button>
+
         {/* Bottom Metadata & Controls Bar */}
         <div className="mt-14 flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mono-label text-[var(--ink-secondary)]">

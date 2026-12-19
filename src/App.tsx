@@ -9,6 +9,7 @@ import { Footer } from './components/Footer';
 import { InspectOverlay } from './components/InspectOverlay';
 import { AccessibilityDrawer } from './components/AccessibilityDrawer';
 import { Toast } from './components/Toast';
+import { IntroLoader } from './components/IntroLoader';
 import { HomePage } from './pages/HomePage';
 // Route-split: everything except the landing page loads on demand, so the
 // first load ships a much smaller bundle (the Vault dashboard, with Firebase
@@ -149,6 +150,7 @@ function AppShell() {
 
   return (
     <div className="editorial-canvas flex min-h-screen flex-col">
+      {!isDashboard && <IntroLoader />}
       {!isDashboard && <Header />}
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <Suspense fallback={<PageFallback />}>
