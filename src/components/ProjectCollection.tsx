@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, LayoutGrid, List, Lock, Maximize2, X } from 'lucide-react';
 import { ProjectGroup, ProjectItem } from '../data/projects';
 import { useCmsContent } from '../hooks/useCmsContent';
@@ -24,7 +24,6 @@ export function ProjectCollection({
   const navigate = useNavigate();
   const { projectGroups } = useCmsContent();
   const { viewMode, setViewMode, wcag, setScrollLocked } = usePortfolioState();
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [lightboxItem, setLightboxItem] = useState<ProjectItem | null>(null);
 
   // Password Protection state
@@ -176,10 +175,6 @@ export function ProjectCollection({
     };
   }, [lightboxItem, lightboxableItems, setScrollLocked]);
 
-  const toggleGroupExpand = (id: string) => {
-    setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
   const visibleGroups = projectGroups.filter(
     (g) => activeGroupFilter === 'all' || g.id === activeGroupFilter
   );
@@ -240,10 +235,8 @@ export function ProjectCollection({
           const groupItems = items.filter((item) => item.group === group.id);
           if (groupItems.length === 0) return null;
 
-          const isExpanded = Boolean(expandedGroups[group.id]);
-          const shouldCap = variant === 'home' && groupItems.length > HOME_INITIAL_LIMIT && !isExpanded;
+          const shouldCap = variant === 'home' && groupItems.length > HOME_INITIAL_LIMIT;
           const visibleItems = shouldCap ? groupItems.slice(0, HOME_INITIAL_LIMIT) : groupItems;
-          const hiddenCount = groupItems.length - visibleItems.length;
 
           const title = variant === 'home' ? group.homeTitle : group.workTitle;
           const range = variant === 'home' ? group.homeRange : group.workRange;
@@ -267,16 +260,6 @@ export function ProjectCollection({
                   <p className="mt-1 mono-label text-[var(--ink-secondary)]">{subtitle}</p>
                 </div>
 
-                {variant === 'home' && groupItems.length > HOME_INITIAL_LIMIT && (
-                  <button
-                    type="button"
-                    onClick={() => toggleGroupExpand(group.id)}
-                    aria-expanded={isExpanded}
-                    className="self-start cursor-pointer border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1.5 mono-label text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] sm:self-auto"
-                  >
-                    {isExpanded ? `Show fewer` : `Show all ${groupItems.length} (+${hiddenCount})`}
-                  </button>
-                )}
               </div>
 
               {/* LIST VIEW — Pascal .proj__row style with cursor-following desktop preview */}
@@ -358,7 +341,7 @@ export function ProjectCollection({
                   })}
                 </div>
               ) : (
-                /* GRID VIEW — Chamfered editorial cards */
+                /* GRID VIEW — editorial cards */
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2">
                   {visibleItems.map((item) => {
                     const isLocked = isItemLocked(item);
@@ -380,7 +363,7 @@ export function ProjectCollection({
                               {item.year ? ` · ${item.year}` : ''}
                             </span>
                           </div>
-                          <div className="chamfer-card overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+                          <div className="rounded-card overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
                             <ResponsiveImage
                               src={item.image}
                               srcSm={item.imageSm}
@@ -450,7 +433,7 @@ export function ProjectCollection({
           aria-hidden="true"
           className="pointer-events-none fixed top-0 left-0 z-40 hidden w-[320px] lg:block"
         >
-          <div className="chamfer-card overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-2 shadow-2xl">
+          <div className="rounded-card overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-2 shadow-2xl">
             <img
               src={hoveredItem.imageSm}
               alt=""
@@ -557,7 +540,7 @@ export function ProjectCollection({
           onClick={() => setPasswordItem(null)}
         >
           <div
-            className="chamfer-card w-full max-w-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 sm:p-8 text-[var(--ink-primary)] shadow-2xl"
+            className="rounded-card w-full max-w-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 sm:p-8 text-[var(--ink-primary)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
@@ -623,7 +606,7 @@ export function ProjectCollection({
                 </button>
                 <button
                   type="submit"
-                  className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-5 py-2 mono-label font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
+                  className="rounded-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-5 py-2 mono-label font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
                 >
                   <Lock className="h-3.5 w-3.5" />
                   <span>Unlock Case Study</span>

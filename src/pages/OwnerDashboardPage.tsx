@@ -1,14 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Activity,
   ArrowDown,
   ArrowUp,
   Briefcase,
   Check,
-  CheckCircle2,
   ChevronDown,
-  Clock,
   Cloud,
   Database,
   Download,
@@ -114,8 +111,6 @@ const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
   'showSiteName',
   'email',
   'mailtoCta',
-  'phoneDisplay',
-  'phoneHref',
   'resumeHref',
   'homeCopy',
   'homeSectionOrder',
@@ -123,8 +118,6 @@ const SITE_IDENTITY_FIELDS: (keyof CmsSiteSection)[] = [
   'locationLines',
   'coordinates',
   'contra',
-  'footerTagline',
-  'copyrightLines',
 ];
 
 const SITE_LINKS_FIELDS: (keyof CmsSiteSection)[] = ['socials', 'headerLinks', 'extraFooterLinks'];
@@ -820,7 +813,7 @@ export function OwnerDashboardPage() {
   if (!user || !isAuthorizedOwner) {
     return (
       <div className="vault-dashboard flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-6">
-        <div className="chamfer-card max-w-md w-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-8 text-center shadow-2xl">
+        <div className="rounded-card max-w-md w-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-8 text-center shadow-2xl">
           <ShieldCheck className="mx-auto h-12 w-12 text-[var(--ink-primary)]" />
           <h1 className="mt-4 font-display text-2xl font-medium tracking-tight text-[var(--ink-primary)]">
             Studio Vault — Authorized Access Only
@@ -839,7 +832,7 @@ export function OwnerDashboardPage() {
             <button
               type="button"
               onClick={() => void signInWithGoogle()}
-              className="chamfer-btn inline-flex cursor-pointer items-center gap-2.5 bg-[var(--accent)] px-6 py-3.5 font-mono-tabular text-[13px] font-medium tracking-[0.03em] text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
+              className="rounded-btn inline-flex cursor-pointer items-center gap-2.5 bg-[var(--accent)] px-6 py-3.5 font-mono-tabular text-[13px] font-medium tracking-[0.03em] text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               <span>Sign in with Google</span>
             </button>
@@ -1023,7 +1016,7 @@ export function OwnerDashboardPage() {
               type="button"
               onClick={() => void handleSaveAll()}
               disabled={dirtySectionCount === 0}
-              className="chamfer-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-transparent bg-[var(--ink-primary)] px-3 mono-label text-[11px] leading-none font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-transparent bg-[var(--ink-primary)] px-3 mono-label text-[11px] leading-none font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Save className="h-3.5 w-3.5" />
               <span>
@@ -1034,7 +1027,7 @@ export function OwnerDashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('overview')}
-                className="chamfer-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] leading-none text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
+                className="rounded-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] leading-none text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
               >
                 <LayoutDashboard className="h-3.5 w-3.5 text-[var(--ink-primary)]" />
                 <span className="hidden sm:inline">Overview</span>
@@ -1045,7 +1038,7 @@ export function OwnerDashboardPage() {
               to="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="chamfer-btn inline-flex h-9 items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] leading-none text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
+              className="rounded-btn inline-flex h-9 items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] leading-none text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
             >
               <span>Live Site</span>
               <ExternalLink className="h-3 w-3 text-[var(--ink-primary)]" />
@@ -1066,7 +1059,7 @@ export function OwnerDashboardPage() {
               onClick={toggleTheme}
               title={darkTheme ? 'Switch to light theme' : 'Switch to black theme'}
               aria-label={darkTheme ? 'Switch to light theme' : 'Switch to black theme'}
-              className="chamfer-btn inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
+              className="rounded-btn inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
             >
               {darkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -1074,7 +1067,7 @@ export function OwnerDashboardPage() {
             <button
               type="button"
               onClick={() => void signOutOwner()}
-              className="chamfer-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-[var(--border-strong)] bg-[var(--ink-primary)] px-3.5 mono-label text-[11px] leading-none text-[var(--bg-canvas)] hover:opacity-90 transition-opacity"
+              className="rounded-btn inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 border border-[var(--border-strong)] bg-[var(--ink-primary)] px-3.5 mono-label text-[11px] leading-none text-[var(--bg-canvas)] hover:opacity-90 transition-opacity"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Lock &amp; Sign Out</span>
@@ -1282,7 +1275,7 @@ export function OwnerDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('projects')}
-                    className="mt-5 chamfer-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                    className="mt-5 rounded-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                   >
                     <span>Manage Projects</span>
                     <span>→</span>
@@ -1310,7 +1303,7 @@ export function OwnerDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('testimonials')}
-                    className="mt-5 chamfer-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                    className="mt-5 rounded-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                   >
                     <span>Edit Testimonials</span>
                     <span>→</span>
@@ -1339,7 +1332,7 @@ export function OwnerDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('experience')}
-                    className="mt-5 chamfer-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                    className="mt-5 rounded-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                   >
                     <span>Update Experience</span>
                     <span>→</span>
@@ -1368,7 +1361,7 @@ export function OwnerDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('settings')}
-                    className="mt-5 chamfer-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                    className="mt-5 rounded-btn inline-flex h-9 w-full items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                   >
                     <span>Access &amp; SEO</span>
                     <span>→</span>
@@ -1436,7 +1429,7 @@ export function OwnerDashboardPage() {
                         to="/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="chamfer-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
+                        className="rounded-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
                       >
                         <span>Test Live Public Site</span>
                         <ExternalLink className="h-3 w-3" />
@@ -1493,7 +1486,7 @@ export function OwnerDashboardPage() {
                       <button
                         type="button"
                         onClick={() => setActiveTab('settings')}
-                        className="chamfer-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                        className="rounded-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <span>Configure SEO &amp; GA4</span>
                         <span>→</span>
@@ -1550,7 +1543,7 @@ export function OwnerDashboardPage() {
                       <button
                         type="button"
                         onClick={() => setActiveTab('changelog')}
-                        className="chamfer-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                        className="rounded-btn inline-flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 mono-label text-[11px] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <span>Jump to Changelog</span>
                         <span>→</span>
@@ -1646,7 +1639,7 @@ export function OwnerDashboardPage() {
                     <div className="flex flex-wrap items-center gap-4">
                       <button
                         type="button"
-                        className="chamfer-btn px-4 py-2 mono-label font-medium"
+                        className="rounded-btn px-4 py-2 mono-label font-medium"
                         style={{ backgroundColor: draftAppearance.mintAccent, color: contrastText(draftAppearance.mintAccent) }}
                       >
                         Sample Button
@@ -1799,12 +1792,6 @@ export function OwnerDashboardPage() {
                       value={draftAppearance.darkHeadingColor}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, darkHeadingColor: v }))}
                       placeholder="#ededed"
-                    />
-                    <AppearanceColorField
-                      label="Body"
-                      value={draftAppearance.darkBodyColor}
-                      onChange={(v) => setDraftAppearance((p) => ({ ...p, darkBodyColor: v }))}
-                      placeholder="#a1a1a1"
                     />
                     <AppearanceColorField
                       label="Secondary"
@@ -2032,7 +2019,7 @@ export function OwnerDashboardPage() {
                   <div className="flex flex-wrap items-center gap-4">
                     <button
                       type="button"
-                      className="chamfer-btn border px-4 py-2 mono-label font-medium"
+                      className="rounded-btn border px-4 py-2 mono-label font-medium"
                       style={{
                         backgroundColor: draftColorOr(draftAppearance.primaryBtnBg, '#171717'),
                         color: draftColorOr(draftAppearance.primaryBtnText, '#ffffff'),
@@ -2045,7 +2032,7 @@ export function OwnerDashboardPage() {
                     </button>
                     <button
                       type="button"
-                      className="chamfer-btn border px-4 py-2 mono-label font-medium"
+                      className="rounded-btn border px-4 py-2 mono-label font-medium"
                       style={{
                         backgroundColor: draftColorOr(draftAppearance.secondaryBtnBg, '#ffffff'),
                         color: draftColorOr(draftAppearance.secondaryBtnText, '#171717'),
@@ -2058,7 +2045,7 @@ export function OwnerDashboardPage() {
                     </button>
                     <button
                       type="button"
-                      className="chamfer-btn border px-4 py-2 mono-label font-medium"
+                      className="rounded-btn border px-4 py-2 mono-label font-medium"
                       style={{
                         backgroundColor: '#f2f2f2',
                         color: draftColorOr(draftAppearance.subtleBtnText, '#171717'),
@@ -2259,60 +2246,20 @@ export function OwnerDashboardPage() {
               </div>
 
 
-              {/* Shape & Radius — button shape + corner radius for buttons and boxes */}
+              {/* Corner Radius — corner radius for buttons and boxes */}
               <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
                 <div className="border-b border-[var(--border-hairline)] pb-4">
                   <div className="flex items-center gap-2">
                     <MousePointerClick className="h-4 w-4 text-[var(--ink-primary)]" />
-                    <h2 className="font-display text-xl font-medium">Shape &amp; Radius</h2>
+                    <h2 className="font-display text-xl font-medium">Corner Radius</h2>
                   </div>
                   <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                    One corner system for the whole site. Rounded uses the radius
-                    sliders below. Chamfered cuts the corners of everything — buttons,
-                    inputs, chips, cards, panels and images.
+                    One corner system for the whole site. Use the radius
+                    sliders below for buttons, inputs, chips, cards, panels and images.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                  <div className="space-y-2">
-                    <span className="mono-label text-[11px] text-[var(--ink-secondary)]">Site Shape</span>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(
-                        [
-                          { value: 'rounded', label: 'Rounded' },
-                          { value: 'chamfer', label: 'Chamfered' },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setDraftAppearance((p) => ({ ...p, buttonShape: opt.value }))}
-                          className={`flex cursor-pointer flex-col items-center gap-2 border px-3 py-3 transition-colors ${
-                            draftAppearance.buttonShape === opt.value
-                              ? 'border-[var(--ink-primary)] bg-[var(--bg-canvas)]'
-                              : 'border-[var(--border-hairline)] hover:border-[var(--border-strong)]'
-                          }`}
-                        >
-                          <span
-                            className="flex h-9 w-full items-center justify-center bg-[var(--ink-primary)] font-mono-tabular text-[11px] text-[var(--bg-canvas)]"
-                            style={
-                              opt.value === 'chamfer'
-                                ? { clipPath: 'polygon(10px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 6px 100%, 0 calc(100% - 6px), 0 10px)' }
-                                : { borderRadius: `${draftAppearance.buttonRadius}px` }
-                            }
-                          >
-                            Button
-                          </span>
-                          <span className="mono-label text-[11px] text-[var(--ink-primary)]">{opt.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                    <p className="text-[12px] text-[var(--ink-tertiary)]">
-                      Chamfered is the original cut-corner button — one side cut more
-                      than the other.
-                    </p>
-                  </div>
-
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                   <div className="space-y-2">
                     <label className="flex items-center justify-between gap-2">
                       <span className="mono-label text-[11px] text-[var(--ink-secondary)]">Button Radius</span>
@@ -2331,8 +2278,7 @@ export function OwnerDashboardPage() {
                       max={24}
                       value={draftAppearance.buttonRadius}
                       onChange={(e) => setDraftAppearance((p) => ({ ...p, buttonRadius: Number(e.target.value) }))}
-                      disabled={draftAppearance.buttonShape === 'chamfer'}
-                      className="w-full accent-[var(--accent)] disabled:opacity-40"
+                      className="w-full accent-[var(--accent)]"
                     />
                     <div
                       className="flex h-11 items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-canvas)] font-mono-tabular text-[12px] text-[var(--ink-primary)]"
@@ -2486,7 +2432,7 @@ export function OwnerDashboardPage() {
                         }))
                       }
                       disabled={draftAppearance.cloudBackground.enabled !== true}
-                      className="w-full accent-[var(--accent)] disabled:opacity-40"
+                      className="w-full accent-[var(--accent)]"
                     />
                   </div>
                   <div className="flex items-start justify-between gap-2 pt-1">
@@ -3443,7 +3389,7 @@ export function OwnerDashboardPage() {
                     };
                     setDraftExperience((prev) => [newRole, ...prev]);
                   }}
-                  className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label text-[var(--accent-fg)]"
+                  className="rounded-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label text-[var(--accent-fg)]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Role</span>
@@ -3678,7 +3624,7 @@ export function OwnerDashboardPage() {
                     };
                     setDraftProjects((prev) => [nextProj, ...prev]);
                   }}
-                  className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label text-[var(--accent-fg)]"
+                  className="rounded-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label text-[var(--accent-fg)]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Project</span>
@@ -4374,7 +4320,7 @@ export function OwnerDashboardPage() {
                       },
                     ]);
                   }}
-                  className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label text-[var(--accent-fg)]"
+                  className="rounded-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label text-[var(--accent-fg)]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Testimonial</span>
@@ -4581,7 +4527,7 @@ export function OwnerDashboardPage() {
                   <button
                     type="submit"
                     disabled={ownerActionLoading || !newOwnerEmail.trim()}
-                    className="chamfer-btn inline-flex cursor-pointer items-center justify-center gap-2 bg-[var(--accent)] px-5 py-2.5 mono-label font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                    className="rounded-btn inline-flex cursor-pointer items-center justify-center gap-2 bg-[var(--accent)] px-5 py-2.5 mono-label font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:opacity-50"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     <span>{ownerActionLoading ? 'Adding...' : 'Add Authenticated Owner'}</span>
@@ -4842,11 +4788,11 @@ export function OwnerDashboardPage() {
                     <button
                       type="button"
                       onClick={handleExportSettings}
-                      className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label font-medium text-[var(--accent-fg)]"
+                      className="rounded-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 mono-label font-medium text-[var(--accent-fg)]"
                     >
                       <Download className="h-3.5 w-3.5" /> Export backup
                     </button>
-                    <label className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2.5 mono-label text-[var(--ink-primary)]">
+                    <label className="rounded-btn inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2.5 mono-label text-[var(--ink-primary)]">
                       <Upload className="h-3.5 w-3.5" />
                       <span>Restore backup</span>
                       <input
@@ -4937,7 +4883,7 @@ export function OwnerDashboardPage() {
                                 )
                               : void handleResetSection(sec.sectionId)
                           }
-                          className="chamfer-btn inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-[var(--redline)] bg-[var(--redline)]/10 px-3.5 py-2.5 mono-label text-[var(--redline)] hover:bg-[var(--redline)] hover:text-white disabled:opacity-30"
+                          className="rounded-btn inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-[var(--redline)] bg-[var(--redline)]/10 px-3.5 py-2.5 mono-label text-[var(--redline)] hover:bg-[var(--redline)] hover:text-white disabled:opacity-30"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                           <span>Revert Section</span>
@@ -5001,7 +4947,7 @@ export function OwnerDashboardPage() {
             aria-label={confirmRequest.title}
           >
             <div
-              className="chamfer-card w-full max-w-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 shadow-2xl"
+              className="rounded-card w-full max-w-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <h2 className="font-display text-xl font-medium text-[var(--ink-primary)]">
@@ -5021,7 +4967,7 @@ export function OwnerDashboardPage() {
                 <button
                   type="button"
                   onClick={() => closeConfirm(true)}
-                  className="chamfer-btn inline-flex cursor-pointer items-center gap-2 bg-[var(--accent)] px-6 py-2.5 mono-label font-medium text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
+                  className="rounded-btn inline-flex cursor-pointer items-center gap-2 bg-[var(--accent)] px-6 py-2.5 mono-label font-medium text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
                 >
                   {confirmRequest.confirmLabel}
                 </button>
@@ -5277,7 +5223,7 @@ function SectionActionBar({
           type="button"
           disabled={saving}
           onClick={onSave}
-          className="chamfer-btn inline-flex cursor-pointer items-center gap-2 bg-[var(--accent)] px-6 py-3 mono-label font-medium text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+          className="rounded-btn inline-flex cursor-pointer items-center gap-2 bg-[var(--accent)] px-6 py-3 mono-label font-medium text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
         >
           <Save className="h-3.5 w-3.5" />
           <span>{saving ? 'Publishing...' : 'Save & Publish Live'}</span>

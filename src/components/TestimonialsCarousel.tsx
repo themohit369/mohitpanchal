@@ -47,7 +47,7 @@ export function TestimonialsCarousel() {
                 type="button"
                 onClick={prev}
                 aria-label="Previous testimonial"
-                className="chamfer-arrow inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
+                className="rounded-arrow inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -55,7 +55,7 @@ export function TestimonialsCarousel() {
                 type="button"
                 onClick={next}
                 aria-label="Next testimonial"
-                className="chamfer-arrow inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
+                className="rounded-arrow inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -64,7 +64,7 @@ export function TestimonialsCarousel() {
 
           {/* Right column: Fixed-height Grid Stack so switching quotes causes 0px layout shift */}
           <div className="col-span-4 sm:col-span-8 lg:col-span-7 lg:col-start-6">
-            <div className="chamfer-card border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-10">
+            <div className="rounded-card border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-10">
               <span
                 aria-hidden="true"
                 className="block font-display text-5xl leading-none text-[var(--ink-tertiary)] select-none"

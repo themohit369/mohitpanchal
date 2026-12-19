@@ -2,16 +2,6 @@
 // portrait time displays, the Resume page, and the Vault location card.
 // No dependencies, no network calls — pure Intl formatting.
 
-export const TIMEZONE_PRESETS = [
-  'Asia/Kolkata',
-  'Asia/Dubai',
-  'Europe/London',
-  'America/New_York',
-  'America/Los_Angeles',
-  'Australia/Sydney',
-  'UTC',
-] as const;
-
 /** "UTC+5:30" / "UTC-5" style label derived from an IANA timezone. Falls back
  *  to `fallback` when the timezone is invalid or Intl cannot resolve it. */
 export function formatUtcLabel(timezone: string, fallback: string): string {

@@ -112,7 +112,7 @@ export function AccessibilityDrawer() {
                 <div>
                   <span className="block text-[15px] font-medium">Reduce motion</span>
                   <span className="mono-label text-[var(--ink-secondary)]">
-                    Disables parallax and smooth scrolling
+                    Disables smooth scrolling and animations
                   </span>
                 </div>
                 <input

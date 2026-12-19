@@ -1,16 +1,11 @@
 import { useState } from 'react';
 import {
-  ArrowRight,
   Atom,
   CheckCircle2,
   Code2,
   Copy,
-  ExternalLink,
-  Layers,
   Layout,
   Search,
-  Sparkles,
-  Zap,
 } from 'lucide-react';
 import { AtomicStage, atomicStages } from '../data/atomicDesign';
 import { usePortfolioState } from '../hooks/usePortfolioState';
@@ -141,7 +136,7 @@ export function AtomicAssembler() {
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
                     type="button"
-                    className="chamfer-btn bg-[var(--accent)] px-4 py-2 font-mono text-[12px] font-medium text-[var(--accent-fg)]"
+                    className="rounded-btn bg-[var(--accent)] px-4 py-2 font-mono text-[12px] font-medium text-[var(--accent-fg)]"
                   >
                     Primary Button Atom
                   </button>
@@ -182,7 +177,7 @@ export function AtomicAssembler() {
                     />
                     <button
                       type="button"
-                      className="chamfer-btn bg-[var(--accent)] px-4 py-1.5 font-mono text-[12px] font-medium text-[var(--accent-fg)]"
+                      className="rounded-btn bg-[var(--accent)] px-4 py-1.5 font-mono text-[12px] font-medium text-[var(--accent-fg)]"
                     >
                       Find
                     </button>
@@ -235,7 +230,7 @@ export function AtomicAssembler() {
                       </span>
                       <button
                         type="button"
-                        className="chamfer-btn bg-[var(--accent)] px-3 py-1 text-[11px] font-mono text-[var(--accent-fg)] font-medium"
+                        className="rounded-btn bg-[var(--accent)] px-3 py-1 text-[11px] font-mono text-[var(--accent-fg)] font-medium"
                       >
                         Contact
                       </button>

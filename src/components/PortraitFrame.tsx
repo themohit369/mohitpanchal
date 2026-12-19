@@ -19,11 +19,13 @@ export function PortraitFrame({
   // never change the About photo.
   image,
   bgColor,
+  hideMeta = false,
 }: {
   aspectClass?: string;
   priority?: boolean;
   image?: PortraitImage;
   bgColor?: string;
+  hideMeta?: boolean;
 }) {
   const { site } = useCmsContent();
   const istTime = useIstClock(site.coordinates.timezone);
@@ -76,7 +78,7 @@ export function PortraitFrame({
         onMouseMove={handleMouseMove}
         onMouseLeave={resetPointer}
         style={frameBg ? { backgroundColor: frameBg } : undefined}
-        className={`chamfer-card group relative w-full cursor-pointer overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)] select-none ${aspectClass}`}
+        className={`rounded-card group relative w-full cursor-pointer overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)] select-none ${aspectClass}`}
       >
         <img
           src={portraitImg.src}
@@ -102,6 +104,7 @@ export function PortraitFrame({
       </div>
 
       {/* Mono Info Line: City, Coordinates, Live IST Clock */}
+      {!hideMeta && (
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5 mono-label text-[var(--ink-secondary)]">
         <span>
           {site.coordinates.city} · {site.coordinates.lat}, {site.coordinates.lon}
@@ -110,6 +113,7 @@ export function PortraitFrame({
           {istTime} {formatUtcLabel(site.coordinates.timezone, site.coordinates.utcLabel)}
         </span>
       </div>
+      )}
     </div>
   );
 }

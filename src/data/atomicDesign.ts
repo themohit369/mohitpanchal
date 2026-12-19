@@ -97,7 +97,7 @@ export const atomicStages: AtomicStage[] = [
   --accent: #b2ffe1;
   --accent-fg: #212224;
   --font-mono: "SF Mono", monospace;
-  --radius-chamfer: 0px; /* Zero-pill architectural geometry */
+  --radius-btn: 6px; /* Geist button radius */
 }
 
 .btn-primitive {
@@ -183,7 +183,7 @@ export function SearchFormMolecule({ onSearch }: { onSearch: (q: string) => void
       },
       {
         title: 'Interactive Case Study Card',
-        description: 'Chamfered thumbnail atom + category badge + title atom + summary paragraph + interactive link arrow.',
+        description: 'Rounded thumbnail atom + category badge + title atom + summary paragraph + interactive link arrow.',
         badge: 'Organism',
       },
       {
@@ -193,7 +193,7 @@ export function SearchFormMolecule({ onSearch }: { onSearch: (q: string) => void
       },
       {
         title: 'Site Footer Matrix',
-        description: 'Contact marquee + IST live clock + copyright notice + accessibility drawer trigger + secret vault link.',
+        description: 'Contact section + IST live clock + copyright notice + accessibility drawer trigger + secret vault link.',
         badge: 'Organism',
       },
     ],
@@ -208,7 +208,7 @@ export function GlobalHeaderOrganism() {
         <NavLinksMolecule items={desktopNav} />
         <div className="flex items-center gap-3">
           <ThemeToggleMolecule />
-          <ChamferButtonAtom href="#contact">Get In Touch</ChamferButtonAtom>
+          <ButtonAtom href="#contact">Get In Touch</ButtonAtom>
         </div>
       </div>
     </header>

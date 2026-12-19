@@ -71,12 +71,9 @@ export interface CmsAppearance {
   secondaryColor: string;
   mutedColor: string;
   mintAccent: string;
-  // Corner shape system (dashboard Tab 01, Shape & Radius card).
-  // buttonShape: 'rounded' = corner radius, 'chamfer' = the original
-  // cut-corner button (one side cut more than the other).
+  // Corner radius (dashboard Tab 01, Corner Radius card).
   // buttonRadius drives buttons/inputs/chips; cardRadius drives
   // cards, boxes, panels and images. Pixels, 0-32.
-  buttonShape: 'rounded' | 'chamfer';
   buttonRadius: number;
   cardRadius: number;
   // Button & link colors. Empty string = use the site theme token (the live
@@ -112,7 +109,6 @@ export interface CmsAppearance {
   darkAccent: string;
   darkAccentText: string;
   darkHeadingColor: string;
-  darkBodyColor: string;
   darkSecondaryColor: string;
   darkMutedColor: string;
   darkPrimaryBtnBg: string;
@@ -153,8 +149,6 @@ export interface CmsSiteSection {
   siteUrl: string;
   email: string;
   mailtoCta: string;
-  phoneDisplay: string;
-  phoneHref: string;
   locationLines: string[];
   coordinates: typeof defaultSiteConfig.coordinates;
   resumeHref: string;
@@ -162,8 +156,6 @@ export interface CmsSiteSection {
   socials: typeof defaultSiteConfig.socials;
   headerLinks: typeof defaultSiteConfig.headerLinks;
   extraFooterLinks: typeof defaultSiteConfig.extraFooterLinks;
-  footerTagline: string[];
-  copyrightLines: string[];
   homeCopy: typeof defaultHomeCopy;
   homeSectionOrder: string[];
   seoHome: typeof defaultSeoConfig.home;
@@ -200,7 +192,6 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   secondaryColor: '',
   mutedColor: '',
   mintAccent: '#171717',
-  buttonShape: 'rounded',
   buttonRadius: 6,
   cardRadius: 12,
   primaryBtnBg: '',
@@ -229,7 +220,6 @@ export const DEFAULT_APPEARANCE: CmsAppearance = {
   darkAccent: '',
   darkAccentText: '',
   darkHeadingColor: '',
-  darkBodyColor: '',
   darkSecondaryColor: '',
   darkMutedColor: '',
   darkPrimaryBtnBg: '',
@@ -267,8 +257,6 @@ export const DEFAULT_SITE_SECTION: CmsSiteSection = {
   siteUrl: defaultSiteConfig.siteUrl,
   email: defaultSiteConfig.email,
   mailtoCta: defaultSiteConfig.mailtoCta,
-  phoneDisplay: defaultSiteConfig.phoneDisplay,
-  phoneHref: defaultSiteConfig.phoneHref,
   locationLines: [...defaultSiteConfig.locationLines],
   coordinates: { ...defaultSiteConfig.coordinates },
   resumeHref: defaultSiteConfig.resumeHref,
@@ -276,8 +264,6 @@ export const DEFAULT_SITE_SECTION: CmsSiteSection = {
   socials: defaultSiteConfig.socials.map((s) => ({ ...s })),
   headerLinks: defaultSiteConfig.headerLinks.map((l) => ({ ...l })),
   extraFooterLinks: defaultSiteConfig.extraFooterLinks.map((l) => ({ ...l })),
-  footerTagline: [...defaultSiteConfig.footerTagline],
-  copyrightLines: [...defaultSiteConfig.copyrightLines],
   gaTrackingId: defaultSiteConfig.gaTrackingId || '',
   authorizedOwners: ['mohitp846@gmail.com'],
   homeCopy: {
@@ -304,7 +290,6 @@ export const DEFAULT_ABOUT_SECTION: CmsAboutSection = {
     },
     experienceSection: { ...defaultAboutCopy.experienceSection },
     skills: [...defaultAboutCopy.skills],
-    tools: [...defaultAboutCopy.tools],
     education: { ...defaultAboutCopy.education },
     book: {
       ...defaultAboutCopy.book,
@@ -345,6 +330,7 @@ const SYSTEM_FONTS = new Set([
   // never request these from Google Fonts.
   'apk avionica',
   'dx neuegrid',
+  'funnel display',
 ]);
 
 function applyAppearanceToDom(appearance: CmsAppearance) {
@@ -387,12 +373,8 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     ['--bg-surface', appearance.darkSurface],
     ['--bg-elevated', appearance.darkElevated],
     ['--accent', appearance.darkAccent],
-    ['--mint', appearance.darkAccent],
-    ['--accent-mark', appearance.darkAccent],
-    ['--accent-ink', appearance.darkAccent],
     ['--accent-fg', appearance.darkAccentText],
     ['--ink-primary', appearance.darkHeadingColor],
-    ['--ink-soft', appearance.darkBodyColor],
     ['--ink-secondary', appearance.darkSecondaryColor],
     ['--ink-tertiary', appearance.darkMutedColor],
     ['--btn-primary-bg', appearance.darkPrimaryBtnBg],
@@ -421,9 +403,7 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   }
   darkStyle.textContent = darkCss ? `html[data-theme="dark"] { ${darkCss} }` : '';
 
-  // Corner shape system (dashboard Tab 01): shape attribute + radius vars
-  // read by index.css (.chamfer-btn, cards/panels layer).
-  root.dataset.buttonShape = appearance.buttonShape === 'chamfer' ? 'chamfer' : 'rounded';
+  // Corner radius vars read by index.css (.rounded-btn, cards/panels layer).
   const clampRadius = (v: number, fallback: number) =>
     Number.isFinite(v) ? Math.max(0, Math.min(32, v)) : fallback;
   root.style.setProperty('--radius-btn', `${clampRadius(appearance.buttonRadius, 6)}px`);
@@ -439,8 +419,6 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   root.style.setProperty('--cloud-c3', hex(cb.color3, '#AED9E8'));
   root.style.setProperty('--cloud-opacity', String(Math.max(0, Math.min(100, cb.opacity)) / 100));
   root.style.setProperty('--cloud-grain-opacity', String(Math.max(0, Math.min(100, cb.grainOpacity)) / 100));
-  root.classList.toggle('cloud-bg-on', cb.enabled === true);
-  root.classList.toggle('cloud-grain-on', cb.grain === true);
 
   // Inject Google Fonts stylesheet for custom or preset families
   const familiesToLoad = [appearance.displayFont, appearance.bodyFont, appearance.monoFont]
@@ -553,7 +531,7 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
     btnVar('--ink-tertiary', appearance.mutedColor) +
     btnVar('--heading-color', appearance.headingColor);
   const headingRule = isHex(appearance.headingColor)
-    ? `    h1, h2, h3, h4, h5, h6 { --ink-primary: var(--heading-color); color: var(--heading-color); }\n    .resume-sheet h1, .resume-sheet h2, .resume-sheet h3, .resume-sheet h4, .resume-sheet h5, .resume-sheet h6 { --ink-primary: #111111; color: #111111; }\n`
+    ? `    h1, h2, h3, h4, h5, h6 { --ink-primary: var(--heading-color); color: var(--heading-color); }\n`
     : '';
 
   themeStyle.textContent = `
@@ -562,7 +540,6 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
       --bg-surface: ${cardBg};
       --bg-surface-hover: ${cardBgHover};
       --bg-elevated: ${elevatedBg};
-      --mint: ${mint};
       --accent: ${mint};
 ${btnVars}${textVars}    }
 ${headingRule}  `;
@@ -669,7 +646,6 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     secondaryColor: String(data.secondaryColor || ''),
     mutedColor: String(data.mutedColor || ''),
     mintAccent: String(data.mintAccent || DEFAULT_APPEARANCE.mintAccent),
-    buttonShape: data.buttonShape === 'chamfer' ? 'chamfer' : 'rounded',
     buttonRadius: Math.max(0, Math.min(32, Number(data.buttonRadius ?? DEFAULT_APPEARANCE.buttonRadius) || 0)),
     cardRadius: Math.max(0, Math.min(32, Number(data.cardRadius ?? DEFAULT_APPEARANCE.cardRadius) || 0)),
     primaryBtnBg: String(data.primaryBtnBg || ''),
@@ -698,7 +674,6 @@ function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
     darkAccent: String(data.darkAccent || ''),
     darkAccentText: String(data.darkAccentText || ''),
     darkHeadingColor: String(data.darkHeadingColor || ''),
-    darkBodyColor: String(data.darkBodyColor || ''),
     darkSecondaryColor: String(data.darkSecondaryColor || ''),
     darkMutedColor: String(data.darkMutedColor || ''),
     darkPrimaryBtnBg: String(data.darkPrimaryBtnBg || ''),

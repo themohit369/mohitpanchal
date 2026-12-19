@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   Check,
-  Code2,
   Copy,
   Download,
   ExternalLink,
-  FileText,
   X,
 } from 'lucide-react';
 import {
@@ -164,7 +162,7 @@ export function AtomicDesignPage() {
             <button
               type="button"
               onClick={() => setExportModalOpen(true)}
-              className="chamfer-btn inline-flex cursor-pointer items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2.5 mono-label text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
+              className="rounded-btn inline-flex cursor-pointer items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2.5 mono-label text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
             >
               <Download className="h-4 w-4" />
               <span>Export Offline Guide</span>
@@ -275,7 +273,7 @@ export function AtomicDesignPage() {
               {practitionerPrinciples.map((principle) => (
                 <div
                   key={principle.index}
-                  className="chamfer-card flex flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6"
+                  className="rounded-card flex flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6"
                 >
                   <div>
                     <span className="font-mono-tabular text-[13px] text-[var(--ink-tertiary)] font-medium">
@@ -322,7 +320,7 @@ export function AtomicDesignPage() {
                     <td className="p-4 font-mono font-medium text-[var(--ink-primary)]">01 Atoms</td>
                     <td className="p-4 text-[var(--ink-secondary)]">Variables &amp; Style Presets (Colors, Typography, Radii)</td>
                     <td className="p-4 text-[var(--ink-secondary)]">Tailwind tokens (<code className="font-mono text-xs">var(--accent)</code>), &lt;button&gt;</td>
-                    <td className="p-4 text-[var(--ink-primary)]">Chamfer Button Primitive, SF Mono font scale</td>
+                    <td className="p-4 text-[var(--ink-primary)]">Button Primitive, SF Mono font scale</td>
                   </tr>
                   <tr>
                     <td className="p-4 font-mono font-medium text-[var(--ink-primary)]">02 Molecules</td>
@@ -438,7 +436,7 @@ export function AtomicDesignPage() {
           onClick={() => setExportModalOpen(false)}
         >
           <div
-            className="chamfer-card flex max-h-[85vh] w-full max-w-3xl flex-col border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 sm:p-8 shadow-2xl"
+            className="rounded-card flex max-h-[85vh] w-full max-w-3xl flex-col border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 sm:p-8 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
@@ -481,7 +479,7 @@ export function AtomicDesignPage() {
               <button
                 type="button"
                 onClick={() => handleDownloadFile(generateMarkdownExport(), 'atomic-design-study-guide.md', 'text/markdown')}
-                className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-3 py-1.5 mono-label text-[12px] text-[var(--accent-fg)] font-medium"
+                className="rounded-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-3 py-1.5 mono-label text-[12px] text-[var(--accent-fg)] font-medium"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Save .md File</span>

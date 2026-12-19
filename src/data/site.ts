@@ -47,8 +47,6 @@ export const siteConfig = {
   siteUrl: 'https://mohitpanchal.vercel.app',
   email: 'mohitp846@gmail.com',
   mailtoCta: 'mailto:mohitp846@gmail.com?subject=Work%20Enquiry',
-  phoneDisplay: '+91 97991 60923',
-  phoneHref: 'tel:+919799160923',
   locationLines: ['Udaipur, Rajasthan', 'India · 313001'],
   coordinates: {
     lat: '24.5854° N',
@@ -95,8 +93,6 @@ export const siteConfig = {
     href: '/laws-of-ux',
     isInternal: true,
   } as SocialLink,
-  footerTagline: ['India', 'Working worldwide'],
-  copyrightLines: ['© 2026 Mohit Panchal'],
 };
 
 export const seoConfig = {
@@ -142,7 +138,6 @@ export const homeCopy = {
     'I enjoy turning complex product ideas into digital experiences that feel simple and useful. I work across UI/UX, design systems, and front-end prototyping, collaborating with startups and product teams worldwide.',
   heroPrimaryCta: "Let's work together",
   heroSecondaryCta: 'View case studies',
-  workMarquee: 'Selected Work',
   workSectionFooterCopy:
     'A selection of websites, templates, visual systems and digital experiences created across the years.',
   workSectionCta: 'View All Projects',
@@ -175,7 +170,6 @@ export const homeCopy = {
     metaRight: '01 — 04 · Selected Feedback',
     heading: "What it's like working together.",
   },
-  contactMarquee: "Have a project in mind? Let's talk",
   contactHeading: "Say Hello!",
   contactCta: "Let's Connect",
 };
@@ -227,14 +221,6 @@ export const aboutCopy = {
     'Visual Design',
     'Graphic Design',
     'Prototypes',
-  ],
-  tools: [
-    'Figma',
-    'Adobe Illustrator',
-    'Canva',
-    'AI-Assisted Design',
-    'HTML/CSS',
-    'React (Vibe Coding)',
   ],
   education: {
     degree: 'Computer Science Engineering',
@@ -384,6 +370,7 @@ export const toolsStackData: ToolCategoryGroup[] = [
       { name: 'Adobe XD', href: 'https://helpx.adobe.com/xd/get-started.html' },
       { name: 'Adobe Creative Suite', href: 'https://www.adobe.com/creativecloud.html' },
       { name: 'Canva', href: 'https://www.canva.com' },
+      { name: 'Sketch', href: 'https://www.sketch.com' },
     ],
   },
   {
@@ -396,6 +383,8 @@ export const toolsStackData: ToolCategoryGroup[] = [
       { name: 'Bricks Builder', href: 'https://bricksbuilder.io' },
       { name: 'Oxygen Builder', href: 'https://oxygenbuilder.com' },
       { name: 'SeedProd', href: 'https://www.seedprod.com' },
+      { name: 'VS Code', href: 'https://code.visualstudio.com' },
+      { name: 'Antigravity', href: 'https://antigravity.google' },
     ],
   },
   {
@@ -404,6 +393,8 @@ export const toolsStackData: ToolCategoryGroup[] = [
     tools: [
       { name: 'Design Systems' },
       { name: 'WCAG Accessibility' },
+      { name: 'Slack', href: 'https://slack.com' },
+      { name: 'Asana', href: 'https://asana.com' },
     ],
   },
   {

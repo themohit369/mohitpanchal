@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Menu, Moon, Sun, X } from 'lucide-react';
 import { useCmsContent } from '../hooks/useCmsContent';
-import { usePortfolioState } from '../hooks/usePortfolioState';
+import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
 import { AmbientSound } from './AmbientSound';
 
 type NavKey =
@@ -41,7 +41,9 @@ function sectionIdForHref(href: string, pathname: string): string | undefined {
 export function Header() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { appearance, site } = useCmsContent();
+  const { appearance, site, projects } = useCmsContent();
+  const localTime = useIstClock();
+  const [megaIdx, setMegaIdx] = useState(0);
   const {
     inspectMode,
     toggleInspectMode,
@@ -224,7 +226,7 @@ export function Header() {
         }`}
         data-spec="header-bar"
       >
-        <div className="site-shell flex h-20 items-center justify-between gap-4">
+        <div className="site-shell relative flex h-20 items-center justify-between gap-4">
           <Link
             to="/"
             onClick={handleLogoInteraction}
@@ -248,10 +250,10 @@ export function Header() {
             )}
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+          <nav aria-label="Primary navigation" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex">
             {desktopNavItems.map((item) => {
               const isActive = activeSection === item.key;
-              return (
+              const btn = (
                 <button
                   key={item.key}
                   type="button"
@@ -269,10 +271,55 @@ export function Header() {
                   {item.label}
                 </button>
               );
+              if (item.key !== 'work') return btn;
+              return (
+                <span key={item.key} className="group/mega relative">
+                  {btn}
+                  <span className="invisible fixed left-1/2 top-[60px] z-50 block w-[min(760px,calc(100vw-2rem))] -translate-x-1/2 pt-4 opacity-0 transition-all duration-300 group-hover/mega:visible group-hover/mega:opacity-100 group-focus-within/mega:visible group-focus-within/mega:opacity-100">
+                    <span className="grid translate-y-2 grid-cols-[1.1fr_1fr] gap-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 shadow-[0_32px_80px_rgba(0,0,0,0.16)] transition-transform duration-300 group-hover/mega:translate-y-0 group-focus-within/mega:translate-y-0">
+                      <span className="block overflow-hidden rounded-xl bg-[var(--bg-surface)]">
+                        <img
+                          src={projects[megaIdx]?.image}
+                          alt={projects[megaIdx]?.alt ?? ''}
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                        <span className="block p-4">
+                          <span className="block font-display text-lg font-medium text-[var(--ink-primary)]">
+                            {projects[megaIdx]?.title}
+                          </span>
+                          <span className="mt-1 block text-sm leading-relaxed text-[var(--ink-secondary)]">
+                            {projects[megaIdx]?.summary}
+                          </span>
+                        </span>
+                      </span>
+                      <span className="block py-1">
+                        <span className="mono-label mb-2 block text-[var(--ink-tertiary)]">Selected work</span>
+                        {projects.slice(0, 8).map((p, i) => (
+                          <Link
+                            key={p.id}
+                            to={p.href ?? '/work'}
+                            onMouseEnter={() => setMegaIdx(i)}
+                            className={`flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] py-2.5 text-left transition-all duration-150 ${megaIdx === i ? 'pl-2 text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)]'}`}
+                          >
+                            <span className="text-sm font-medium">{p.title}</span>
+                            <span className="font-mono-tabular text-[11px] text-[var(--ink-tertiary)]">{p.year}</span>
+                          </Link>
+                        ))}
+                        <Link to="/work" className="mono-label mt-4 inline-block text-[var(--ink-primary)]">
+                          View all work →
+                        </Link>
+                      </span>
+                    </span>
+                  </span>
+                </span>
+              );
             })}
           </nav>
 
           <div className="flex items-center gap-4 sm:gap-5">
+            <span className="mono-label hidden font-mono-tabular text-[12px] text-[var(--ink-secondary)] xl:inline">
+              India · {localTime}
+            </span>
             {/* Inspect mode switch — shown on mobile too, same plain
                 text + toggle style as desktop */}
             <button
@@ -317,7 +364,7 @@ export function Header() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-overlay"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              className={`chamfer-arrow inline-flex h-10 w-11 cursor-pointer items-center justify-center bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-all md:hidden ${
+              className={`rounded-arrow inline-flex h-10 w-11 cursor-pointer items-center justify-center bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-all md:hidden ${
                 mobileOpen ? 'ring-2 ring-[var(--focus-ring)]' : 'border border-[var(--border-hairline)]'
               }`}
             >
@@ -327,7 +374,7 @@ export function Header() {
         </div>
       </header>
 
-      {/* Reference-style compact chamfered floating card mobile menu */}
+      {/* Compact floating card mobile menu */}
       {mobileOpen && (
         <div
           id="mobile-nav-overlay"
@@ -339,7 +386,7 @@ export function Header() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="chamfer-card ml-auto w-full max-w-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] shadow-2xl"
+            className="rounded-card ml-auto w-full max-w-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] shadow-2xl"
           >
             <nav aria-label="Mobile navigation links" className="divide-y divide-[var(--border-hairline)]">
               {mobileNavItems.map((item) => {

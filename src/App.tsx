@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { CmsProvider, useCmsContent } from './hooks/useCmsContent';
 import { PortfolioProvider, usePortfolioState } from './hooks/usePortfolioState';
@@ -39,6 +40,8 @@ function PageFallback() {
     </div>
   );
 }
+
+
 
 function AppShell() {
   const { pathname, hash } = useLocation();
@@ -153,6 +156,12 @@ function AppShell() {
       {!isDashboard && <IntroLoader />}
       {!isDashboard && <Header />}
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        <motion.div
+          key={pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        >
         <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -167,6 +176,7 @@ function AppShell() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
+        </motion.div>
       </main>
       {!isDashboard && <Footer />}
       <InspectOverlay />

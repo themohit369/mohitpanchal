@@ -29,14 +29,12 @@ export function HomePage() {
   });
 
   const homeProjects = projects.filter((p) => p.showOnHome);
-
-
   // Homepage sections (each block is the original JSX, unchanged).
   const sections: Record<string, React.ReactNode> = {
     hero: (
       <>
       {/* 1. HERO */}
-      <section className="relative pt-8 pb-14 sm:pt-14 sm:pb-20">
+      <section className="pt-8 pb-14 sm:pt-14 sm:pb-20">
         <CloudBackground variant="hero" />
         <div className="site-shell relative">
           {/* Eyebrow + Availability */}
@@ -149,7 +147,7 @@ export function HomePage() {
             {/* Right Wide Portrait Frame with Live IST Clock & Coordinates */}
             <div className="col-span-4 sm:col-span-8 lg:col-span-5">
               <Reveal delay={140}>
-                <PortraitFrame aspectClass="aspect-[4/4.35]" priority />
+                <PortraitFrame aspectClass="aspect-[4/4.35]" priority hideMeta />
               </Reveal>
             </div>
           </div>
@@ -286,7 +284,7 @@ export function HomePage() {
 
             <div className="col-span-4 sm:col-span-8 lg:col-span-4 lg:col-start-9">
               <Reveal delay={120}>
-                <div className="chamfer-card overflow-hidden border border-[var(--border-hairline)]">
+                <div className="rounded-card overflow-hidden border border-[var(--border-hairline)]">
                   <ResponsiveImage
                     src={about.aboutCopy.portrait.src}
                     srcSm={about.aboutCopy.portrait.srcSm}
@@ -341,9 +339,14 @@ export function HomePage() {
 
   return (
     <div className="animate-mp-route">
-      {homeSectionOrder.map((key) => (
+      {homeSectionOrder.filter((k) => k === 'hero').map((key) => (
         <React.Fragment key={key}>{sections[key]}</React.Fragment>
       ))}
+      <div>
+        {homeSectionOrder.filter((k) => k !== 'hero').map((key) => (
+          <React.Fragment key={key}>{sections[key]}</React.Fragment>
+        ))}
+      </div>
     </div>
   );
 }

@@ -124,7 +124,7 @@ export function ChamferButton({
 }: ChamferButtonProps) {
   const showArrowChip = icon !== 'none'; // glyph sits inside the same button block
 
-  /* One single block: label + glyph together on the chamfer shape.
+  /* One single block: label + glyph together on one rounded surface.
      Geist colors: primary = black fill + white text; secondary = white + hairline.
      Colors come from the Vault Tab 01 button controls (--btn-* vars); each
      falls back to the theme token, so an empty control keeps the live look.
@@ -140,7 +140,7 @@ export function ChamferButton({
 
   const inner = (
     <span
-      className={`chamfer-btn inline-flex items-center justify-center gap-2 font-sans font-medium tracking-normal transition-colors duration-200 ${SIZE_CLASSES[size]} ${bodySurface}`}
+      className={`rounded-btn inline-flex items-center justify-center gap-2 font-sans font-medium tracking-normal transition-colors duration-200 ${SIZE_CLASSES[size]} ${bodySurface}`}
     >
       <span>{children}</span>
       {showArrowChip && (

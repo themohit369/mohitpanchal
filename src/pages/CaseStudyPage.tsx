@@ -42,7 +42,7 @@ export function CaseStudyPage() {
   if (!unlocked && matchingProject?.password) {
     return (
       <div className="animate-mp-route site-shell flex min-h-[70vh] items-center justify-center py-16">
-        <div className="chamfer-card w-full max-w-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-8 text-center shadow-xl">
+        <div className="rounded-card w-full max-w-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-8 text-center shadow-xl">
           <div className="mx-auto flex h-12 w-12 items-center justify-center border border-[var(--border-hairline)] bg-[var(--accent)] text-[var(--accent-fg)]">
             <Lock className="h-6 w-6" />
           </div>
@@ -96,7 +96,7 @@ export function CaseStudyPage() {
               </EditorialLink>
               <button
                 type="submit"
-                className="chamfer-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-5 py-2.5 mono-label font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
+                className="rounded-btn inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-5 py-2.5 mono-label font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
               >
                 <Lock className="h-3.5 w-3.5" />
                 <span>Unlock Case Study</span>
@@ -143,7 +143,7 @@ export function CaseStudyPage() {
         </div>
 
         {/* Full-bleed Hero Image */}
-        <div className="mt-10 chamfer-card overflow-hidden border border-[var(--border-hairline)]">
+        <div className="mt-10 rounded-card overflow-hidden border border-[var(--border-hairline)]">
           <ResponsiveImage
             src={study.heroImage.src}
             srcSm={study.heroImage.srcSm}
@@ -196,7 +196,7 @@ export function CaseStudyPage() {
           </div>
 
           <Reveal className="mt-10">
-            <div className="chamfer-card overflow-hidden border border-[var(--border-hairline)]">
+            <div className="rounded-card overflow-hidden border border-[var(--border-hairline)]">
               <ResponsiveImage
                 src={study.storyImage.src}
                 srcSm={study.storyImage.srcSm}
@@ -242,7 +242,7 @@ export function CaseStudyPage() {
             </div>
 
             <div className="col-span-4 sm:col-span-8 lg:col-span-7">
-              <div className="chamfer-card overflow-hidden border border-[var(--border-hairline)]">
+              <div className="rounded-card overflow-hidden border border-[var(--border-hairline)]">
                 <ResponsiveImage
                   src={study.outcomeImage.src}
                   srcSm={study.outcomeImage.srcSm}
@@ -269,7 +269,7 @@ export function CaseStudyPage() {
                 {nextStudy.title}
               </h3>
             </div>
-            <span className="chamfer-arrow inline-flex h-12 w-12 shrink-0 items-center justify-center bg-[var(--accent)] text-[var(--accent-fg)] transition-transform duration-200 group-hover:translate-x-1">
+            <span className="rounded-arrow inline-flex h-12 w-12 shrink-0 items-center justify-center bg-[var(--accent)] text-[var(--accent-fg)] transition-transform duration-200 group-hover:translate-x-1">
               <ArrowRight className="h-5 w-5" />
             </span>
           </Link>

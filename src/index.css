@@ -37,6 +37,16 @@
   font-display: swap;
 }
 
+/* Funnel Display Light, supplied by Mohit as woff2 (family verified from
+   the file's name table). Dashboard font option. */
+@font-face {
+  font-family: 'Funnel Display';
+  src: url('/fonts/FunnelDisplay-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ============================================================================
    DESIGN TOKENS — Vercel Geist design system (light)
    background-100 #ffffff · background-200 #fafafa · gray-100 #f2f2f2
@@ -56,8 +66,6 @@
   --ink-tertiary: #8f8f8f;
 
   --mint: #171717;
-  --mint-hover: #383838;
-  --green: #17a34a;
 
   /* Geist primary = black fill + white text; blue is brand/focus only */
   --accent: #171717;
@@ -102,12 +110,9 @@
   --available-green: #17a34a;
 
   --glass-bg: rgba(255, 255, 255, 0.8);
-  --glass-surface: rgba(255, 255, 255, 0.92);
-  --glass-border: #ebebeb;
 
   /* Geist shadows — hairline border does most of the work */
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
 
   /* Typography: Google Sans Flex (variable) + SF Mono */
   --font-display: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
@@ -119,30 +124,7 @@
   --content-max: 1680px;
   --section-py: clamp(56px, 7vw, 112px);
 
-  /* Radii & Chamfered Shapes (reference geometry) */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --button-shape: polygon(
-    14px 1.2px, 16px 0.3px, 18px 0,
-    calc(100% - 8px) 0, calc(100% - 6px) 0.3px, calc(100% - 4.5px) 1.2px,
-    calc(100% - 1.2px) 4.5px, calc(100% - 0.3px) 6px, 100% 8px,
-    100% calc(100% - 14px), calc(100% - 0.3px) calc(100% - 12px), calc(100% - 1.2px) calc(100% - 10.5px),
-    calc(100% - 10.5px) calc(100% - 1.2px), calc(100% - 12px) calc(100% - 0.3px), calc(100% - 14px) 100%,
-    8px 100%, 6px calc(100% - 0.3px), 4.5px calc(100% - 1.2px),
-    1.2px calc(100% - 4.5px), 0.3px calc(100% - 6px), 0 calc(100% - 8px),
-    0 18px, 0.3px 16px, 1.2px 14px
-  );
-  --arrow-shape: polygon(
-    12px 1.2px, 13.5px 0.3px, 15px 0,
-    calc(100% - 7px) 0, calc(100% - 5.5px) 0.3px, calc(100% - 4px) 1.2px,
-    calc(100% - 1.2px) 4px, calc(100% - 0.3px) 5.5px, 100% 7px,
-    100% calc(100% - 15px), calc(100% - 0.3px) calc(100% - 13.5px), calc(100% - 1.2px) calc(100% - 12px),
-    calc(100% - 12px) calc(100% - 1.2px), calc(100% - 13.5px) calc(100% - 0.3px), calc(100% - 15px) 100%,
-    7px 100%, 5.5px calc(100% - 0.3px), 4px calc(100% - 1.2px),
-    1.2px calc(100% - 4px), 0.3px calc(100% - 5.5px), 0 calc(100% - 7px),
-    0 15px, 0.3px 13.5px, 1.2px 12px
-  );
-  --chamfer-card: polygon(
+  --rounded-card: polygon(
     14px 0, calc(100% - 6px) 0, 100% 6px,
     100% calc(100% - 14px), calc(100% - 14px) 100%,
     6px 100%, 0 calc(100% - 6px), 0 14px
@@ -150,12 +132,8 @@
 
   /* Motion */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-snap: cubic-bezier(0.25, 1, 0.5, 1);
   /* Page entrance: a slow, soft glide — no snap, no forced feel. */
   --ease-route: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 180ms;
-  --duration-base: 340ms;
-  --duration-slow: 540ms;
 }
 
 
@@ -177,7 +155,6 @@ html[data-theme="dark"] {
   --ink-tertiary: #8f8f8f;
   /* Vercel blue accent (Geist dark blue-700 / blue-900 for text) */
   --mint: #0070f3;
-  --mint-hover: #3291ff;
   --accent: #0070f3;
   --accent-fg: #ffffff;
   --accent-hover: #0060df;
@@ -203,10 +180,7 @@ html[data-theme="dark"] {
   --border-hairline: #2e2e2e;
   --border-strong: #454545;
   --glass-bg: rgba(0, 0, 0, 0.8);
-  --glass-surface: rgba(10, 10, 10, 0.92);
-  --glass-border: #2e2e2e;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.6);
-  --shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 html[data-theme="dark"] .site-logo {
   filter: invert(1);
@@ -218,12 +192,6 @@ html[data-theme="dark"] .editorial-canvas::before {
 html[data-theme="dark"] .cloud-bg-hero,
 html[data-theme="dark"] .cloud-bg-footer {
   display: none;
-}
-
-/* Geist selection tint */
-::selection {
-  background-color: rgba(0, 107, 255, 0.16);
-  color: #171717;
 }
 
 /* Geist form controls: 6px radius, blue focus ring */
@@ -288,10 +256,6 @@ html[data-text-scale="xlarge"] {
     overflow-x: clip;
   }
 
-  :focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 3px;
-  }
 }
 
 /* Typography helpers */
@@ -441,25 +405,14 @@ footer .editorial-link::after {
   opacity: var(--footer-link-underline, 1);
 }
 
-/* Geist shapes: buttons 6px radius, cards 12px radius.
-   Class names kept (chamfer-*) so no markup changes were needed. */
-.chamfer-btn {
+/* Geist shapes: buttons 6px radius, cards 12px radius. */
+.rounded-arrow {
   border-radius: var(--radius-btn, 6px);
 }
-.chamfer-arrow {
-  border-radius: var(--radius-btn, 6px);
-}
-.chamfer-card {
+.rounded-card {
   border-radius: var(--radius-card, 12px);
   box-shadow: var(--shadow-card);
 }
-/* Chamfered button shape (dashboard Shape & Radius): the original
-   cut-corner button — one side cut more than the other. */
-html[data-button-shape="chamfer"] .chamfer-btn {
-  clip-path: var(--button-shape);
-  border-radius: 0;
-}
-
 /* One radius scale everywhere (Geist): controls 6px, cards/panels/images 12px.
    Divider rows (border-b/t only) and full-height chrome (header/sidebar/drawer)
    stay straight on purpose. */
@@ -478,63 +431,8 @@ button {
 span[class*="bg-[var(--accent)]"] {
   border-radius: var(--radius-btn, 6px);
 }
-.chamfer-btn {
+.rounded-btn {
   border-radius: var(--radius-btn, 6px);
-}
-/* Chamfered is a SITE-WIDE shape (dashboard Shape & Radius): every
-   control gets the button cut, every card/panel/image gets the card cut. */
-html[data-button-shape="chamfer"] button[class*="border"],
-html[data-button-shape="chamfer"] button[class*="bg-"],
-html[data-button-shape="chamfer"] .chamfer-btn,
-html[data-button-shape="chamfer"] .chamfer-arrow,
-html[data-button-shape="chamfer"] input:not([type="color"]):not([type="checkbox"]):not([type="range"]):not([type="file"]),
-html[data-button-shape="chamfer"] select,
-html[data-button-shape="chamfer"] textarea,
-html[data-button-shape="chamfer"] [class*="inline-flex"][class*="border-[var(--border-hairline)]"]:not(a),
-html[data-button-shape="chamfer"] [class*="inline-flex"][class*="border-[var(--border-strong)]"]:not(a),
-html[data-button-shape="chamfer"] span[class*="bg-[var(--accent)]"] {
-  clip-path: var(--button-shape);
-  border-radius: 0;
-}
-html[data-button-shape="chamfer"] .chamfer-card,
-html[data-button-shape="chamfer"] [class*="bg-[var(--bg-elevated)]"]:not(aside):not(header):not(footer):not(button):not([class*="border-l"]):not([class*="inline-flex"]),
-html[data-button-shape="chamfer"] [class*="bg-[var(--bg-surface)]"]:not(aside):not(header):not(footer):not(button):not([class*="inline-flex"]),
-html[data-button-shape="chamfer"] [class*="bg-[var(--bg-canvas)]"][class*=" p-"]:not(input):not(textarea):not(select):not(aside):not(header):not(footer),
-html[data-button-shape="chamfer"] img:not(.site-logo) {
-  clip-path: var(--chamfer-card);
-  border-radius: 0;
-  box-shadow: none;
-}
-/* Chamfer border fix: clip-path slices the real border at the cut
-   corners, so a 1px drop-shadow outline follows the cut shape instead. */
-html[data-button-shape="chamfer"] .chamfer-btn,
-html[data-button-shape="chamfer"] button[class*="border"],
-html[data-button-shape="chamfer"] input:not([type="color"]):not([type="checkbox"]):not([type="range"]):not([type="file"]),
-html[data-button-shape="chamfer"] select,
-html[data-button-shape="chamfer"] textarea,
-html[data-button-shape="chamfer"] [class*="inline-flex"][class*="border-[var(--border-hairline)]"]:not(a),
-html[data-button-shape="chamfer"] [class*="inline-flex"][class*="border-[var(--border-strong)]"]:not(a),
-html[data-button-shape="chamfer"] .chamfer-card,
-html[data-button-shape="chamfer"] [class*="bg-[var(--bg-elevated)]"]:not(aside):not(header):not(footer):not(button):not([class*="border-l"]):not([class*="inline-flex"]),
-html[data-button-shape="chamfer"] [class*="bg-[var(--bg-surface)]"]:not(aside):not(header):not(footer):not(button):not([class*="inline-flex"]),
-html[data-button-shape="chamfer"] [class*="bg-[var(--bg-canvas)]"][class*=" p-"]:not(input):not(textarea):not(select):not(aside):not(header):not(footer) {
-  border-color: transparent;
-  filter:
-    drop-shadow(1px 0 0 var(--border-hairline))
-    drop-shadow(-1px 0 0 var(--border-hairline))
-    drop-shadow(0 1px 0 var(--border-hairline))
-    drop-shadow(0 -1px 0 var(--border-hairline));
-}
-html[data-button-shape="chamfer"] header button[class],
-html[data-button-shape="chamfer"] header span[class] {
-  clip-path: none !important;
-  filter: none !important;
-}
-
-/* Header/footer chrome stays unclipped in chamfer mode. */
-html[data-button-shape="chamfer"] header img,
-html[data-button-shape="chamfer"] footer img {
-  clip-path: none;
 }
 
 
@@ -686,8 +584,6 @@ html.fonts-ready .animate-mp-route > *:nth-child(n + 7) { animation-delay: 420ms
     animation: none !important;
   }
   .group-btn:hover .arrow-pass-icon,
-  .group-btn:hover .btn-roll-primary,
-  .group-btn:hover .btn-roll-clone,
   .editorial-link::after {
     animation: none !important;
     transition: none !important;
@@ -712,95 +608,11 @@ html.fonts-ready .animate-mp-route > *:nth-child(n + 7) { animation-delay: 420ms
   background: var(--border-strong);
 }
 
-/* Resume page: the sheet is an A4 paper page on screen — white paper,
-   A4 width, paper tokens (same as the redesigned PDF), soft desk shadow.
-   It stays white, like a document on a desk. */
-.resume-sheet {
-  --ink-primary: #111111;
-  --ink-secondary: #4d4d4d;
-  --ink-tertiary: #8a8a8a;
-  --border-hairline: #d8d8d8;
-  --border-strong: #999999;
-  --bg-elevated: #ffffff;
-  --bg-canvas: #ffffff;
-  --accent: #111111;
-  --accent-fg: #ffffff;
-  background: #ffffff;
-  color: #111111;
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.08),
-    0 16px 40px rgba(0, 0, 0, 0.12);
-}
-
-/* Resume page: A4 print — only the resume sheet prints, the site chrome hides.
-   The page adds `mp-resume-print` to <body> while mounted. */
-@media print {
-  @page {
-    size: A4;
-    margin: 13mm 14mm;
-  }
-  body.mp-resume-print {
-    background: #ffffff !important;
-  }
-  body.mp-resume-print header,
-  body.mp-resume-print footer,
-  body.mp-resume-print .no-print {
-    display: none !important;
-  }
-  body.mp-resume-print .animate-mp-route {
-    animation: none !important;
-    transform: none !important;
-  }
-  body.mp-resume-print .resume-page-section {
-    padding: 0 !important;
-  }
-  body.mp-resume-print .resume-sheet {
-    border: none !important;
-    background: #ffffff !important;
-    color: #111111 !important;
-    padding: 0 !important;
-    max-width: none !important;
-    width: auto !important;
-    box-shadow: none !important;
-  }
-  body.mp-resume-print .resume-sheet a {
-    color: inherit !important;
-    text-decoration: none !important;
-  }
-  /* Screen is already PDF-scale; print just matches the PDF exactly. */
-  body.mp-resume-print .resume-sheet h1 {
-    font-size: 24pt !important;
-    line-height: 1.05 !important;
-  }
-  body.mp-resume-print .resume-summary {
-    max-width: none !important;
-    font-size: 9.5pt !important;
-    line-height: 1.55 !important;
-  }
-  body.mp-resume-print .resume-sheet h3 {
-    font-size: 11.5pt !important;
-  }
-  body.mp-resume-print .resume-job li {
-    font-size: 9.5pt !important;
-    line-height: 1.55 !important;
-  }
-  body.mp-resume-print .resume-skills-grid {
-    grid-template-columns: 1fr 1fr !important;
-  }
-  body.mp-resume-print .resume-job,
-  body.mp-resume-print .resume-section-head {
-    break-inside: avoid;
-  }
-  body.mp-resume-print .resume-section-head {
-    break-after: avoid;
-  }
-}
-
 /* ============================================================================
    GEIST COMPONENT ALIGNMENT
    Badge/chip = pill · Toggle = pill · Input = 40px · focus ring blue
    ============================================================================ */
-span[class*="inline-flex"][class*="border"]:not(.chamfer-btn):not(.chamfer-arrow) {
+span[class*="inline-flex"][class*="border"]:not(.rounded-btn):not(.rounded-arrow) {
   border-radius: 9999px;
 }
 input:not([type="color"]):not([type="checkbox"]):not([type="range"]):not([type="file"]),
@@ -891,20 +703,36 @@ html[data-theme="dark"] .a11y-icon {
   filter: invert(1);
 }
 
-/* Footer email marquee (Duo Studio style): Anton condensed heavy,
-   red band, black type, steady left scroll */
-.footer-marquee-text {
-  font-family: "Anton", "Arial Narrow", sans-serif;
-  font-size: clamp(56px, 7.5vw, 116px);
-  line-height: 1;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
+/* Intro loader: masked letter rise */
+.intro-loader-text {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(24px, 4.5vw, 56px);
+  line-height: 0.95;
+  letter-spacing: 0.005em;
 }
-.footer-marquee-track {
-  font-size: clamp(56px, 7.5vw, 116px);
-  animation: footer-marquee-scroll 26s linear infinite;
+.intro-letter {
+  transform: translateY(115%);
+  animation: intro-letter-rise 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-@keyframes footer-marquee-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+@keyframes intro-letter-rise {
+  to { transform: translateY(0); }
 }
+
+.intro-loader-bg { background: #f3f4ef; color: #000; }
+html[data-theme="dark"] .intro-loader-bg { background: #000; color: #fff; }
+
+/* Premium layer: selection, scrollbar, focus, page enter, cursor, image fade */
+::selection { background: var(--ink-primary); color: var(--bg-canvas); }
+html { scrollbar-width: thin; scrollbar-color: var(--border-strong, #d4d4d4) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong, #d4d4d4); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+:focus-visible { outline: 2px solid var(--brand, #006bff); outline-offset: 2px; }
+main img { animation: img-fade 600ms ease both; }
+@keyframes img-fade { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: blur(0); } }
+main a img, main .group img { transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+main a:hover img, main .group:hover img { transform: scale(1.03); }
+
+/* Footer giant name: softer in dark theme so it melts into black */
+html[data-theme="dark"] .mohit-fade-top { stop-opacity: 0.09; }

@@ -47,6 +47,11 @@ function ToolIcon({
   else if (lower.includes('chatgpt') || lower.includes('openai')) slug = 'openai';
   else if (lower.includes('muse')) slug = 'meta';
   else if (lower.includes('ai studio') || lower.includes('google ai')) slug = 'google';
+  else if (lower.includes('slack')) slug = 'slack';
+  else if (lower.includes('asana')) slug = 'asana';
+  else if (lower.includes('sketch')) slug = 'sketch';
+  else if (lower.includes('vs code') || lower.includes('vscode')) slug = 'vscode';
+  else if (lower.includes('antigravity')) slug = 'antigravity';
 
   if (slug) return <BrandIcon slug={slug} className={className} />;
 
@@ -226,7 +231,7 @@ export function TechStackSection() {
                           href={tool.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="chamfer-card group block border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
+                          className="rounded-card group block border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
                         >
                           {inner}
                         </a>
@@ -236,7 +241,7 @@ export function TechStackSection() {
                     return (
                       <div
                         key={tool.name}
-                        className="chamfer-card group border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 transition-colors duration-150 hover:border-[var(--border-strong)]"
+                        className="rounded-card group border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 transition-colors duration-150 hover:border-[var(--border-strong)]"
                       >
                         {inner}
                       </div>
@@ -246,15 +251,6 @@ export function TechStackSection() {
               </div>
             ))}
 
-            {/* Quiet unboxed typographic metadata summary of Core Capabilities */}
-            {about.aboutCopy.skills.length > 0 && (
-              <div className="border-t border-[var(--border-hairline)] pt-6">
-                <span className="mono-label text-[var(--ink-tertiary)]">Core Capabilities</span>
-                <p className="mt-2.5 text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
-                  {about.aboutCopy.skills.join(' · ')}
-                </p>
-              </div>
-            )}
           </div>
         </div>
       </div>

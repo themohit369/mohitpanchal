@@ -4,7 +4,7 @@ import { GOOGLE_FONTS } from '../data/googleFonts';
 // Locally hosted custom fonts (not on Google Fonts) — shown first in the
 // picker. Each must have an @font-face rule in index.css pointing at a file
 // in public/fonts. Add new custom fonts here when a file is installed.
-export const CUSTOM_FONTS: string[] = ['APK Avionica', 'Dx Neuegrid'];
+export const CUSTOM_FONTS: string[] = ['APK Avionica', 'Dx Neuegrid', 'Funnel Display'];
 
 // Every font that lives in public/fonts (never fetch these from Google Fonts).
 export const LOCAL_FONTS: string[] = [...CUSTOM_FONTS];

@@ -68,7 +68,7 @@ export function AboutPage() {
             </div>
 
             <div className="col-span-4 sm:col-span-8 lg:col-span-4 lg:col-start-9">
-              <PortraitFrame aspectClass="aspect-[4/4.6]" priority image={aboutCopy.portrait} bgColor={aboutCopy.portraitBg} />
+              <PortraitFrame aspectClass="aspect-[4/4.6]" priority image={aboutCopy.portrait} bgColor={aboutCopy.portraitBg} hideMeta />
             </div>
           </div>
         </div>
@@ -175,7 +175,7 @@ export function AboutPage() {
 
           <div className="site-grid items-center gap-y-10">
             <div className="col-span-4 sm:col-span-8 lg:col-span-4">
-              <div className="chamfer-card overflow-hidden border border-[var(--border-hairline)]">
+              <div className="rounded-card overflow-hidden border border-[var(--border-hairline)]">
                 <ResponsiveImage
                   src={aboutCopy.book.cover.src}
                   srcSm={aboutCopy.book.cover.srcSm}

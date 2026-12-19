@@ -104,10 +104,7 @@ export function InspectOverlay() {
         return;
       }
 
-      if (
-        targetEl.closest('[data-inspect-ignore="true"]') ||
-        targetEl.closest('.marquee-host')
-      ) {
+      if (targetEl.closest('[data-inspect-ignore="true"]')) {
         setHovered(null);
         return;
       }
