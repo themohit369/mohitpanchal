@@ -126,7 +126,7 @@ export function TestimonialsCarousel() {
                     type="button"
                     onClick={() => setActiveIdx(i)}
                     aria-pressed={active}
-                    className={`cursor-pointer border px-3 py-2 text-left transition-colors ${
+                    className={`min-h-11 cursor-pointer border px-3 py-2 text-left transition-colors ${
                       active
                         ? 'border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--accent-fg)]'
                         : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'

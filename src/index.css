@@ -893,3 +893,46 @@ html[data-theme="dark"] ::selection {
 .vault-dashboard aside button {
   border-radius: var(--radius-btn, 6px);
 }
+
+/* ============================================================
+   Atomic Design + Geist + Laws of UX layer (2026-12-19)
+   Atoms: button, chip, input, label, card (tokens above).
+   Molecules: project card, testimonial selector, nav link.
+   Organisms: header, footer, sections. Templates: pages.
+   Laws applied: Fitts (40px targets), Doherty (<400ms feel),
+   Hick (secondary controls quiet), Jakob (standard nav kept),
+   Miller (grouped chunks), Aesthetic-Usability (Geist look).
+   ============================================================ */
+
+/* Fitts's Law: every interactive target at least 40px tall */
+header button,
+header a,
+footer a,
+footer button {
+  min-height: 40px;
+}
+header button,
+footer a {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Geist: one hover speed everywhere (Doherty: feels instant) */
+button,
+a {
+  transition-property: color, background-color, border-color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+
+/* Hick's Law: secondary header controls stay quiet until hover */
+header button[title*="Inspect"],
+header button[title*="sound" i],
+header button[title*="theme" i] {
+  opacity: 0.65;
+}
+header button[title*="Inspect"]:hover,
+header button[title*="sound" i]:hover,
+header button[title*="theme" i]:hover {
+  opacity: 1;
+}
