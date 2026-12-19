@@ -18,22 +18,7 @@ export function Footer() {
   const istTime = useIstClock(site.coordinates.timezone);
   const navigate = useNavigate();
   const { setA11yOpen, copyText, scrollToTarget } = usePortfolioState();
-  const copyrightTapsRef = useRef<number[]>([]);
   const vaultTapsRef = useRef<number[]>([]);
-
-  const handleStealthCopyrightClick = (e: React.MouseEvent) => {
-    if (e.shiftKey) {
-      navigate(SECRET_DASHBOARD_PATH);
-      return;
-    }
-    const now = Date.now();
-    const recent = [...copyrightTapsRef.current.filter((t) => now - t < 2200), now];
-    copyrightTapsRef.current = recent;
-    if (recent.length >= 5) {
-      copyrightTapsRef.current = [];
-      navigate(SECRET_DASHBOARD_PATH);
-    }
-  };
 
   // Hand sign (vector): just a showcase — no link, no hover, plain clicks
   // do nothing. Hold Shift and click it 4 times (within ~2s) to open the
@@ -197,7 +182,7 @@ export function Footer() {
         {/* Bottom Metadata & Controls Bar */}
         <div className="mt-14 flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mono-label text-[var(--ink-secondary)]">
-            <span onClick={handleStealthCopyrightClick} className="select-none">
+            <span className="select-none">
               {`© ${new Date().getFullYear()} ${site.name}`}
             </span>
             <span

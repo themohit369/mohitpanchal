@@ -4,7 +4,6 @@ import { ChevronLeft, Menu, Moon, Sun, X } from 'lucide-react';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { usePortfolioState } from '../hooks/usePortfolioState';
 import { AmbientSound } from './AmbientSound';
-import { SECRET_DASHBOARD_PATH } from '../lib/firebase';
 
 type NavKey =
   | 'start'
@@ -55,7 +54,6 @@ export function Header() {
   const [headerHidden, setHeaderHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const lastScrollYRef = useRef(0);
-  const tapTimesRef = useRef<number[]>([]);
 
   // Transparent at the top (embedded in the hero), hide on scroll down,
   // show again with the glass bg on scroll up.
@@ -203,21 +201,7 @@ export function Header() {
   // Light-only site: always the dark-ink logo (shown on the light canvas).
   const logoSrc = appearance.logoDark;
 
-  const handleLogoInteraction = (e: React.MouseEvent) => {
-    if (e.shiftKey) {
-      e.preventDefault();
-      navigate(SECRET_DASHBOARD_PATH);
-      return;
-    }
-    const now = Date.now();
-    const recent = [...tapTimesRef.current.filter((t) => now - t < 2200), now];
-    tapTimesRef.current = recent;
-    if (recent.length >= 5) {
-      tapTimesRef.current = [];
-      e.preventDefault();
-      navigate(SECRET_DASHBOARD_PATH);
-      return;
-    }
+  const handleLogoInteraction = () => {
     if (pathname === '/') scrollToTarget(0);
   };
 
