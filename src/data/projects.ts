@@ -498,7 +498,7 @@ export const caseStudiesData: Record<CaseStudyData['slug'], CaseStudyData> = {
     seo: {
       title: 'PowerPack Elements — Product Design & UI/UX Case Study | Mohit Panchal',
       description:
-        'A product design and UI/UX case study for PowerPack Elements, exploring usability, interface consistency, reusable UI patterns, design systems, and scalable Elementor product design.',
+        'A product design and UI/UX case study for PowerPack Elements, exploring usability, interface consistency, reusable UI patterns, and scalable Elementor product design.',
       ogTitle: 'PowerPack Elements — Product Design & UI/UX Case Study | Mohit Panchal',
       ogDescription:
         'A product design case study covering UI/UX, reusable interface patterns, design systems, and scalable Elementor product design.',
@@ -642,7 +642,7 @@ export const caseStudiesData: Record<CaseStudyData['slug'], CaseStudyData> = {
     outcomeHeading: 'A stronger identity supported by a modern digital experience.',
     outcomeBody:
       'The final experience brought the brand, product messaging, and website UI into one consistent system. It created a clearer way to present features, strengthened the visual identity, and gave the product a reusable design foundation for future marketing pages and content.',
-    outcomeTags: ['Brand Identity', 'Marketing Website', 'Design System'],
+    outcomeTags: ['Brand Identity', 'Marketing Website', 'Product UI'],
     nextSlug: 'powerpack-elements',
   },
 };

@@ -3026,13 +3026,14 @@ export function OwnerDashboardPage() {
                   Move the homepage sections up or down. The live homepage follows this order (Hero first by default).
                 </p>
                 <div className="mt-4 space-y-2">
-                  {(draftSite.homeSectionOrder ?? ['hero', 'work', 'about', 'experience', 'techstack', 'testimonials']).map((key, i, arr) => {
+                  {([...(draftSite.homeSectionOrder ?? []).filter((k) => k !== 'writing'), 'hero', 'work', 'services', 'about', 'experience', 'techstack', 'testimonials'].filter((k, i, a) => a.indexOf(k) === i)).map((key, i, arr) => {
                     const labels: Record<string, string> = {
                       hero: 'Hero',
                       work: 'Selected Work',
                       about: 'About Teaser',
                       experience: 'Experience',
                       techstack: 'Tech Stack',
+                      services: 'Services',
                       testimonials: 'Testimonials',
                     };
                     const move = (dir: -1 | 1) => {

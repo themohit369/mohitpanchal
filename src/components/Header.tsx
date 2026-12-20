@@ -275,7 +275,7 @@ export function Header() {
               return (
                 <span key={item.key} className="group/mega relative">
                   {btn}
-                  <span className="invisible fixed left-1/2 top-[60px] z-50 block w-[min(760px,calc(100vw-2rem))] -translate-x-1/2 pt-4 opacity-0 transition-all duration-300 group-hover/mega:visible group-hover/mega:opacity-100 group-focus-within/mega:visible group-focus-within/mega:opacity-100">
+                  <span className="invisible fixed left-1/2 top-[60px] z-50 block w-[min(760px,calc(100vw-2rem))] -translate-x-1/2 pt-4 translate-y-1 opacity-0 transition-[opacity,transform,visibility] duration-200 ease-out group-hover/mega:visible group-hover/mega:translate-y-0 group-hover/mega:opacity-100 group-focus-within/mega:visible group-focus-within/mega:opacity-100">
                     <span className="grid translate-y-2 grid-cols-[1.1fr_1fr] gap-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 shadow-[0_32px_80px_rgba(0,0,0,0.16)] transition-transform duration-300 group-hover/mega:translate-y-0 group-focus-within/mega:translate-y-0">
                       <span className="block overflow-hidden rounded-xl bg-[var(--bg-surface)]">
                         <img
@@ -299,7 +299,7 @@ export function Header() {
                             key={p.id}
                             to={p.href ?? '/work'}
                             onMouseEnter={() => setMegaIdx(i)}
-                            className={`flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] py-2.5 text-left transition-all duration-150 ${megaIdx === i ? 'pl-2 text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)]'}`}
+                            className={`flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] py-2.5 text-left transition-[padding,color] duration-150 ${megaIdx === i ? 'pl-2 text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)]'}`}
                           >
                             <span className="text-sm font-medium">{p.title}</span>
                             <span className="font-mono-tabular text-[11px] text-[var(--ink-tertiary)]">{p.year}</span>
@@ -328,6 +328,7 @@ export function Header() {
               aria-checked={inspectMode}
               onClick={toggleInspectMode}
               title="Toggle Inspect mode (Shortcut: G)"
+              data-inspect-toggle="true"
               className={`inline-flex cursor-pointer items-center gap-2 bg-transparent mono-label transition-colors ${
                 inspectMode
                   ? 'text-[var(--ink-primary)]'

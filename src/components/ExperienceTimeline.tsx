@@ -110,7 +110,7 @@ export function ExperienceTimeline({
                       return (
                         <div key={yr} className="flex items-center gap-3">
                           <span
-                            className={`h-[1px] transition-all duration-200 ${
+                            className={`h-[1px] transition-[background-color,border-color,color,transform] duration-200 ${
                               inActiveSpan
                                 ? 'w-5 bg-[var(--ink-primary)]'
                                 : 'w-2 bg-[var(--border-hairline)]'
@@ -173,7 +173,7 @@ export function ExperienceTimeline({
                       </div>
 
                       <span
-                        className={`mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center border transition-all duration-200 ${
+                        className={`mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center border transition-[background-color,border-color,color,transform] duration-200 ${
                           isOpen
                             ? 'border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--accent-fg)]'
                             : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] group-hover:border-[var(--border-strong)]'

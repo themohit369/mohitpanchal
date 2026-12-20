@@ -166,6 +166,26 @@ export function CaseStudyPage() {
           </div>
         </Reveal>
 
+        {/* Outcome summary — surfaced up top, full outcome below */}
+        <Reveal>
+          <div className="mt-10 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
+            <p className="mono-label text-[var(--ink-tertiary)]">Outcome</p>
+            <p className="mt-2 font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)] sm:text-2xl">
+              {study.outcomeHeading}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {study.outcomeTags.map((tag) => (
+                <span
+                  key={tag}
+                  className="border border-[var(--border-hairline)] px-2.5 py-1 text-[12px] text-[var(--ink-secondary)]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
         {/* 01 · The Story */}
         <section className="mt-16 border-t border-[var(--border-hairline)] pt-12">
           <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">

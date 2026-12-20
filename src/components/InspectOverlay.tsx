@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { usePortfolioState } from '../hooks/usePortfolioState';
 
@@ -35,6 +35,15 @@ interface HoveredSpec {
   boxLine: string;
   swatchColor: string;
   hexText: string;
+  right: number;
+  bottom: number;
+  typo: string;
+  colorHex: string;
+  bgHex: string;
+  borderHex: string;
+  contrast: string;
+  align: string;
+  cssText: string;
 }
 
 function rgbToHex(rgb: string): string {
@@ -77,13 +86,63 @@ function pxNum(raw: string): number {
   return Number.isFinite(v) ? Math.round(v) : 0;
 }
 
-const INSPECT_SELECTOR =
-  '[data-spec], h1, h2, h3, h4, p, blockquote, a, button, li, img';
+function parseRgb(rgb: string): [number, number, number, number] {
+  const m = rgb.match(/[\d.]+/g);
+  if (!m || m.length < 3) return [0, 0, 0, 1];
+  return [Number(m[0]), Number(m[1]), Number(m[2]), m.length > 3 ? Number(m[3]) : 1];
+}
+function luminance(rgb: string): number {
+  const [r, g, b] = parseRgb(rgb).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function effectiveBg(el: Element): string {
+  let node: Element | null = el;
+  while (node) {
+    const bg = window.getComputedStyle(node).backgroundColor;
+    if (bg && parseRgb(bg)[3] > 0.05) return bg;
+    node = node.parentElement;
+  }
+  return 'rgb(255, 255, 255)';
+}
+function gridAlignment(rect: DOMRect): string {
+  const shell = document.querySelector('.site-shell');
+  if (!shell) return 'grid: n/a';
+  const sr = shell.getBoundingClientRect();
+  const pad = parseFloat(window.getComputedStyle(shell).paddingLeft) || 0;
+  const left = sr.left + pad;
+  const width = sr.width - pad * 2;
+  const cols = window.innerWidth >= 1024 ? 12 : window.innerWidth >= 640 ? 8 : 4;
+  const gap = window.innerWidth >= 1024 ? 24 : window.innerWidth >= 640 ? 20 : 16;
+  const colW = (width - gap * (cols - 1)) / cols;
+  const bounds: number[] = [];
+  for (let i = 0; i < cols; i++) {
+    bounds.push(left + i * (colW + gap));
+    bounds.push(left + i * (colW + gap) + colW);
+  }
+  const nearest = (x: number) => Math.round(x - bounds.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a), bounds[0]));
+  const l = nearest(rect.left);
+  const r = nearest(rect.right);
+  const fmt = (v: number) => (v === 0 ? 'on grid' : `${v > 0 ? '+' : ''}${v}px`);
+  return `grid L ${fmt(l)} · R ${fmt(r)}`;
+}
 
 export function InspectOverlay() {
   const { inspectMode, toggleInspectMode } = usePortfolioState();
   const { pathname } = useLocation();
   const [hovered, setHovered] = useState<HoveredSpec | null>(null);
+  const [pinned, setPinned] = useState<HoveredSpec | null>(null);
+  const pinnedRef = useRef<HoveredSpec | null>(null);
+  const [showCols, setShowCols] = useState(true);
+  const [showBaseline, setShowBaseline] = useState(false);
+  const [showMargins, setShowMargins] = useState(false);
+  const [copied, setCopied] = useState('');
+  const setPin = (v: HoveredSpec | null) => { pinnedRef.current = v; setPinned(v); };
+  const copyText = async (text: string, label: string) => {
+    try { await navigator.clipboard.writeText(text); setCopied(label); window.setTimeout(() => setCopied(''), 1400); } catch { setCopied('copy failed'); }
+  };
 
   useEffect(() => {
     setHovered(null);
@@ -91,7 +150,8 @@ export function InspectOverlay() {
 
     const onEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        toggleInspectMode();
+        if (pinnedRef.current) setPin(null);
+        else toggleInspectMode();
       }
     };
 
@@ -104,14 +164,12 @@ export function InspectOverlay() {
         return;
       }
 
-      if (targetEl.closest('[data-inspect-ignore="true"]')) {
+      if (targetEl.closest('[data-inspect-ignore="true"], [data-inspect-toggle="true"]')) {
         setHovered(null);
         return;
       }
 
-      const candidate =
-        targetEl.closest<HTMLElement>('[data-spec]') ||
-        targetEl.closest<HTMLElement>(INSPECT_SELECTOR);
+      const candidate = targetEl as HTMLElement;
 
       if (!candidate || candidate === document.body || candidate === document.documentElement) {
         setHovered(null);
@@ -228,8 +286,48 @@ export function InspectOverlay() {
         }
       }
 
+      // Sibling gap redlines (nearest prev/next in flow)
+      const sibs = parentEl ? Array.from(parentEl.children).filter((c) => c !== candidate) : [];
+      let bestTop: { gap: number; edge: number } | null = null;
+      let bestBottom: { gap: number; edge: number } | null = null;
+      let bestLeft: { gap: number; edge: number } | null = null;
+      let bestRight: { gap: number; edge: number } | null = null;
+      for (const sib of sibs) {
+        const r = sib.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        const overlapX = Math.min(rect.right, r.right) - Math.max(rect.left, r.left) > 8;
+        const overlapY = Math.min(rect.bottom, r.bottom) - Math.max(rect.top, r.top) > 8;
+        if (overlapX && r.bottom <= rect.top + 1) { const g = Math.round(rect.top - r.bottom); if (!bestTop || g < bestTop.gap) bestTop = { gap: g, edge: r.bottom }; }
+        if (overlapX && r.top >= rect.bottom - 1) { const g = Math.round(r.top - rect.bottom); if (!bestBottom || g < bestBottom.gap) bestBottom = { gap: g, edge: r.top }; }
+        if (overlapY && r.right <= rect.left + 1) { const g = Math.round(rect.left - r.right); if (!bestLeft || g < bestLeft.gap) bestLeft = { gap: g, edge: r.right }; }
+        if (overlapY && r.left >= rect.right - 1) { const g = Math.round(r.left - rect.right); if (!bestRight || g < bestRight.gap) bestRight = { gap: g, edge: r.left }; }
+      }
+      const cxMid = Math.round(rect.left + rect.width / 2);
+      const cyMid = Math.round(rect.top + rect.height / 2);
+      if (bestTop && bestTop.gap >= 2 && bestTop.gap <= 240) connectors.push({ x: cxMid, y: Math.round(bestTop.edge), w: 1, h: bestTop.gap, label: `${bestTop.gap}`, pillX: cxMid + 6, pillY: Math.round(bestTop.edge + bestTop.gap / 2 - 9) });
+      if (bestBottom && bestBottom.gap >= 2 && bestBottom.gap <= 240) connectors.push({ x: cxMid, y: Math.round(rect.bottom), w: 1, h: bestBottom.gap, label: `${bestBottom.gap}`, pillX: cxMid + 6, pillY: Math.round(rect.bottom + bestBottom.gap / 2 - 9) });
+      if (bestLeft && bestLeft.gap >= 2 && bestLeft.gap <= 260) connectors.push({ x: Math.round(bestLeft.edge), y: cyMid, w: bestLeft.gap, h: 1, label: `${bestLeft.gap}`, pillX: Math.round(bestLeft.edge + bestLeft.gap / 2 - 12), pillY: cyMid - 20 });
+      if (bestRight && bestRight.gap >= 2 && bestRight.gap <= 260) connectors.push({ x: Math.round(rect.right), y: cyMid, w: bestRight.gap, h: 1, label: `${bestRight.gap}`, pillX: Math.round(rect.right + bestRight.gap / 2 - 12), pillY: cyMid - 20 });
+
+      const bgCss = effectiveBg(candidate);
+      const ratio = (Math.max(luminance(cs.color), luminance(bgCss)) + 0.05) / (Math.min(luminance(cs.color), luminance(bgCss)) + 0.05);
+      const lsPx = Number.isFinite(trackingPx) ? `${Math.round(trackingPx * 100) / 100}px` : 'normal';
+      const cssText = [
+        `font-family: ${cs.fontFamily};`,
+        `font-size: ${cs.fontSize};`,
+        `font-weight: ${cs.fontWeight};`,
+        `line-height: ${cs.lineHeight};`,
+        `letter-spacing: ${cs.letterSpacing};`,
+        `color: ${rgbToHex(cs.color)};`,
+        `background: ${rgbToHex(bgCss)};`,
+        `padding: ${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft};`,
+        `margin: ${cs.marginTop} ${cs.marginRight} ${cs.marginBottom} ${cs.marginLeft};`,
+        `border-radius: ${cs.borderTopLeftRadius};`,
+        `border: ${cs.borderTopWidth} ${cs.borderTopStyle} ${rgbToHex(cs.borderTopColor)};`,
+      ].join('\n');
+
       const badgeEstW = 430;
-      const badgeEstH = 52;
+      const badgeEstH = 150;
       const badgeLeft = Math.max(
         12,
         Math.min(rect.left, window.innerWidth - badgeEstW - 12)
@@ -274,6 +372,15 @@ export function InspectOverlay() {
         boxLine: boxParts.join(' · '),
         swatchColor: colorCss,
         hexText: `${hex} · ${tokenLabel}`,
+        right: Math.round(rect.right),
+        bottom: Math.round(rect.bottom),
+        typo: `${displayFont} · ${fontSize}px · w${weight} · lh ${lineHeight} · ls ${lsPx}`,
+        colorHex: rgbToHex(cs.color),
+        bgHex: rgbToHex(bgCss),
+        borderHex: rgbToHex(cs.borderTopColor),
+        contrast: `${ratio.toFixed(2)}:1 · AA ${ratio >= 4.5 ? 'pass' : ratio >= 3 ? 'large only' : 'fail'}`,
+        align: gridAlignment(rect),
+        cssText,
       });
     };
 
@@ -288,6 +395,19 @@ export function InspectOverlay() {
 
     const clearHover = () => setHovered(null);
 
+    const onClick = (e: MouseEvent) => {
+      const t = e.target instanceof Element ? e.target : null;
+      if (!t || t.closest('[data-inspect-ignore="true"], [data-inspect-toggle="true"]')) return;
+      const candidate = t as HTMLElement;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!candidate) { setPin(null); return; }
+      inspectAtPointer(e.clientX, e.clientY, t);
+      window.requestAnimationFrame(() => {
+        setHovered((cur) => { if (cur) setPin(cur); return cur; });
+      });
+    };
+    document.addEventListener('click', onClick, true);
     window.addEventListener('keydown', onEscape);
     document.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('scroll', clearHover, { passive: true });
@@ -295,6 +415,7 @@ export function InspectOverlay() {
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      document.removeEventListener('click', onClick, true);
       window.removeEventListener('keydown', onEscape);
       document.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', clearHover);
@@ -307,7 +428,17 @@ export function InspectOverlay() {
   return (
     <div data-inspect-ignore="true" aria-hidden="true">
       {/* 12-Column Visual Grid Guides */}
-      <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
+      {showBaseline && (
+        <div className="pointer-events-none fixed inset-0 z-30" style={{ backgroundImage: 'repeating-linear-gradient(to bottom, rgba(0,107,255,0.18) 0, rgba(0,107,255,0.18) 1px, transparent 1px, transparent 8px)' }} />
+      )}
+      {showMargins && (
+        <>
+          <div className="pointer-events-none fixed inset-y-0 left-0 z-30 bg-[rgba(242,72,34,0.10)]" style={{ width: 'calc(max(0px, (100vw - var(--content-max)) / 2) + var(--pad))' }} />
+          <div className="pointer-events-none fixed inset-y-0 right-0 z-30 bg-[rgba(242,72,34,0.10)]" style={{ width: 'calc(max(0px, (100vw - var(--content-max)) / 2) + var(--pad))' }} />
+        </>
+      )}
+      {showCols && (
+      <div className="pointer-events-none fixed inset-y-0 left-0 z-30 overflow-hidden" style={{ width: '100dvw', maxWidth: '100%' }} ref={(el) => { if (el) el.style.width = `${document.documentElement.clientWidth}px`; }}>
         <div className="site-shell h-full">
           <div className="site-grid h-full">
             {Array.from({ length: 12 }).map((_, index) => (
@@ -321,6 +452,22 @@ export function InspectOverlay() {
           </div>
         </div>
       </div>
+      )}
+
+      {/* Pinned element + compare distances */}
+      {pinned && (
+        <>
+          <div className="pointer-events-none fixed z-40 border-2 border-dashed border-[#f24822]" style={{ left: pinned.left, top: pinned.top, width: pinned.width, height: pinned.height }} />
+          <span className="inspect-redline-pill" style={{ left: pinned.left, top: Math.max(4, pinned.top - 22) }}>pinned {pinned.width} × {pinned.height}</span>
+          {hovered && (hovered.left !== pinned.left || hovered.top !== pinned.top) && (
+            <>
+              <span className="inspect-redline-pill" style={{ left: Math.min(pinned.right, hovered.right) + 8, top: Math.min(pinned.top, hovered.top) }}>
+                Δx {Math.abs(hovered.left - pinned.left)} · Δy {Math.abs(hovered.top - pinned.top)} · gap {Math.max(0, Math.round(Math.max(pinned.left - hovered.right, hovered.left - pinned.right, pinned.top - hovered.bottom, hovered.top - pinned.bottom)))}px
+              </span>
+            </>
+          )}
+        </>
+      )}
 
       {/* Hover-Only DevTools/Figma Inspector Overlay */}
       {hovered && (
@@ -471,31 +618,53 @@ export function InspectOverlay() {
             {hovered.width} × {hovered.height}
           </span>
 
-          {/* Two-line Floating Typography + Box-Model Spec Card */}
+          {/* Floating spec panel: typography, colors, contrast, alignment, copy */}
           <div
-            className="inspect-floating-badge"
+            className="inspect-floating-badge pointer-events-auto"
             style={{
               transform: `translate3d(${hovered.badgeLeft}px, ${hovered.badgeTop}px, 0)`,
+              minWidth: 300,
             }}
           >
-            <div className="flex items-center gap-1.5">
-              <span>{hovered.specLine} ·</span>
-              <span
-                className="spec-badge-swatch"
-                style={{ backgroundColor: hovered.swatchColor }}
-              />
-              <span>{hovered.hexText}</span>
+            <div className="flex items-center justify-between gap-3">
+              <span>{hovered.specLine}</span>
+              <button type="button" className="cursor-pointer rounded border border-[var(--inspect-blue-line)] px-1.5 py-0.5" onClick={() => copyText(hovered.cssText, 'CSS copied')}>
+                {copied === 'CSS copied' ? 'Copied' : 'Copy CSS'}
+              </button>
             </div>
-            <div className="flex items-center gap-2 border-t border-[var(--inspect-blue-line)]/55 pt-0.5 text-[10.5px] opacity-90">
+            <div className="border-t border-[var(--inspect-blue-line)]/55 pt-0.5 text-[10.5px] opacity-90">{hovered.typo}</div>
+            <div className="flex items-center gap-2 text-[10.5px]">
+              {([['text', hovered.colorHex], ['bg', hovered.bgHex], ['border', hovered.borderHex]] as const).map(([label, hex]) => (
+                <button key={label} type="button" title={`Copy ${hex}`} className="flex cursor-pointer items-center gap-1" onClick={() => copyText(hex, `${label} ${hex} copied`)}>
+                  <span className="spec-badge-swatch" style={{ backgroundColor: hex }} />
+                  <span>{label} {hex}</span>
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--inspect-blue-line)]/55 pt-0.5 text-[10.5px] opacity-90">
               <span>{hovered.boxLine}</span>
             </div>
+            <div className="flex items-center justify-between gap-3 text-[10.5px] opacity-90">
+              <span>contrast {hovered.contrast}</span>
+              <span>{hovered.align}</span>
+            </div>
+            <div className="text-[10px] opacity-70">{copied || (pinned ? 'Pinned · Esc unpin · click empty to clear' : 'Click element to pin')}</div>
           </div>
         </>
       )}
 
       {/* Subtle bottom-center Inspect legend */}
-      <div className="pointer-events-none fixed bottom-0 left-1/2 z-40 -translate-x-1/2 rounded-t-md border border-b-0 border-[var(--inspect-blue-line)] bg-[var(--inspect-blue)] px-3 py-1 font-mono-tabular text-[11px] text-[#212224]">
-        Inspect · Green: padding · Orange: margin · Red: bounds &amp; gaps · Esc / G to exit
+      <div className="pointer-events-auto fixed bottom-0 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-t-md border border-b-0 border-[var(--inspect-blue-line)] bg-[var(--inspect-blue)] px-2 py-1 font-mono-tabular text-[11px] text-[#212224]">
+        <span className="px-1">Inspect</span>
+        {([['Columns', showCols, setShowCols], ['Baseline 8px', showBaseline, setShowBaseline], ['Margins', showMargins, setShowMargins]] as const).map(([label, on, set]) => (
+          <button key={label} type="button" aria-pressed={on} onClick={() => set(!on)} className={`cursor-pointer rounded px-2 py-0.5 ${on ? 'bg-[#212224] text-white' : 'bg-white/40'}`}>
+            {label}
+          </button>
+        ))}
+        {pinned && (
+          <button type="button" onClick={() => setPin(null)} className="cursor-pointer rounded bg-white/40 px-2 py-0.5">Unpin</button>
+        )}
+        <span className="px-1 opacity-70">click pin · Esc/G exit</span>
       </div>
     </div>
   );

@@ -140,7 +140,7 @@ export function ChamferButton({
 
   const inner = (
     <span
-      className={`rounded-btn inline-flex items-center justify-center gap-2 font-sans font-medium tracking-normal transition-colors duration-200 ${SIZE_CLASSES[size]} ${bodySurface}`}
+      className={`rounded-btn inline-flex items-center justify-center gap-2 font-sans font-medium tracking-normal transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${SIZE_CLASSES[size]} ${bodySurface}`}
     >
       <span>{children}</span>
       {showArrowChip && (

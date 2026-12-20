@@ -277,7 +277,7 @@ export function ProjectCollection({
                           <div className="h-14 w-20 shrink-0 overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:hidden">
                             <img
                               src={item.imageSm}
-                              alt=""
+                              alt={item.alt}
                               width={item.width}
                               height={item.height}
                               loading="lazy"
@@ -373,7 +373,7 @@ export function ProjectCollection({
                               imgClassName={
                                 wcag.reducedMotion
                                   ? 'object-cover'
-                                  : 'object-cover transition-transform duration-500 group-hover/card:scale-[1.03]'
+                                  : 'object-cover transition-transform duration-300 group-hover/card:scale-[1.03]'
                               }
                             />
                           </div>

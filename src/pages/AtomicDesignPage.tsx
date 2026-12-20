@@ -33,11 +33,11 @@ export function AtomicDesignPage() {
   }, [exportModalOpen, setScrollLocked]);
 
   useSeoHead({
-    title: 'Atomic Design by Brad Frost — Interactive Study Guide & Systems Architecture | Mohit Panchal',
+    title: 'Atomic Design — Brad Frost Methodology Explained, Interactive Guide | Mohit Panchal',
     description:
       'A deep-dive editorial study guide and interactive systems translation of Brad Frost’s Atomic Design book (atomicdesign.bradfrost.com), curated by Mohit Panchal.',
     path: '/atomic-design',
-    ogTitle: 'Atomic Design by Brad Frost — Interactive Study Guide & Systems Architecture',
+    ogTitle: 'Atomic Design — Brad Frost Methodology Explained, Interactive Guide',
     ogDescription:
       'Explore Atoms, Molecules, Organisms, Templates, and Pages with live component simulations, chapter summaries, and offline export tools.',
   });

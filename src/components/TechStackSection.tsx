@@ -55,7 +55,7 @@ function ToolIcon({
 
   if (slug) return <BrandIcon slug={slug} className={className} />;
 
-  if (lower.includes('design system'))
+  if (lower.includes('templates'))
     return <Layers className={className} aria-hidden="true" />;
   if (lower.includes('accessibility') || lower.includes('wcag'))
     return <Compass className={className} aria-hidden="true" />;
@@ -89,7 +89,7 @@ export function TechStackSection() {
     >
       <div className="site-shell">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
-          <span className="mono-label text-[var(--ink-primary)]">03 · Tech Stack</span>
+          <span className="mono-label text-[var(--ink-primary)]">05 · Tech Stack</span>
           <span className="mono-label text-[var(--ink-secondary)]">
             {String(groups.length).padStart(2, '0')} Disciplines ·{' '}
             {String(totalTools).padStart(2, '0')} Tools

@@ -9,6 +9,7 @@ import { ProjectCollection } from '../components/ProjectCollection';
 import { ExperienceTimeline } from '../components/ExperienceTimeline';
 import { TechStackSection } from '../components/TechStackSection';
 import { TestimonialsCarousel } from '../components/TestimonialsCarousel';
+import { ServicesSection } from '../components/HomeSections';
 import { ToolsStack } from '../components/ToolsStack';
 import { ResponsiveImage } from '../components/ResponsiveImage';
 import CloudBackground from '../components/CloudBackground';
@@ -151,6 +152,7 @@ export function HomePage() {
               </Reveal>
             </div>
           </div>
+
         </div>
       </section>
 
@@ -201,7 +203,7 @@ export function HomePage() {
         <div className="site-shell">
           <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
             <span className="mono-label text-[var(--ink-primary)]">
-              /01 · {homeCopy.aboutTeaser.kicker}
+              /03 · {homeCopy.aboutTeaser.kicker}
             </span>
             <div className="flex items-center gap-4 mono-label text-[var(--ink-secondary)]">
               <span>{homeCopy.aboutTeaser.metaLeft}</span>
@@ -252,12 +254,6 @@ export function HomePage() {
                     <ToolsStack />
 
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                      <div>
-                        <p className="mono-label text-[var(--ink-tertiary)]">Core Capabilities</p>
-                        <p className="mt-2 text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
-                          {about.aboutCopy.skills.join(' · ')}
-                        </p>
-                      </div>
                       <div>
                         <p className="mono-label text-[var(--ink-tertiary)]">Education</p>
                         <p className="mt-2 font-display text-[17px] font-medium text-[var(--ink-primary)]">
@@ -323,6 +319,12 @@ export function HomePage() {
 
       </>
     ),
+    services: (
+      <>
+      {/* SERVICES */}
+      <ServicesSection />
+      </>
+    ),
     testimonials: (
       <>
       {/* 6. TESTIMONIALS */}
@@ -333,9 +335,15 @@ export function HomePage() {
 
   // Homepage section order (from Vault Tab 02 — Homepage Sections).
   // Falls back to the default order when the stored order is missing/incomplete.
-  const defaultOrder = ['hero', 'work', 'about', 'experience', 'techstack', 'testimonials'];
+  const defaultOrder = ['hero', 'work', 'services', 'about', 'experience', 'techstack', 'testimonials'];
   const storedOrder = (site.homeSectionOrder ?? []).filter((k) => defaultOrder.includes(k));
-  const homeSectionOrder = [...storedOrder, ...defaultOrder.filter((k) => !storedOrder.includes(k))];
+  // Sections missing from a stored order slot in at their default position.
+  const homeSectionOrder = [...storedOrder];
+  defaultOrder.forEach((key, i) => {
+    if (homeSectionOrder.includes(key)) return;
+    const prev = [...defaultOrder.slice(0, i)].reverse().find((k) => homeSectionOrder.includes(k));
+    homeSectionOrder.splice(prev ? homeSectionOrder.indexOf(prev) + 1 : 0, 0, key);
+  });
 
   return (
     <div className="animate-mp-route">

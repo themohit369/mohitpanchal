@@ -108,7 +108,7 @@ const SECTIONS: { num: string; title: string; body: React.ReactNode }[] = [
     title: 'Controller',
     body: (
       <>
-        <p>Mohit Panchal, Kota, Rajasthan, India · 324009</p>
+        <p>Mohit Panchal, India</p>
         <p className="mt-1">
           E-mail:{' '}
           <a href="mailto:mohitp846@gmail.com" className="editorial-link">

@@ -47,17 +47,17 @@ export const siteConfig = {
   siteUrl: 'https://mohitpanchal.vercel.app',
   email: 'mohitp846@gmail.com',
   mailtoCta: 'mailto:mohitp846@gmail.com?subject=Work%20Enquiry',
-  locationLines: ['Udaipur, Rajasthan', 'India · 313001'],
+  locationLines: ['India'],
   coordinates: {
-    lat: '24.5854° N',
-    lon: '73.7125° E',
-    city: 'Udaipur, India',
+    lat: '25.2138° N',
+    lon: '75.8648° E',
+    city: 'India',
     timezone: 'Asia/Kolkata',
     utcLabel: 'UTC+5:30',
   },
   resumeHref: '/mohit-panchal-resume.pdf',
   gaTrackingId: '',
-  ogImage: '/images/og-image.webp',
+  ogImage: 'https://mohitpanchal.vercel.app/images/og-image.webp',
   logos: {
     dark: '/images/brand/mohit-dark.svg',
   },
@@ -99,26 +99,26 @@ export const seoConfig = {
   home: {
     title: 'Mohit Panchal — UI/UX Designer & Product Designer | Remote Worldwide',
     description:
-      'Explore the portfolio of Mohit Panchal, a UI/UX Designer and Product Designer serving Kota, Udaipur, Rajasthan and remote product teams across India and worldwide.',
+      'Mohit Panchal is a UI/UX designer in India working remotely worldwide — website templates, plugin and product UI, graphics, logos, and complete websites designed and built end to end.',
     ogTitle: 'Mohit Panchal — UI/UX Designer & Product Designer | Remote Worldwide',
     ogDescription:
-      'UI/UX design, product design, design systems, web design, SaaS interfaces, and selected work by Mohit Panchal.',
+      'UI/UX design, product design, website templates, graphics, web design, and selected work by Mohit Panchal.',
   },
   work: {
-    title: 'Product Design & UI/UX Portfolio — Mohit Panchal',
+    title: 'UI/UX, Templates & Website Design Work — Mohit Panchal',
     description:
-      'Explore selected product design, UI/UX, brand identity, graphic design, and web design work by Mohit Panchal, including SaaS case studies and digital product experiences.',
-    ogTitle: 'Product Design & UI/UX Portfolio — Mohit Panchal',
+      'Selected work by Mohit Panchal: product and plugin UI case studies, website templates, complete websites, logos, and graphics.',
+    ogTitle: 'UI/UX, Templates & Website Design Work — Mohit Panchal',
     ogDescription:
-      'Explore selected product design, UI/UX, brand identity, graphic design, and web design work by Mohit Panchal, including SaaS case studies and digital product experiences.',
+      'Selected work by Mohit Panchal: product and plugin UI case studies, website templates, complete websites, logos, and graphics.',
   },
   about: {
     title: 'About — Product & UI/UX Designer | Mohit Panchal',
     description:
-      'Meet Mohit Panchal, a product and UI/UX designer working across SaaS products, design systems, brand identity, and front-end prototyping with teams worldwide.',
+      'Meet Mohit Panchal, a product and UI/UX designer working across SaaS products, website templates, brand identity, and graphics with teams worldwide.',
     ogTitle: 'About Mohit Panchal — Product & UI/UX Designer',
     ogDescription:
-      'Product and UI/UX designer working across SaaS products, design systems, brand identity, and front-end prototyping.',
+      'Product and UI/UX designer working across SaaS products, website templates, brand identity, and graphics.',
   },
   notFound: {
     title: '404 — This page failed the usability test | Mohit Panchal',
@@ -135,7 +135,7 @@ export const homeCopy = {
   availability: 'Available for remote roles & freelance worldwide',
   heroLines: ['UI/UX Designer +', 'Product Designer.'],
   heroLead:
-    'I enjoy turning complex product ideas into digital experiences that feel simple and useful. I work across UI/UX, design systems, and front-end prototyping, collaborating with startups and product teams worldwide.',
+    'I enjoy turning complex product ideas into digital experiences that feel simple and useful. I work across UI/UX, website templates, plugin interfaces and graphics, collaborating with startups and product teams worldwide.',
   heroPrimaryCta: "Let's work together",
   heroSecondaryCta: 'View case studies',
   workSectionFooterCopy:
@@ -153,20 +153,20 @@ export const homeCopy = {
     image: {
       src: '/images/mohit-hero.png',
       srcSm: '/images/mohit-hero-sm.png',
-      alt: 'Portrait of Mohit Panchal, UI/UX Designer and Product Designer in Rajasthan, India',
+      alt: 'Portrait of Mohit Panchal, UI/UX Designer and Product Designer in India',
       width: 825,
       height: 780,
     },
   },
   experienceSection: {
-    kicker: '02 · Experience',
+    kicker: '04 · Experience',
     metaRight: '2016 — Present · Selected Experience',
     heading: '10+ years of designing digital experiences.',
-    body: 'Working across product design, UI/UX, design systems and front-end thinking to turn complex problems into simple, useful digital products.',
+    body: 'Working across product design, UI/UX, templates and graphics to turn complex problems into simple, useful digital products.',
     cta: 'View resume',
   },
   testimonialsSection: {
-    kicker: '04 · Testimonials',
+    kicker: '06 · Testimonials',
     metaRight: '01 — 04 · Selected Feedback',
     heading: "What it's like working together.",
   },
@@ -181,14 +181,14 @@ export const aboutCopy = {
   resumeLocationNote: `${countryFromCity(siteConfig.coordinates.city)} · ${formatUtcLabel(siteConfig.coordinates.timezone, siteConfig.coordinates.utcLabel)} · Open to Remote Opportunities`,
   heading: 'Designer, builder & curious human.',
   intro:
-    "I'm Mohit Panchal, a product and UI/UX designer based in India, working with startups and SaaS teams worldwide. I focus on turning complex product problems into clear interfaces, scalable design systems, and useful digital experiences.",
+    "I'm Mohit Panchal, a product and UI/UX designer based in India, working with startups and SaaS teams worldwide. I focus on turning complex product problems into clear interfaces, practical templates, and useful digital experiences.",
   resumeSummary:
     'Design websites, product interfaces, theme templates, and visual assets for digital products. Work across interface design, responsive layouts, prototyping, and reusable UI patterns for startups and SaaS teams worldwide.',
   portraitBg: '',
   portrait: {
     src: '/images/about-portrait.webp',
     srcSm: '/images/about-portrait-sm.webp',
-    alt: 'Portrait of Mohit Panchal, UI/UX Designer and Product Designer in Rajasthan, India',
+    alt: 'Portrait of Mohit Panchal, UI/UX Designer and Product Designer in India',
     width: 960,
     height: 1200,
   },
@@ -203,14 +203,14 @@ export const aboutCopy = {
     ],
   },
   experienceSection: {
-    kicker: '02 · Experience',
+    kicker: '04 · Experience',
     metaRight: '2016 — Present · Career timeline',
     heading: 'A decade of learning by designing and building.',
-    body: 'My experience spans product design, UI/UX, web experiences and design systems, with every role shaping how I think about clarity, structure and useful digital products.',
+    body: 'My experience spans product design, UI/UX, templates, graphics and web experiences, with every role shaping how I think about clarity, structure and useful digital products.',
     cta: 'View resume',
   },
   skills: [
-    'Design Systems',
+    'Website Templates',
     'Web Accessibility (WCAG)',
     'UX Design',
     'User Research',
@@ -304,7 +304,7 @@ export const experienceData: ExperienceRole[] = [
       {
         lead: 'Designed for WPBeginner',
         href: 'https://www.wpbeginner.com/',
-        text: "(Awesome Motive's sister brand and the largest WordPress resource site for beginners): visual assets, theme templates, thumbnails, images, and UI for beginner-focused WordPress products and content.",
+        text: "(Awesome Motive's sister brand and the largest WordPress resource site for beginners): visual assets, theme templates, images, and UI for beginner-focused WordPress products and content.",
       },
       {
         text: 'Designs and visual content contributed to a noticeable increase in user engagement; work was appreciated by the team for its impact on engagement.',
@@ -391,7 +391,7 @@ export const toolsStackData: ToolCategoryGroup[] = [
     index: '03',
     name: 'Workflow',
     tools: [
-      { name: 'Design Systems' },
+      { name: 'Templates & Graphics' },
       { name: 'WCAG Accessibility' },
       { name: 'Slack', href: 'https://slack.com' },
       { name: 'Asana', href: 'https://asana.com' },
@@ -470,5 +470,38 @@ export const popularPagesData = [
     label: 'Max Addons',
     description: 'Case study · Brand identity & product UI',
     to: '/work/max-addons',
+  },
+];
+
+/* Services shown on the home page. */
+export const servicesData = [
+  {
+    title: 'UI/UX & Product Design',
+    description:
+      'Websites and product interfaces designed end to end, from first wireframe to polished, responsive screens.',
+  },
+  {
+    title: 'Website Templates',
+    description:
+      'Ready-to-use templates for Elementor, Bricks and Oxygen, built from years of page-builder template work.',
+  },
+  {
+    title: 'Plugin & Product UI',
+    description:
+      'Interface design for WordPress products and addons, including work for WPBeginner, SeedProd, PowerPack Addons, Max Addons and WPBricks.',
+  },
+  {
+    title: 'Website Design & Build',
+    description:
+      'Complete websites designed and built by me, vibe-coded end to end and deployed live, like this portfolio and DesignIndex.',
+  },
+  {
+    title: 'Brand & Logo Design',
+    description: 'Logos and visual identity for products and businesses, clean and built to last.',
+  },
+  {
+    title: 'Graphics & Visual Assets',
+    description:
+      'OG images, LinkedIn PDFs and everyday graphics that get clicked and shared.',
   },
 ];

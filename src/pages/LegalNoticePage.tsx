@@ -15,7 +15,7 @@ const SECTIONS: { num: string; title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>Mohit Panchal</p>
-        <p className="mt-1">Kota, Rajasthan</p>
+        <p className="mt-1">India</p>
         <p className="mt-1">India · 324009</p>
       </>
     ),

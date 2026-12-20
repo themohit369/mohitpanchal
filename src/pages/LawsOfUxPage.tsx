@@ -219,7 +219,7 @@ export function LawsOfUxPage() {
   const [selectedId, setSelectedId] = useState<string>(uxLawsData[0].id);
 
   useSeoHead({
-    title: 'Laws of UX — 21 Design Principles Explorer | Mohit Panchal',
+    title: 'Laws of UX — 21 Laws Explained with Examples & Demos | Mohit Panchal',
     description:
       'Interactive field guide to 21 Laws of UX with real-world product examples, live interactive demos, and practice quizzes curated by Mohit Panchal.',
     path: '/laws-of-ux',
