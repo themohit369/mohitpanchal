@@ -80,19 +80,20 @@ export function PortraitFrame({
         style={frameBg ? { backgroundColor: frameBg } : undefined}
         className={`rounded-card group relative w-full cursor-pointer overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)] select-none ${aspectClass}`}
       >
-        <img
-          src={portraitImg.src}
-          srcSet={`${portraitImg.srcSm} 640w, ${portraitImg.src} 960w`}
-          sizes="(max-width: 1023px) 92vw, 40vw"
-          alt={portraitImg.alt}
-          width={portraitImg.width}
-          height={portraitImg.height}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding={priority ? 'sync' : 'async'}
-          fetchPriority={priority ? 'high' : 'auto'}
-          style={transformStyle}
-          className="h-full w-full object-cover object-top will-change-transform"
-        />
+        <div style={transformStyle} className="absolute inset-0 will-change-transform">
+          <img
+            src={portraitImg.src}
+            srcSet={portraitImg.srcSm ? `${portraitImg.srcSm} 640w, ${portraitImg.src} ${portraitImg.width}w` : undefined}
+            sizes="(max-width: 1023px) 92vw, 40vw"
+            alt={portraitImg.alt}
+            width={portraitImg.width}
+            height={portraitImg.height}
+            loading={priority ? 'eager' : 'lazy'}
+            decoding={priority ? 'sync' : 'async'}
+            fetchPriority={priority ? 'high' : 'auto'}
+            className="h-full w-full object-cover object-top"
+          />
+        </div>
 
         {/* Subtle corner frame hairline cue */}
         <div

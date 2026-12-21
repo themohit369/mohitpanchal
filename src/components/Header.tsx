@@ -230,7 +230,7 @@ export function Header() {
           <Link
             to="/"
             onClick={handleLogoInteraction}
-            className="inline-flex items-center gap-2.5 text-[var(--ink-primary)] transition-opacity hover:opacity-75"
+            className="relative inline-flex items-center gap-2.5 text-[var(--ink-primary)] transition-opacity hover:opacity-75 after:absolute after:-inset-2.5 after:content-['']"
             aria-label={`${site.name} — Home`}
           >
             {appearance.showLogo && (
@@ -281,6 +281,10 @@ export function Header() {
                         <img
                           src={projects[megaIdx]?.image}
                           alt={projects[megaIdx]?.alt ?? ''}
+                          width={800}
+                          height={600}
+                          loading="lazy"
+                          decoding="async"
                           className="aspect-[4/3] w-full object-cover"
                         />
                         <span className="block p-4">
@@ -329,7 +333,7 @@ export function Header() {
               onClick={toggleInspectMode}
               title="Toggle Inspect mode (Shortcut: G)"
               data-inspect-toggle="true"
-              className={`inline-flex cursor-pointer items-center gap-2 bg-transparent mono-label transition-colors ${
+              className={`relative inline-flex cursor-pointer items-center gap-2 bg-transparent mono-label transition-colors after:absolute after:-inset-y-3 after:-inset-x-1.5 after:content-[''] ${
                 inspectMode
                   ? 'text-[var(--ink-primary)]'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -365,7 +369,7 @@ export function Header() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-overlay"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              className={`rounded-arrow inline-flex h-10 w-11 cursor-pointer items-center justify-center bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-all md:hidden ${
+              className={`rounded-arrow relative inline-flex h-10 w-11 cursor-pointer after:absolute after:-inset-1 after:content-[''] items-center justify-center bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-all md:hidden ${
                 mobileOpen ? 'ring-2 ring-[var(--focus-ring)]' : 'border border-[var(--border-hairline)]'
               }`}
             >
@@ -447,7 +451,7 @@ function ThemeSwitch() {
       onClick={toggle}
       title={dark ? 'Switch to light theme' : 'Switch to black theme'}
       aria-label={dark ? 'Switch to light theme' : 'Switch to black theme'}
-      className="inline-flex cursor-pointer items-center justify-center bg-transparent text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+      className="relative inline-flex cursor-pointer items-center justify-center bg-transparent text-[var(--ink-secondary)] transition-colors after:absolute after:-inset-3.5 after:content-[''] hover:text-[var(--ink-primary)]"
     >
       {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>

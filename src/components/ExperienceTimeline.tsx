@@ -9,12 +9,14 @@ export function ExperienceTimeline({
   heading,
   body,
   ctaLabel,
+  compact = false,
 }: {
   kicker: string;
   metaRight: string;
   heading: string;
   body: string;
   ctaLabel: string;
+  compact?: boolean;
 }) {
   const { experience, site } = useCmsContent();
   const firstId = experience[0]?.id || 'default';
@@ -58,7 +60,7 @@ export function ExperienceTimeline({
   const activeRole = experience.find((r) => r.id === activeId) || experience[0];
 
   return (
-    <section className="border-t border-[var(--border-hairline)] py-[var(--section-py)]">
+    <section className="py-[var(--section-py)]">
       <div className="site-shell">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
           <span className="mono-label text-[var(--ink-primary)]">{kicker}</span>
@@ -68,14 +70,16 @@ export function ExperienceTimeline({
         <div className="site-grid gap-y-12">
           {/* Left Sticky Header + Vertical Year Ruler */}
           <div className="col-span-4 sm:col-span-8 lg:col-span-4">
-            <div className="lg:sticky lg:top-24">
+            <div className={compact ? undefined : "lg:sticky lg:top-24"}>
               <h2
                 className="font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[var(--ink-primary)]"
                 data-spec="experience-heading"
               >
                 {heading}
               </h2>
-              <p className="mt-4 text-[16px] leading-[1.55] text-[var(--ink-secondary)]">{body}</p>
+              {!compact && (
+                <p className="mt-4 text-[16px] leading-[1.55] text-[var(--ink-secondary)]">{body}</p>
+              )}
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {site.resumeHref ? (
@@ -89,6 +93,7 @@ export function ExperienceTimeline({
                     {ctaLabel}
                   </ChamferButton>
                 ) : null}
+                {!compact && (
                 <button
                   type="button"
                   onClick={toggleAll}
@@ -96,10 +101,11 @@ export function ExperienceTimeline({
                 >
                   {allExpanded ? 'Collapse all' : 'Expand all'}
                 </button>
+                )}
               </div>
 
               {/* Dynamic Vertical Year Ruler */}
-              {activeRole && (
+              {!compact && activeRole && (
                 <div
                   className="mt-10 hidden border-l border-[var(--border-hairline)] pl-4 lg:block"
                   aria-label="Career year span ruler"
@@ -136,12 +142,30 @@ export function ExperienceTimeline({
 
           {/* Right Column: Accordion Rows */}
           <div className="col-span-4 sm:col-span-8 lg:col-span-7 lg:col-start-6">
-            <p className="mb-3 mono-label text-[var(--ink-tertiary)]">
-              Select a role to view details
-            </p>
+            {!compact && (
+              <p className="mb-3 mono-label text-[var(--ink-tertiary)]">
+                Select a role to view details
+              </p>
+            )}
             <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
               {experience.map((role) => {
                 const isOpen = Boolean(openIds[role.id]);
+                if (compact) {
+                  return (
+                    <div
+                      key={role.id}
+                      className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4"
+                    >
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <h3 className="font-display text-lg font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
+                          {role.company}
+                        </h3>
+                        <p className="text-[15px] text-[var(--ink-secondary)]">{role.role}</p>
+                      </div>
+                      <span className="mono-label text-[var(--ink-secondary)]">{role.period}</span>
+                    </div>
+                  );
+                }
                 return (
                   <div
                     key={role.id}

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowDown, ArrowUpRight, Plus } from 'lucide-react';
+import React from 'react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { usePortfolioState, useSeoHead } from '../hooks/usePortfolioState';
 import { ChamferButton, EditorialLink } from '../components/ChamferButton';
@@ -10,14 +10,12 @@ import { ExperienceTimeline } from '../components/ExperienceTimeline';
 import { TechStackSection } from '../components/TechStackSection';
 import { TestimonialsCarousel } from '../components/TestimonialsCarousel';
 import { ServicesSection } from '../components/HomeSections';
-import { ToolsStack } from '../components/ToolsStack';
 import { ResponsiveImage } from '../components/ResponsiveImage';
 import CloudBackground from '../components/CloudBackground';
 
 export function HomePage() {
   const { scrollToTarget } = usePortfolioState();
   const { site, about, projects } = useCmsContent();
-  const [aboutExpanded, setAboutExpanded] = useState(false);
 
   const { homeCopy } = site;
 
@@ -198,7 +196,7 @@ export function HomePage() {
       {/* 3. ABOUT TEASER */}
       <section
         id="about-teaser"
-        className="border-t border-[var(--border-hairline)] py-[var(--section-py)]"
+        className="py-[var(--section-py)]"
       >
         <div className="site-shell">
           <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
@@ -213,7 +211,7 @@ export function HomePage() {
           </div>
 
           <div className="site-grid items-start gap-y-10">
-            <div className="col-span-4 sm:col-span-8 lg:col-span-7">
+            <div className="col-span-4 sm:col-span-8 lg:col-span-6">
               <Reveal>
                 <h2
                   className="font-display text-[clamp(2rem,3.8vw,3.4rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[var(--ink-primary)]"
@@ -223,50 +221,11 @@ export function HomePage() {
                 </h2>
               </Reveal>
 
-              <Reveal delay={80}>
-                <p className="mt-6 max-w-2xl text-[17px] leading-[1.6] text-[var(--ink-secondary)]">
+              <Reveal delay={90}>
+                <p className="mt-6 max-w-[62ch] text-[15px] leading-[1.75] text-[var(--ink-secondary)]">
                   {homeCopy.aboutTeaser.body}
                 </p>
               </Reveal>
-
-              {/* Expandable Skills, Tools & Education */}
-              <div className="mt-8 border-y border-[var(--border-hairline)]">
-                <button
-                  type="button"
-                  onClick={() => setAboutExpanded((v) => !v)}
-                  aria-expanded={aboutExpanded}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left"
-                >
-                  <span className="mono-label text-[var(--ink-primary)]">
-                    Skills, tools &amp; education
-                  </span>
-                  <span className="inline-flex h-7 w-7 items-center justify-center border border-[var(--border-hairline)]">
-                    <Plus
-                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                        aboutExpanded ? 'rotate-45' : 'rotate-0'
-                      }`}
-                    />
-                  </span>
-                </button>
-
-                {aboutExpanded && (
-                  <div className="animate-mp-fade space-y-6 pb-6">
-                    <ToolsStack />
-
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                      <div>
-                        <p className="mono-label text-[var(--ink-tertiary)]">Education</p>
-                        <p className="mt-2 font-display text-[17px] font-medium text-[var(--ink-primary)]">
-                          {about.aboutCopy.education.degree}
-                        </p>
-                        <p className="mono-label text-[var(--ink-secondary)]">
-                          {about.aboutCopy.education.period}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <ChamferButton to="/about" variant="primary" size="md" icon="arrow-right">
@@ -308,6 +267,7 @@ export function HomePage() {
         heading={homeCopy.experienceSection.heading}
         body={homeCopy.experienceSection.body}
         ctaLabel={homeCopy.experienceSection.cta}
+        compact
       />
 
       </>

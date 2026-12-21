@@ -56,7 +56,7 @@ export const siteConfig = {
     utcLabel: 'UTC+5:30',
   },
   resumeHref: '/mohit-panchal-resume.pdf',
-  gaTrackingId: '',
+  gaTrackingId: 'G-GQXNW3SC4F',
   ogImage: 'https://mohitpanchal.vercel.app/images/og-image.webp',
   logos: {
     dark: '/images/brand/mohit-dark.svg',
@@ -151,10 +151,10 @@ export const homeCopy = {
     cta: 'More about me',
     imageBg: '',
     image: {
-      src: '/images/mohit-hero.png',
-      srcSm: '/images/mohit-hero-sm.png',
+      src: '/images/mohit-hero.webp',
+      srcSm: '/images/mohit-hero-sm.webp',
       alt: 'Portrait of Mohit Panchal, UI/UX Designer and Product Designer in India',
-      width: 825,
+      width: 780,
       height: 780,
     },
   },

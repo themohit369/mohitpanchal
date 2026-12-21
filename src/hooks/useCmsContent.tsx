@@ -177,9 +177,9 @@ export interface CmsAuditRecord {
 }
 
 export const DEFAULT_APPEARANCE: CmsAppearance = {
-  displayFont: 'Google Sans Flex',
+  displayFont: 'Zodiak',
   displayWeight: 0,
-  bodyFont: 'Google Sans Flex',
+  bodyFont: 'Satoshi',
   monoFont: 'SF Mono',
   monoUppercase: false,
   logoDark: defaultSiteConfig.logos.dark,
@@ -331,6 +331,8 @@ const SYSTEM_FONTS = new Set([
   'apk avionica',
   'dx neuegrid',
   'funnel display',
+  'zodiak',
+  'satoshi',
 ]);
 
 function applyAppearanceToDom(appearance: CmsAppearance) {

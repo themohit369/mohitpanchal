@@ -85,7 +85,7 @@ export function TechStackSection() {
   return (
     <section
       id="tech-stack"
-      className="border-t border-[var(--border-hairline)] py-[var(--section-py)]"
+      className="py-[var(--section-py)]"
     >
       <div className="site-shell">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">

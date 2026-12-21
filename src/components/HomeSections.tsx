@@ -4,7 +4,7 @@ import { servicesData } from '../data/site';
 /* Services — numbered rows, same visual language as the footer link list. */
 export function ServicesSection() {
   return (
-    <section id="services" className="border-t border-[var(--border-hairline)] py-[var(--section-py)]">
+    <section id="services" className="py-[var(--section-py)]">
       <div className="site-shell">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>

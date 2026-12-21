@@ -87,7 +87,7 @@ export function AmbientSound() {
         onClick={toggle}
         aria-label={enabled ? 'Turn ambient sound off' : 'Turn ambient sound on'}
         title={enabled ? 'Ambient sound on — click to mute' : 'Ambient sound off — click to play'}
-        className="inline-flex cursor-pointer items-center justify-center text-[var(--ink-primary)] transition-opacity hover:opacity-70"
+        className="relative inline-flex cursor-pointer items-center justify-center text-[var(--ink-primary)] transition-opacity after:absolute after:-inset-3.5 after:content-[''] hover:opacity-70"
       >
         <AudioLines
           className={`h-3.5 w-3.5 ${playing ? '' : 'opacity-40'}`}

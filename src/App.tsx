@@ -7,8 +7,14 @@ import { SECRET_DASHBOARD_PATH } from './lib/firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { InspectOverlay } from './components/InspectOverlay';
-import { AccessibilityDrawer } from './components/AccessibilityDrawer';
+// Inspect + accessibility drawer load on first open only (keeps ~35KB of
+// source out of the landing bundle; G shortcut lives in the provider).
+const InspectOverlay = lazy(() =>
+  import('./components/InspectOverlay').then((m) => ({ default: m.InspectOverlay })),
+);
+const AccessibilityDrawer = lazy(() =>
+  import('./components/AccessibilityDrawer').then((m) => ({ default: m.AccessibilityDrawer })),
+);
 import { Toast } from './components/Toast';
 import { IntroLoader } from './components/IntroLoader';
 import { HomePage } from './pages/HomePage';
@@ -46,7 +52,7 @@ function PageFallback() {
 function AppShell() {
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
-  const { scrollToTarget } = usePortfolioState();
+  const { scrollToTarget, inspectMode, a11yOpen } = usePortfolioState();
   const { site } = useCmsContent();
 
   // Dynamic Google Analytics injection
@@ -179,8 +185,10 @@ function AppShell() {
         </motion.div>
       </main>
       {!isDashboard && <Footer />}
-      <InspectOverlay />
-      <AccessibilityDrawer />
+      <Suspense fallback={null}>
+        {inspectMode && <InspectOverlay />}
+        {a11yOpen && <AccessibilityDrawer />}
+      </Suspense>
       <Toast />
     </div>
   );

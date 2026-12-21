@@ -46,9 +46,9 @@ export function CaseStudyPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center border border-[var(--border-hairline)] bg-[var(--accent)] text-[var(--accent-fg)]">
             <Lock className="h-6 w-6" />
           </div>
-          <h2 className="mt-4 font-display text-2xl font-medium tracking-tight text-[var(--ink-primary)]">
+          <h1 className="mt-4 font-display text-2xl font-medium tracking-tight text-[var(--ink-primary)]">
             Password Protected Case Study
-          </h2>
+          </h1>
           <p className="mt-2 text-[14.5px] leading-[1.5] text-[var(--ink-secondary)]">
             "{study.title}" is confidential and protected by Mohit Panchal. Please enter the passcode to access.
           </p>
@@ -68,8 +68,15 @@ export function CaseStudyPage() {
             className="mt-6 space-y-4 text-left"
           >
             <div>
+              <label htmlFor="case-study-passcode" className="sr-only">
+                Passcode
+              </label>
               <input
+                id="case-study-passcode"
                 type="password"
+                autoComplete="current-password"
+                aria-invalid={passError || undefined}
+                aria-describedby={passError ? 'case-study-passcode-error' : undefined}
                 autoFocus
                 value={passInput}
                 onChange={(e) => {
@@ -84,7 +91,7 @@ export function CaseStudyPage() {
                 }`}
               />
               {passError && (
-                <p className="mt-2 text-[12.5px] text-[var(--redline)]">
+                <p id="case-study-passcode-error" role="alert" className="mt-2 text-[12.5px] text-[var(--redline)]">
                   Incorrect passcode. Please verify or contact Mohit for access.
                 </p>
               )}

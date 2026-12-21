@@ -57,7 +57,7 @@ export function Footer() {
               type="button"
               onClick={() => copyText(site.email, `Copied ${site.email}`)}
               title="Click to copy email address"
-              className="group flex cursor-pointer items-center gap-2.5 text-left"
+              className="group relative flex cursor-pointer items-center gap-2.5 text-left after:absolute after:-inset-y-3 after:-inset-x-2 after:content-['']"
             >
               <Mail className="h-4 w-4 shrink-0 text-[var(--ink-tertiary)] transition-colors group-hover:text-[var(--ink-primary)]" />
               <span className="font-mono-tabular text-[13px] text-[var(--ink-primary)]">{site.email}</span>
@@ -103,7 +103,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={() => scrollToTarget(0)}
-                  className="ml-auto inline-flex cursor-pointer items-center gap-1.5 mono-label text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
+                  className="relative ml-auto inline-flex cursor-pointer items-center gap-1.5 mono-label after:absolute after:-inset-y-3.5 after:-inset-x-2 after:content-[''] text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
                 >
                   <span>Back to top</span>
                   <ArrowUp className="h-3.5 w-3.5" />
@@ -177,7 +177,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Metadata & Controls Bar */}
-        <div className="mt-14 flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mono-label text-[var(--ink-secondary)]">
             <span className="select-none">
               {`© ${new Date().getFullYear()} ${site.name}`}
@@ -194,13 +194,13 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link
               to="/legal-notice"
-              className="editorial-link cursor-pointer mono-label text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
+              className="relative inline-flex cursor-pointer items-center mono-label transition-colors text-[var(--footer-link-color,var(--ink-secondary))] before:absolute before:-inset-y-3.5 before:-inset-x-1.5 before:content-[''] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
             >
               Legal Notice
             </Link>
             <Link
               to="/privacy-policy"
-              className="editorial-link cursor-pointer mono-label text-[var(--footer-link-color,var(--ink-secondary))] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
+              className="relative inline-flex cursor-pointer items-center mono-label transition-colors text-[var(--footer-link-color,var(--ink-secondary))] before:absolute before:-inset-y-3.5 before:-inset-x-1.5 before:content-[''] hover:text-[var(--footer-link-hover,var(--ink-primary))]"
             >
               Privacy Policy
             </Link>
@@ -210,12 +210,16 @@ export function Footer() {
               onClick={() => setA11yOpen(true)}
               aria-label="Accessibility"
               title="Accessibility"
-              className="inline-flex cursor-pointer items-center transition-opacity hover:opacity-70"
+              className="relative inline-flex cursor-pointer items-center leading-none transition-opacity after:absolute after:-inset-3.5 after:content-[''] hover:opacity-70"
             >
               <img
                 src="/images/accessibility.png"
                 alt=""
-                className="a11y-icon h-3.5 w-3.5"
+                width={14}
+                height={14}
+                loading="lazy"
+                decoding="async"
+                className="a11y-icon block h-3.5 w-3.5"
               />
             </button>
           </div>

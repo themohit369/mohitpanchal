@@ -16,7 +16,7 @@ export function TestimonialsCarousel() {
   const next = () => setActiveIdx((i) => (i + 1) % testimonials.length);
 
   return (
-    <section className="border-t border-[var(--border-hairline)] py-[var(--section-py)]">
+    <section className="py-[var(--section-py)]">
       <div className="site-shell">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
           <span className="mono-label text-[var(--ink-primary)]">
@@ -98,6 +98,7 @@ export function TestimonialsCarousel() {
                             width={48}
                             height={48}
                             loading="lazy"
+                            decoding="async"
                             className="h-12 w-12 shrink-0 rounded-lg border border-[var(--border-hairline)] object-cover"
                           />
                           <div>

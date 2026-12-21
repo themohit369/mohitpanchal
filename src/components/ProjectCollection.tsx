@@ -14,7 +14,6 @@ interface ProjectCollectionProps {
   activeGroupFilter?: ProjectGroup['id'] | 'all';
 }
 
-const HOME_INITIAL_LIMIT = 4;
 
 export function ProjectCollection({
   items,
@@ -44,6 +43,84 @@ export function ProjectCollection({
     }
     return map;
   });
+
+
+  // Home scroll rows: vertical wheel first scrolls the row sideways
+  // until it reaches its end/start, then releases to page scroll.
+  // When the row hits a boundary, leftover wheel momentum in the same
+  // direction is swallowed briefly so the page does not jump; a fresh
+  // scroll after a pause (or after the cap) releases to the page.
+  const attachRowWheel = (el: HTMLDivElement | null) => {
+    if (!el || (el as any).__wheelHijack) return;
+    (el as any).__wheelHijack = true;
+    const st = {
+      target: el.scrollLeft,
+      raf: 0,
+      swallowDir: 0,
+      lastEvent: 0,
+      lastAbs: 0,
+    };
+    const animate = () => {
+      const diff = st.target - el.scrollLeft;
+      if (Math.abs(diff) < 0.5) {
+        el.scrollLeft = st.target;
+        st.raf = 0;
+        return;
+      }
+      el.scrollLeft += diff * 0.14;
+      st.raf = requestAnimationFrame(animate);
+    };
+    el.addEventListener(
+      'wheel',
+      (e: WheelEvent) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // native horizontal
+        const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * el.clientWidth : e.deltaY;
+        if (!delta) return;
+        const max = el.scrollWidth - el.clientWidth;
+        if (max <= 0) return;
+        const dir = delta > 0 ? 1 : -1;
+        const now = performance.now();
+
+        // Swallow leftover momentum after a boundary hit: same direction,
+        // events still arriving in a tight stream, within the cap.
+        if (st.swallowDir === dir) {
+          const gap = now - st.lastEvent;
+          // Momentum decays; a sudden delta increase is a fresh gesture.
+          const decaying = Math.abs(delta) <= st.lastAbs * 1.35 + 2;
+          if (gap < 250 && decaying) {
+            e.preventDefault();
+            e.stopPropagation();
+            st.lastEvent = now;
+            st.lastAbs = Math.abs(delta);
+            return;
+          }
+          st.swallowDir = 0; // pause or fresh flick: release to page
+        } else if (st.swallowDir !== 0) {
+          st.swallowDir = 0; // direction reversed
+        }
+
+        if (!st.raf) st.target = el.scrollLeft; // sync after native scroll/drag
+        const atStart = st.target <= 0;
+        const atEnd = st.target >= max - 1;
+        if ((delta > 0 && atEnd) || (delta < 0 && atStart)) return; // release to page
+
+        e.preventDefault();
+        e.stopPropagation();
+        const next = st.target + delta * 0.55;
+        const clamped = Math.max(0, Math.min(max, next));
+        // Crossing into the boundary: discard the excess delta and arm
+        // the momentum swallow so the tail of this gesture is eaten.
+        if (clamped !== next) {
+          st.swallowDir = dir;
+          st.lastEvent = now;
+          st.lastAbs = Math.abs(delta);
+        }
+        st.target = clamped;
+        if (!st.raf) st.raf = requestAnimationFrame(animate);
+      },
+      { passive: false, capture: true },
+    );
+  };
 
   const isItemLocked = (item: ProjectItem) => {
     return Boolean(item.password && item.password.trim().length > 0 && !unlockedIds[item.id]);
@@ -189,7 +266,8 @@ export function ProjectCollection({
 
   return (
     <div className="relative">
-      {/* Toolbar: Grid / List Toggle */}
+      {/* Toolbar: Grid / List Toggle (work page only; home uses scroll rows) */}
+      {variant === 'work' && (
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
         <p className="mono-label text-[var(--ink-secondary)]">
           {items.length} projects · {viewMode === 'list' ? 'Editorial List' : 'Visual Grid'}
@@ -228,15 +306,16 @@ export function ProjectCollection({
           </button>
         </div>
       </div>
+      )}
 
       {/* Groups */}
-      <div className="space-y-16">
+      <div className={variant === 'home' ? 'space-y-12' : 'space-y-16'}>
         {visibleGroups.map((group) => {
           const groupItems = items.filter((item) => item.group === group.id);
           if (groupItems.length === 0) return null;
 
-          const shouldCap = variant === 'home' && groupItems.length > HOME_INITIAL_LIMIT;
-          const visibleItems = shouldCap ? groupItems.slice(0, HOME_INITIAL_LIMIT) : groupItems;
+          // Home: all items in one horizontal scroll row. Work: full grid/list.
+          const visibleItems = groupItems;
 
           const title = variant === 'home' ? group.homeTitle : group.workTitle;
           const range = variant === 'home' ? group.homeRange : group.workRange;
@@ -263,7 +342,7 @@ export function ProjectCollection({
               </div>
 
               {/* LIST VIEW — Pascal .proj__row style with cursor-following desktop preview */}
-              {viewMode === 'list' ? (
+              {variant === 'work' && viewMode === 'list' ? (
                 <div className="divide-y divide-[var(--border-hairline)] border-b border-[var(--border-hairline)]">
                   {visibleItems.map((item) => {
                     const isLocked = isItemLocked(item);
@@ -281,6 +360,7 @@ export function ProjectCollection({
                               width={item.width}
                               height={item.height}
                               loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-cover"
                             />
                           </div>
@@ -341,8 +421,15 @@ export function ProjectCollection({
                   })}
                 </div>
               ) : (
-                /* GRID VIEW — editorial cards */
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2">
+                /* GRID VIEW (work) / horizontal scroll row (home) — editorial cards */
+                <div
+                  ref={variant === 'home' ? attachRowWheel : undefined}
+                  className={
+                    variant === 'home'
+                      ? 'flex gap-6 overflow-x-auto pb-2 pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+                      : 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2'
+                  }
+                >
                   {visibleItems.map((item) => {
                     const isLocked = isItemLocked(item);
                     const cardInner = (
@@ -370,11 +457,7 @@ export function ProjectCollection({
                               alt={item.alt}
                               width={item.width}
                               height={item.height}
-                              imgClassName={
-                                wcag.reducedMotion
-                                  ? 'object-cover'
-                                  : 'object-cover transition-transform duration-300 group-hover/card:scale-[1.03]'
-                              }
+                              imgClassName={wcag.reducedMotion ? 'object-cover' : 'object-cover transition-transform duration-300 group-hover/card:scale-[1.03]'}
                             />
                           </div>
                         </div>
@@ -409,7 +492,11 @@ export function ProjectCollection({
                         key={item.id}
                         type="button"
                         onClick={(e) => handleItemClick(item, e)}
-                        className="block h-full w-full cursor-pointer text-left"
+                        className={
+                          variant === 'home'
+                            ? 'block h-auto w-[82vw] max-w-[420px] shrink-0 cursor-pointer text-left sm:w-[420px]'
+                            : 'block h-full w-full cursor-pointer text-left'
+                        }
                       >
                         {cardInner}
                       </button>
@@ -439,6 +526,7 @@ export function ProjectCollection({
               alt=""
               width={hoveredItem.width}
               height={hoveredItem.height}
+              decoding="async"
               className="aspect-[16/11] w-full object-cover"
             />
             <div className="mt-1.5 flex items-center justify-between px-1 mono-label text-[11px] text-[var(--ink-secondary)]">
@@ -571,11 +659,15 @@ export function ProjectCollection({
 
             <form onSubmit={handleUnlockSubmit} className="mt-5 space-y-4">
               <div>
-                <label className="block mono-label text-[var(--ink-primary)] mb-1.5">
+                <label htmlFor="project-passphrase" className="block mono-label text-[var(--ink-primary)] mb-1.5">
                   Access Passphrase
                 </label>
                 <input
+                  id="project-passphrase"
                   type="password"
+                  autoComplete="current-password"
+                  aria-invalid={passError || undefined}
+                  aria-describedby={passError ? 'project-passphrase-error' : undefined}
                   autoFocus
                   value={passInput}
                   onChange={(e) => {
@@ -590,7 +682,7 @@ export function ProjectCollection({
                   }`}
                 />
                 {passError && (
-                  <p className="mt-2 text-[12.5px] text-[var(--redline)]">
+                  <p id="project-passphrase-error" role="alert" className="mt-2 text-[12.5px] text-[var(--redline)]">
                     Incorrect password. Please try again or contact Mohit for access.
                   </p>
                 )}

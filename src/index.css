@@ -47,7 +47,15 @@
   font-display: swap;
 }
 
-/* Apple fonts (official DMGs), Latin subset woff2. Dashboard options. */
+
+/* Zodiak (serif display) + Satoshi (sans body) — Fontshare, free license,
+   not on Google Fonts. Local woff2 in public/fonts. */
+@font-face { font-family: 'Zodiak'; src: url('/fonts/Zodiak-Light.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Zodiak'; src: url('/fonts/Zodiak-Regular.woff2') format('woff2'); font-weight: 400 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Zodiak'; src: url('/fonts/Zodiak-Bold.woff2') format('woff2'); font-weight: 600 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 
 /* ============================================================================
    DESIGN TOKENS — Vercel Geist design system (light)
@@ -116,15 +124,15 @@
   /* Geist shadows — hairline border does most of the work */
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
 
-  /* Typography: Google Sans Flex (variable) + SF Mono */
-  --font-display: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
-  --font-sans: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
+  /* Typography: Zodiak serif (display) + Satoshi (sans), Fontshare */
+  --font-display: "Zodiak", Georgia, serif;
+  --font-sans: "Satoshi", system-ui, -apple-system, sans-serif;
   --font-mono: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace;
 
   /* Spacing & Layout */
   --pad: clamp(16px, 4.5vw, 56px);
   --content-max: 1680px;
-  --section-py: clamp(56px, 7vw, 112px);
+  --section-py: clamp(80px, 10vw, 160px);
 
   --rounded-card: polygon(
     14px 0, calc(100% - 6px) 0, 100% 6px,
@@ -251,7 +259,6 @@ html[data-text-scale="xlarge"] {
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     font-family: var(--font-sans);
-    font-variation-settings: "opsz" 16, "wdth" 100, "wght" 360;
     font-size: 17px;
     line-height: 1.5;
     margin: 0;
@@ -263,7 +270,6 @@ html[data-text-scale="xlarge"] {
 /* Typography helpers */
 .font-display {
   font-family: var(--font-display);
-  font-variation-settings: "opsz" 72, "wdth" 104, "wght" 500;
 }
 
 /* Dashboard heading-weight override (Tab 01, Heading Weight): only active
@@ -272,7 +278,6 @@ html[data-text-scale="xlarge"] {
    (Google Sans Flex) actually change weight instead of staying at 500. */
 html[data-display-weight] .font-display {
   font-weight: var(--font-display-weight) !important;
-  font-variation-settings: "opsz" 72, "wdth" 104, "wght" var(--font-display-weight) !important;
 }
 
 .font-mono-tabular {

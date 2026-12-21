@@ -28,6 +28,21 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      // Vendor chunks cache across deploys: an app-code change no longer
+      // busts the React/Firebase/Framer download for returning visitors.
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('firebase') || id.includes('@firebase')) return 'vendor-firebase';
+            if (id.includes('framer-motion') || id.includes('motion-dom') || id.includes('motion-utils')) return 'vendor-motion';
+            if (id.includes('react') || id.includes('scheduler')) return 'vendor-react';
+            return undefined;
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
