@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { CmsProvider, useCmsContent } from './hooks/useCmsContent';
@@ -16,11 +16,16 @@ const AccessibilityDrawer = lazy(() =>
   import('./components/AccessibilityDrawer').then((m) => ({ default: m.AccessibilityDrawer })),
 );
 import { Toast } from './components/Toast';
+// Three.js background loads as its own lazy chunk so the landing bundle
+// does not carry the 3D engine up front.
+const ThreeBackground = lazy(() =>
+  import('./components/ThreeBackground').then((m) => ({ default: m.ThreeBackground })),
+);
 import { IntroLoader } from './components/IntroLoader';
 import { HomePage } from './pages/HomePage';
 // Route-split: everything except the landing page loads on demand, so the
 // first load ships a much smaller bundle (the Vault dashboard, with Firebase
-// + the full Google Fonts list, is the heaviest chunk and only loads at /vault-369).
+// is the heaviest chunk and only loads at /vault-369).
 const WorkPage = lazy(() => import('./pages/WorkPage').then((m) => ({ default: m.WorkPage })));
 const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
@@ -54,6 +59,15 @@ function AppShell() {
   const navigate = useNavigate();
   const { scrollToTarget, inspectMode, a11yOpen } = usePortfolioState();
   const { site } = useCmsContent();
+  // First paint / refresh: no route blur-fade replay (that + hero replay
+  // felt like the page refreshed twice). Route transitions still run on
+  // actual navigation. Mark visited after child effects have read it.
+  const firstMount = useRef(true);
+  const isFirstMount = firstMount.current;
+  useEffect(() => {
+    firstMount.current = false;
+    sessionStorage.setItem('mp-visited', '1');
+  }, []);
 
   // Dynamic Google Analytics injection
   useEffect(() => {
@@ -159,14 +173,19 @@ function AppShell() {
 
   return (
     <div className="editorial-canvas flex min-h-screen flex-col">
+      {!isDashboard && (
+        <Suspense fallback={null}>
+          <ThreeBackground />
+        </Suspense>
+      )}
       {!isDashboard && <IntroLoader />}
       {!isDashboard && <Header />}
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <motion.div
           key={pathname}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          initial={isFirstMount ? false : { opacity: 0, y: 14, filter: 'blur(6px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
         >
         <Suspense fallback={<PageFallback />}>
           <Routes>

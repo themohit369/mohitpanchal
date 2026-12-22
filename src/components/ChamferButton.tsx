@@ -123,6 +123,16 @@ export function ChamferButton({
   dataSpec,
 }: ChamferButtonProps) {
   const showArrowChip = icon !== 'none'; // glyph sits inside the same button block
+  // Reserve a stable width so a late font swap cannot grow/shrink the
+  // button on refresh (hero buttons visibly jumped). Estimate from the
+  // label length at the button's font size + padding + glyph; the real
+  // text can still expand the button if it is genuinely wider.
+  const labelText = typeof children === 'string' ? children : '';
+  const charWidth = size === 'sm' ? 6.9 : 7.45;
+  const chromeWidth = (size === 'sm' ? 24 : size === 'md' ? 32 : 40) + (showArrowChip ? 22 : 0);
+  const reservedMinWidth = labelText
+    ? Math.ceil(labelText.length * charWidth + chromeWidth)
+    : undefined;
 
   /* One single block: label + glyph together on one rounded surface.
      Geist colors: primary = black fill + white text; secondary = white + hairline.
@@ -140,9 +150,10 @@ export function ChamferButton({
 
   const inner = (
     <span
-      className={`rounded-btn inline-flex items-center justify-center gap-2 font-sans font-medium tracking-normal transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${SIZE_CLASSES[size]} ${bodySurface}`}
+      style={reservedMinWidth ? { minWidth: reservedMinWidth } : undefined}
+      className={`rounded-btn inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans font-medium tracking-normal transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${SIZE_CLASSES[size]} ${bodySurface}`}
     >
-      <span>{children}</span>
+      <span className="whitespace-nowrap">{children}</span>
       {showArrowChip && (
         <span className="inline-flex items-center justify-center overflow-hidden" aria-hidden="true">
           <ActionGlyph kind={icon} />

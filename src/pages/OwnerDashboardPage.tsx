@@ -2096,6 +2096,7 @@ export function OwnerDashboardPage() {
                     <FontPicker
                       value={draftAppearance.displayFont}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, displayFont: v }))}
+                      options={['APK Avionica', 'Dx Neuegrid', 'Funnel Display', 'Zodiak', 'Google Sans Flex']}
                       placeholder="Google Sans Flex"
                     />
                   </div>
@@ -2172,6 +2173,7 @@ export function OwnerDashboardPage() {
                     <FontPicker
                       value={draftAppearance.bodyFont}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, bodyFont: v }))}
+                      options={['Google Sans Flex', 'Satoshi']}
                       placeholder="Google Sans Flex"
                     />
                   </div>
@@ -2203,6 +2205,7 @@ export function OwnerDashboardPage() {
                     <FontPicker
                       value={draftAppearance.monoFont}
                       onChange={(v) => setDraftAppearance((p) => ({ ...p, monoFont: v }))}
+                      options={['Geist Mono', 'SF Mono']}
                       placeholder="SF Mono"
                     />
                   </div>

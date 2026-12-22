@@ -3,7 +3,7 @@ import { useSeoHead } from '../hooks/usePortfolioState';
 
 // Privacy Policy — what this website actually does with visitor data.
 // Written plainly and honestly for this site: it is hosted on Vercel,
-// uses Google Analytics and Google Fonts, and keeps a small content cache
+// uses Google Analytics, hosts its fonts locally, and keeps a small content cache
 // in the browser. There are no accounts, no forms and no newsletter.
 // Layout follows the website's own page layout (same as Laws of UX):
 // top meta row, big display heading, then each section in the site's
@@ -97,9 +97,9 @@ const SECTIONS: { num: string; title: string; body: React.ReactNode }[] = [
     title: 'Fonts',
     body: (
       <p>
-        The fonts on this site are loaded from Google Fonts. When a page loads, your browser
-        requests the font files from Google&apos;s servers, which see your IP address and
-        browser details. No other data is sent with that request.
+        The fonts on this site are hosted on the site itself. Your browser loads them from
+        the same server as the page, so no font request is sent to Google or any other
+        third party.
       </p>
     ),
   },

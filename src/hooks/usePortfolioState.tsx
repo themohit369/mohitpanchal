@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { siteConfig } from '../data/site';
+import { gsap, ScrollTrigger } from '../lib/motion';
 
 export type TextScale = 'default' | 'large' | 'xlarge';
 export type WorkViewMode = 'grid' | 'list';
@@ -254,15 +255,17 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     });
     lenisRef.current = lenis;
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
+    // GSAP + Lenis integration: Lenis scroll updates ScrollTrigger, and
+    // GSAP's ticker drives Lenis so reveals stay in sync with smooth scroll.
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    rafId = window.requestAnimationFrame(raf);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
     };

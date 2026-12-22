@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { usePortfolioState, useSeoHead } from '../hooks/usePortfolioState';
@@ -18,6 +18,10 @@ export function HomePage() {
   const { site, about, projects } = useCmsContent();
 
   const { homeCopy } = site;
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const setMarqueeRate = (rate: number) => {
+    marqueeRef.current?.getAnimations().forEach((a) => { a.playbackRate = rate; });
+  };
 
   useSeoHead({
     title: site.seoHome.title,
@@ -62,7 +66,7 @@ export function HomePage() {
 
               <Reveal delay={120}>
                 <p
-                  className="mt-7 max-w-2xl text-[clamp(1.05rem,1.45vw,1.22rem)] leading-[1.52] text-[var(--ink-secondary)]"
+                  className="mt-7 min-h-[calc(4*1.52em)] max-w-2xl text-[clamp(1.05rem,1.45vw,1.22rem)] leading-[1.52] text-[var(--ink-secondary)]"
                   data-spec="hero-lead"
                 >
                   {homeCopy.heroLead}
@@ -70,7 +74,7 @@ export function HomePage() {
               </Reveal>
 
               <Reveal delay={180}>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="mt-8 flex min-h-12 flex-wrap items-center gap-3">
                   <ChamferButton
                     href={site.mailtoCta}
                     variant="primary"
@@ -153,6 +157,17 @@ export function HomePage() {
 
         </div>
       </section>
+
+      {/* Marquee strip of project images */}
+      <div className="md-marquee" aria-hidden="true" onMouseEnter={() => setMarqueeRate(0.33)} onMouseLeave={() => setMarqueeRate(1)}>
+        <div ref={marqueeRef} className="md-marquee-track">
+          {[...homeProjects, ...homeProjects].map((p, i) => (
+            <div key={`${p.id}-${i}`} className="md-marquee-item w-[240px] shrink-0 overflow-hidden rounded-2xl sm:w-[352px]">
+              <img src={p.imageSm} alt="" width={p.width} height={p.height} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover" />
+            </div>
+          ))}
+        </div>
+      </div>
 
       </>
     ),
@@ -267,7 +282,6 @@ export function HomePage() {
         heading={homeCopy.experienceSection.heading}
         body={homeCopy.experienceSection.body}
         ctaLabel={homeCopy.experienceSection.cta}
-        compact
       />
 
       </>

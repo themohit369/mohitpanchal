@@ -318,39 +318,34 @@ function stripUndefined<T>(value: T): T {
   return value;
 }
 
-const SYSTEM_FONTS = new Set([
-  'sf mono',
-  'system-ui',
-  'sans-serif',
-  'monospace',
-  'ui-monospace',
-  'georgia',
-  'times new roman',
-  // Locally hosted custom fonts (have an @font-face rule in index.css) —
-  // never request these from Google Fonts.
-  'apk avionica',
-  'dx neuegrid',
-  'funnel display',
-  'zodiak',
-  'satoshi',
-]);
+// Only locally hosted fonts exist now (Google Fonts removed 2026-12-23).
+// Any stored name outside these lists maps to the local default, so an old
+// dashboard value can never trigger an external font request.
+export const DISPLAY_FONTS = ['APK Avionica', 'Dx Neuegrid', 'Funnel Display', 'Zodiak', 'Google Sans Flex'];
+export const BODY_FONTS = ['Google Sans Flex', 'Satoshi'];
+export const MONO_FONTS = ['Geist Mono', 'SF Mono'];
+
+function normalizeFont(value: string, allowed: string[], fallback: string, emptyFallback?: string): string {
+  const clean = (value || '').trim();
+  if (!clean) return emptyFallback || fallback;
+  const hit = allowed.find((f) => f.toLowerCase() === clean.toLowerCase());
+  return hit || fallback;
+}
 
 function applyAppearanceToDom(appearance: CmsAppearance) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
 
-  const formatStack = (font: string, fallback: string) => {
-    const clean = font.trim() || 'Google Sans Flex';
-    return `"${clean}", ${fallback}`;
-  };
-
-  root.style.setProperty('--font-display', formatStack(appearance.displayFont, '"Google Sans", system-ui, sans-serif'));
-  root.style.setProperty('--font-sans', formatStack(appearance.bodyFont, '"Google Sans", system-ui, sans-serif'));
+  const displayFont = normalizeFont(appearance.displayFont, DISPLAY_FONTS, 'Google Sans Flex');
+  const bodyFont = normalizeFont(appearance.bodyFont, BODY_FONTS, 'Google Sans Flex');
+  const monoFont = normalizeFont(appearance.monoFont, MONO_FONTS, 'SF Mono');
+  root.style.setProperty('--font-display', `"${displayFont}", system-ui, sans-serif`);
+  root.style.setProperty('--font-sans', `"${bodyFont}", system-ui, sans-serif`);
   root.style.setProperty(
     '--font-mono',
-    appearance.monoFont.trim().toLowerCase() === 'sf mono'
+    monoFont === 'SF Mono'
       ? '"SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace'
-      : `"${appearance.monoFont.trim()}", "SF Mono", ui-monospace, monospace`
+      : '"Geist Mono", "SF Mono", ui-monospace, monospace'
   );
 
   // Mono labels in capitals when the dashboard toggle is on.
@@ -421,34 +416,6 @@ function applyAppearanceToDom(appearance: CmsAppearance) {
   root.style.setProperty('--cloud-c3', hex(cb.color3, '#AED9E8'));
   root.style.setProperty('--cloud-opacity', String(Math.max(0, Math.min(100, cb.opacity)) / 100));
   root.style.setProperty('--cloud-grain-opacity', String(Math.max(0, Math.min(100, cb.grainOpacity)) / 100));
-
-  // Inject Google Fonts stylesheet for custom or preset families
-  const familiesToLoad = [appearance.displayFont, appearance.bodyFont, appearance.monoFont]
-    .map((f) => f.trim())
-    .filter((f) => f.length > 0 && !SYSTEM_FONTS.has(f.toLowerCase()));
-
-  const uniqueFamilies = Array.from(new Set(familiesToLoad));
-  let fontLink = document.getElementById('cms-dynamic-fonts') as HTMLLinkElement | null;
-  if (uniqueFamilies.length > 0) {
-    const queryStr = uniqueFamilies
-      .map((name) => {
-        if (name.toLowerCase() === 'google sans flex') {
-          return 'family=Google+Sans+Flex:opsz,wdth,wght@6..144,25..151,100..900';
-        }
-        return `family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@300;400;500;600;700;800;900`;
-      })
-      .join('&');
-    const href = `https://fonts.googleapis.com/css2?${queryStr}&display=swap`;
-    if (!fontLink) {
-      fontLink = document.createElement('link');
-      fontLink.id = 'cms-dynamic-fonts';
-      fontLink.rel = 'stylesheet';
-      document.head.appendChild(fontLink);
-    }
-    if (fontLink.href !== href) {
-      fontLink.href = href;
-    }
-  }
 
   // Override the light background & mint accent dynamically
   let themeStyle = document.getElementById('cms-dynamic-palette') as HTMLStyleElement | null;
@@ -590,13 +557,17 @@ const CmsContext = createContext<CmsContextValue | null>(null);
 // loader and no old-data flash. The background Firestore fetch still runs
 // and corrects the cache whenever the server has newer data.
 // Cache is only a first-paint shortcut; Firestore stays the source of truth.
-const CMS_CACHE_KEY = 'mohitpanchal-cms-cache-v1';
+const CMS_CACHE_KEY = 'mohitpanchal-cms-cache-v2';
+const CMS_CACHE_KEY_OLD = 'mohitpanchal-cms-cache-v1';
 
 type CmsCache = Partial<Record<CmsSectionId, Record<string, unknown>>>;
 
 function readCmsCache(): CmsCache {
   try {
     if (typeof window === 'undefined') return {};
+    // Cache clear (2026-12-23 font cleanup): drop the v1 cache that could
+    // carry old Google-font names; v2 starts clean.
+    try { window.localStorage.removeItem(CMS_CACHE_KEY_OLD); } catch { /* ignore */ }
     const raw = window.localStorage.getItem(CMS_CACHE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as CmsCache;
@@ -631,12 +602,21 @@ function removeCmsCacheSection(sectionId: CmsSectionId) {
 
 // Map a raw Firestore doc (or a cached copy of one) to the appearance state.
 // Same mapping the Firestore fetch uses, so first paint and fetch agree.
+function withWordCampRole(roles: ExperienceRole[]): ExperienceRole[] {
+  if (roles.some((role) => role.id === 'wordcamp-rajasthan')) return roles;
+  const wordCamp = defaultExperienceData.find((role) => role.id === 'wordcamp-rajasthan');
+  if (!wordCamp) return roles;
+  const independentIndex = roles.findIndex((role) => role.id === 'independent');
+  if (independentIndex === -1) return [wordCamp, ...roles];
+  return [...roles.slice(0, independentIndex + 1), wordCamp, ...roles.slice(independentIndex + 1)];
+}
+
 function appearanceFromData(data: Record<string, unknown>): CmsAppearance {
   return {
-    displayFont: String(data.displayFont || DEFAULT_APPEARANCE.displayFont),
+    displayFont: normalizeFont(String(data.displayFont || ''), DISPLAY_FONTS, 'Google Sans Flex', DEFAULT_APPEARANCE.displayFont),
     displayWeight: Number(data.displayWeight) || 0,
-    bodyFont: String(data.bodyFont || DEFAULT_APPEARANCE.bodyFont),
-    monoFont: String(data.monoFont || DEFAULT_APPEARANCE.monoFont),
+    bodyFont: normalizeFont(String(data.bodyFont || ''), BODY_FONTS, 'Google Sans Flex', DEFAULT_APPEARANCE.bodyFont),
+    monoFont: normalizeFont(String(data.monoFont || ''), MONO_FONTS, DEFAULT_APPEARANCE.monoFont),
     monoUppercase: data.monoUppercase === undefined ? false : Boolean(data.monoUppercase),
     logoDark: String(data.logoDark || DEFAULT_APPEARANCE.logoDark),
     showLogo: data.showLogo === undefined ? true : Boolean(data.showLogo),
@@ -762,7 +742,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   );
   const [experience, setExperience] = useState<ExperienceRole[]>(() => {
     const roles = cachedSections.experience?.roles;
-    return Array.isArray(roles) ? (roles as ExperienceRole[]) : defaultExperienceData;
+    return Array.isArray(roles) ? withWordCampRole(roles as ExperienceRole[]) : defaultExperienceData;
   });
   const [projectGroups, setProjectGroups] = useState<ProjectGroup[]>(() => {
     const groups = cachedSections.projects?.groups;
@@ -865,13 +845,22 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
             // Keep this browser's first-paint cache fresh for the next visit.
             writeCmsCacheSection(sectionId, data);
             if (sectionId === 'appearance') {
-              setAppearance(appearanceFromData(data));
+              // Same data as the first-paint cache: keep the existing
+              // object so React does not re-render / re-apply fonts and
+              // hero text cannot re-measure on refresh.
+              const next = appearanceFromData(data);
+              setAppearance((prev) =>
+                JSON.stringify(prev) === JSON.stringify(next) ? prev : next
+              );
             } else if (sectionId === 'site') {
-              setSite(siteFromData(data));
+              const next = siteFromData(data);
+              setSite((prev) =>
+                JSON.stringify(prev) === JSON.stringify(next) ? prev : next
+              );
             } else if (sectionId === 'about') {
               setAbout(aboutFromData(data));
             } else if (sectionId === 'experience' && Array.isArray(data.roles)) {
-              setExperience(data.roles as ExperienceRole[]);
+              setExperience(withWordCampRole(data.roles as ExperienceRole[]));
             } else if (sectionId === 'projects') {
               if (Array.isArray(data.groups)) setProjectGroups(data.groups as ProjectGroup[]);
               if (Array.isArray(data.items)) setProjects(data.items as ProjectItem[]);
@@ -899,7 +888,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Apply appearance changes immediately to DOM CSS variables & dynamic Google Fonts
+  // Apply appearance changes immediately to DOM CSS variables
   useEffect(() => {
     applyAppearanceToDom(appearance);
   }, [appearance]);

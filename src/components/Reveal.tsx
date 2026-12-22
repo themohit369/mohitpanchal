@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { usePortfolioState } from '../hooks/usePortfolioState';
+import { gsap, SMOOTH_EASE } from '../lib/motion';
 
 interface RevealProps {
   children: React.ReactNode;
@@ -9,6 +10,10 @@ interface RevealProps {
   as?: 'div' | 'section' | 'article' | 'header' | 'footer';
 }
 
+/**
+ * GSAP ScrollTrigger reveal: blur-fade + rise, once, smooth expo settle.
+ * Lenis drives ScrollTrigger via gsap.ticker in usePortfolioState.
+ */
 export function Reveal({
   children,
   delay = 0,
@@ -17,51 +22,48 @@ export function Reveal({
   as: Tag = 'div',
 }: RevealProps) {
   const { wcag } = usePortfolioState();
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(wcag.reducedMotion);
+  const ref = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (wcag.reducedMotion) {
-      setVisible(true);
-      return;
-    }
+    if (wcag.reducedMotion) return;
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
-            break;
-          }
-        }
+    if (!el) return;
+    // Refresh / return within the session: above-fold content stays put
+    // (no replay = no "double refresh" feel). Below-fold still reveals.
+    const visited = sessionStorage.getItem('mp-visited') === '1';
+    const inView = el.getBoundingClientRect().top < window.innerHeight;
+    if (visited && inView) return;
+    // First visit: intro loader covers ~1.5s, so hero reveals wait for it
+    // instead of animating unseen behind the loader then appearing again.
+    const introWait =
+      !visited && inView && sessionStorage.getItem('mp-intro-seen') !== '1' ? 1.55 : 0;
+    const tween = gsap.fromTo(
+      el,
+      { opacity: 0, y, filter: 'blur(6px)' },
+      {
+        opacity: 1,
+        y: 0,
+        filter: 'blur(0px)',
+        duration: 0.72,
+        delay: introWait + delay / 1000,
+        ease: SMOOTH_EASE,
+        clearProps: 'filter,willChange',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 92%',
+          once: true,
+        },
       },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
     );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [wcag.reducedMotion]);
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      gsap.set(el, { clearProps: 'opacity,transform,filter' });
+    };
+  }, [wcag.reducedMotion, delay, y]);
 
   return (
-    <Tag
-      ref={ref as never}
-      className={className}
-      style={
-        wcag.reducedMotion
-          ? undefined
-          : {
-              opacity: visible ? 1 : 0,
-              transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${y}px, 0)`,
-              transition: `opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 380ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
-            }
-      }
-    >
+    <Tag ref={ref as never} className={className}>
       {children}
     </Tag>
   );
@@ -75,6 +77,7 @@ interface RevealLinesProps {
   dataSpec?: string;
 }
 
+/** GSAP hero headline timeline: masked lines rise with stagger. */
 export function RevealLines({
   lines,
   className = '',
@@ -83,25 +86,41 @@ export function RevealLines({
   dataSpec,
 }: RevealLinesProps) {
   const { wcag } = usePortfolioState();
-  const [mounted, setMounted] = useState(wcag.reducedMotion);
+  const ref = useRef<HTMLElement | null>(null);
   const [settled, setSettled] = useState(wcag.reducedMotion);
 
   useEffect(() => {
     if (wcag.reducedMotion) {
-      setMounted(true);
       setSettled(true);
       return;
     }
-    const id = window.requestAnimationFrame(() => setMounted(true));
-    const timer = window.setTimeout(() => setSettled(true), 700);
+    const el = ref.current;
+    if (!el) return;
+    // Refresh within session: headline stable, no replay.
+    if (sessionStorage.getItem('mp-visited') === '1') {
+      setSettled(true);
+      return;
+    }
+    const targets = el.querySelectorAll('[data-reveal-line]');
+    const introWait = sessionStorage.getItem('mp-intro-seen') !== '1' ? 1.55 : 0;
+    const tl = gsap.timeline({
+      delay: introWait,
+      defaults: { ease: SMOOTH_EASE },
+      onComplete: () => setSettled(true),
+    });
+    tl.fromTo(
+      targets,
+      { yPercent: 108, opacity: 0 },
+      { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.07 },
+    );
     return () => {
-      window.cancelAnimationFrame(id);
-      window.clearTimeout(timer);
+      tl.kill();
+      gsap.set(targets, { clearProps: 'opacity,transform' });
     };
   }, [wcag.reducedMotion]);
 
   return (
-    <Tag className={className} data-spec={dataSpec}>
+    <Tag ref={ref as never} className={className} data-spec={dataSpec}>
       {lines.map((line, i) => (
         <span
           key={line + i}
@@ -109,18 +128,7 @@ export function RevealLines({
             settled ? 'overflow-visible' : 'overflow-hidden'
           }`}
         >
-          <span
-            className={`block ${lineClassName}`}
-            style={
-              wcag.reducedMotion
-                ? undefined
-                : {
-                    transform: mounted ? 'translate3d(0, 0, 0)' : 'translate3d(0, 108%, 0)',
-                    opacity: mounted ? 1 : 0,
-                    transition: `transform 400ms cubic-bezier(0.22, 1, 0.36, 1) ${i * 50}ms, opacity 420ms ease ${i * 50}ms`,
-                  }
-            }
-          >
+          <span data-reveal-line className={`block ${lineClassName}`}>
             {line}
           </span>
         </span>

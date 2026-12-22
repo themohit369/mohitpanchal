@@ -167,9 +167,8 @@ export function AtomicDesignPage() {
               <Download className="h-4 w-4" />
               <span>Export Offline Guide</span>
             </button>
-            {/* PDF locked for now — will redirect to Gumroad once uploaded there. */}
-            <ChamferButton variant="secondary" size="md" icon="lock" disabled ariaLabel="PDF Guide locked — coming soon on Gumroad">
-              Download PDF Guide
+            <ChamferButton href="https://themohit369.gumroad.com/l/najqgf" external variant="primary" size="md" icon="arrow-up-right">
+              Get the guide — $9
             </ChamferButton>
           </div>
         </div>

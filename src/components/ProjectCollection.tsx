@@ -47,6 +47,11 @@ export function ProjectCollection({
 
   // Home scroll rows: vertical wheel first scrolls the row sideways
   // until it reaches its end/start, then releases to page scroll.
+  // The hijack only STARTS once the row (images) is fully visible in
+  // the viewport; while it is only partially visible the page keeps
+  // scrolling normally until the whole row is in view. Once engaged
+  // it stays engaged until a boundary release, so leftover Lenis
+  // momentum drifting the page a little cannot break it mid-row.
   // When the row hits a boundary, leftover wheel momentum in the same
   // direction is swallowed briefly so the page does not jump; a fresh
   // scroll after a pause (or after the cap) releases to the page.
@@ -59,6 +64,25 @@ export function ProjectCollection({
       swallowDir: 0,
       lastEvent: 0,
       lastAbs: 0,
+      engaged: false,
+    };
+    const rowFullyVisible = () => {
+      const rect = el.getBoundingClientRect();
+      // Sticky header occupies the top; row must clear it. If the
+      // header is hidden (scrolled away) its bottom is <= 0.
+      const header = document.querySelector('header');
+      const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+      const topLimit = Math.min(Math.max(headerBottom, 0), 120);
+      const tol = 4;
+      const avail = window.innerHeight - topLimit;
+      if (rect.height <= avail) {
+        return rect.top >= topLimit - tol && rect.bottom <= window.innerHeight + tol;
+      }
+      // Row taller than the available viewport can never be fully
+      // visible: require maximum visibility instead (row fills the
+      // whole available height, top at/above header, bottom at/below
+      // viewport bottom) before hijacking.
+      return rect.top <= topLimit + tol && rect.bottom >= window.innerHeight - tol;
     };
     const animate = () => {
       const diff = st.target - el.scrollLeft;
@@ -81,6 +105,18 @@ export function ProjectCollection({
         const dir = delta > 0 ? 1 : -1;
         const now = performance.now();
 
+        // Gate: hijack only starts when the row is fully visible.
+        // Partially visible (entering from bottom scrolling down, or
+        // from top scrolling up) -> normal page scroll continues.
+        if (st.engaged) {
+          const rect = el.getBoundingClientRect();
+          if (rect.bottom < 0 || rect.top > window.innerHeight) st.engaged = false;
+        }
+        if (!st.engaged && !rowFullyVisible()) {
+          st.swallowDir = 0;
+          return; // release to page until row fully in view
+        }
+
         // Swallow leftover momentum after a boundary hit: same direction,
         // events still arriving in a tight stream, within the cap.
         if (st.swallowDir === dir) {
@@ -95,6 +131,7 @@ export function ProjectCollection({
             return;
           }
           st.swallowDir = 0; // pause or fresh flick: release to page
+          st.engaged = false;
         } else if (st.swallowDir !== 0) {
           st.swallowDir = 0; // direction reversed
         }
@@ -102,8 +139,12 @@ export function ProjectCollection({
         if (!st.raf) st.target = el.scrollLeft; // sync after native scroll/drag
         const atStart = st.target <= 0;
         const atEnd = st.target >= max - 1;
-        if ((delta > 0 && atEnd) || (delta < 0 && atStart)) return; // release to page
+        if ((delta > 0 && atEnd) || (delta < 0 && atStart)) {
+          st.engaged = false;
+          return; // release to page
+        }
 
+        st.engaged = true;
         e.preventDefault();
         e.stopPropagation();
         const next = st.target + delta * 0.55;
@@ -309,7 +350,7 @@ export function ProjectCollection({
       )}
 
       {/* Groups */}
-      <div className={variant === 'home' ? 'space-y-12' : 'space-y-16'}>
+      <div className="space-y-16">
         {visibleGroups.map((group) => {
           const groupItems = items.filter((item) => item.group === group.id);
           if (groupItems.length === 0) return null;
@@ -421,19 +462,20 @@ export function ProjectCollection({
                   })}
                 </div>
               ) : (
-                /* GRID VIEW (work) / horizontal scroll row (home) — editorial cards */
+                /* GRID VIEW (work) / side-scroll row (home): vertical wheel
+                   scrolls the home row sideways first (attachRowWheel). */
                 <div
                   ref={variant === 'home' ? attachRowWheel : undefined}
                   className={
                     variant === 'home'
-                      ? 'flex gap-6 overflow-x-auto pb-2 pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+                      ? 'flex gap-6 overflow-x-auto pb-4'
                       : 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2'
                   }
                 >
                   {visibleItems.map((item) => {
                     const isLocked = isItemLocked(item);
                     const cardInner = (
-                      <article className="group/card flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 transition-colors duration-200 hover:border-[var(--border-strong)]">
+                      <article className={`group/card flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-elevated)] transition-colors duration-200 hover:border-[var(--border-strong)] p-4`}>
                         <div>
                           <div className="mb-3 flex items-center justify-between gap-2 mono-label text-[var(--ink-tertiary)]">
                             <span className="flex items-center gap-1.5">
@@ -464,10 +506,10 @@ export function ProjectCollection({
 
                         <div className="mt-4 flex items-start justify-between gap-4 border-t border-[var(--border-hairline)] pt-3.5">
                           <div>
-                            <h4 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
+                            <h4 className={`font-display font-medium tracking-[-0.02em] text-[var(--ink-primary)] text-xl`}>
                               {item.title}
                             </h4>
-                            <p className="mt-1 text-[14.5px] leading-[1.45] text-[var(--ink-secondary)]">
+                            <p className={`mt-1 leading-[1.45] text-[var(--ink-secondary)] text-[14.5px]`}>
                               {item.summary}
                             </p>
                           </div>
@@ -486,7 +528,6 @@ export function ProjectCollection({
                         </div>
                       </article>
                     );
-
                     return (
                       <button
                         key={item.id}
@@ -494,7 +535,7 @@ export function ProjectCollection({
                         onClick={(e) => handleItemClick(item, e)}
                         className={
                           variant === 'home'
-                            ? 'block h-auto w-[82vw] max-w-[420px] shrink-0 cursor-pointer text-left sm:w-[420px]'
+                            ? 'block h-auto w-[86vw] shrink-0 cursor-pointer text-left lg:w-[calc(33.333%-16px)]'
                             : 'block h-full w-full cursor-pointer text-left'
                         }
                       >

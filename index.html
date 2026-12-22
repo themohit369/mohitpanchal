@@ -15,6 +15,42 @@
     <meta name="author" content="Mohit Panchal" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#ffffff" />
+    <!-- Critical layout stability: reserve the scrollbar gutter before the
+         CSS bundle loads. Without this, html starts scrollbar-gutter:auto,
+         then the bundle switches it to stable + overflow-y:scroll and the
+         classic scrollbar appears mid-load, narrowing the viewport and
+         making hero text/buttons visibly change width on refresh. -->
+    <style>
+      html {
+        scrollbar-gutter: stable;
+        overflow-y: scroll;
+      }
+      body {
+        margin: 0;
+        overflow-x: clip;
+      }
+      /* Font gate: no text paints in a default/fallback font. Body stays
+         hidden until the gate script (end of head) confirms the cached
+         display/body fonts are loaded, max 800ms. */
+      html:not(.fonts-ready) body {
+        visibility: hidden;
+      }
+      @font-face { font-family: 'APK Avionica'; src: url('/fonts/APK_Avionica.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Dx Neuegrid'; src: url('/fonts/DxNeuegridFreePersonalUse-300.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Dx Neuegrid'; src: url('/fonts/DxNeuegridFreePersonalUse-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Dx Neuegrid'; src: url('/fonts/DxNeuegridFreePersonalUse-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Funnel Display'; src: url('/fonts/FunnelDisplay-Light.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Zodiak'; src: url('/fonts/Zodiak-Light.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Zodiak'; src: url('/fonts/Zodiak-Regular.woff2') format('woff2'); font-weight: 400 500; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Zodiak'; src: url('/fonts/Zodiak-Bold.woff2') format('woff2'); font-weight: 600 700; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Google Sans Flex'; src: url('/fonts/GoogleSansFlex-latin.woff2') format('woff2'); font-weight: 100 900; font-stretch: 25% 151%; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: optional; }
+      @font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: optional; }
+    </style>
+    <noscript><style>html:not(.fonts-ready) body { visibility: visible; }</style></noscript>
     <script>
       // Pre-paint font fix: apply the cached CMS fonts before first paint so
       // headings render in the chosen font immediately instead of flashing
@@ -23,40 +59,52 @@
       // Defensive: any failure leaves the page exactly as before.
       (function () {
         try {
-          var raw = localStorage.getItem('mohitpanchal-cms-cache-v1');
+          localStorage.removeItem('mohitpanchal-cms-cache-v1');
+          var raw = localStorage.getItem('mohitpanchal-cms-cache-v2');
           if (!raw) return;
           var cache = JSON.parse(raw);
           var a = cache && cache.appearance;
           if (!a) return;
           var root = document.documentElement;
-          var stack = function (font) {
-            var clean = (font || '').trim() || 'Google Sans Flex';
-            return '"' + clean + '", "Google Sans", system-ui, sans-serif';
+          var DISPLAY = ['APK Avionica', 'Dx Neuegrid', 'Funnel Display', 'Zodiak', 'Google Sans Flex'];
+          var BODY = ['Google Sans Flex', 'Satoshi'];
+          var norm = function (font, allowed, fallback) {
+            var clean = (font || '').trim();
+            for (var i = 0; i < allowed.length; i++) if (allowed[i].toLowerCase() === clean.toLowerCase()) return allowed[i];
+            return fallback;
           };
-          if (a.displayFont) root.style.setProperty('--font-display', stack(a.displayFont));
+          var stack = function (font, allowed) {
+            return '"' + norm(font, allowed, 'Google Sans Flex') + '", system-ui, sans-serif';
+          };
+          if (a.displayFont) root.style.setProperty('--font-display', stack(a.displayFont, DISPLAY));
           var dw = Number(a.displayWeight) || 0;
           if (dw >= 100 && dw <= 900) {
             root.dataset.displayWeight = String(dw);
             root.style.setProperty('--font-display-weight', String(dw));
           }
-          if (a.bodyFont) root.style.setProperty('--font-sans', stack(a.bodyFont));
+          if (a.bodyFont) root.style.setProperty('--font-sans', stack(a.bodyFont, BODY));
           if (a.monoFont) {
             root.style.setProperty(
               '--font-mono',
-              a.monoFont.trim().toLowerCase() === 'sf mono'
-                ? '"SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace'
-                : '"' + a.monoFont.trim() + '", "SF Mono", ui-monospace, monospace'
+              a.monoFont.trim().toLowerCase() === 'geist mono'
+                ? '"Geist Mono", "SF Mono", ui-monospace, monospace'
+                : '"SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace'
             );
           }
           var localFonts = {
             'apk avionica': '/fonts/APK_Avionica.woff2',
             'dx neuegrid': '/fonts/DxNeuegridFreePersonalUse-500.woff2',
+            'zodiak': '/fonts/Zodiak-Regular.woff2',
+            'satoshi': '/fonts/Satoshi-Regular.woff2',
+            'funnel display': '/fonts/FunnelDisplay-Light.woff2',
+            'google sans flex': '/fonts/GoogleSansFlex-latin.woff2',
+            'geist mono': '/fonts/GeistMono-Regular.woff2',
           };
           var seen = {};
           [a.displayFont, a.bodyFont, a.monoFont].forEach(function (f) {
             if (!f) return;
-            var href = localFonts[f.trim().toLowerCase()];
-            if (href && !seen[href]) {
+            var href = localFonts[f.trim().toLowerCase()] || '/fonts/GoogleSansFlex-latin.woff2';
+            if (!seen[href]) {
               seen[href] = true;
               var link = document.createElement('link');
               link.rel = 'preload';
@@ -74,25 +122,12 @@
       (function () {
         try {
           var root = document.documentElement;
+          if (sessionStorage.getItem('mp-visited') === '1') root.classList.add('mp-refresh');
           // Light-only site: fix the browser chrome colour to the light canvas.
           root.style.colorScheme = 'light';
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', '#D2D5D9');
-          // Reveal the page only once fonts are ready, so the entrance
-          // animation plays in the real font instead of mid-swap. The
-          // timeout is a safety net: the page never stays hidden.
-          var done = function () {
-            root.classList.add('fonts-ready');
-          };
-          if (document.fonts && document.fonts.ready) {
-            var t = setTimeout(done, 1000);
-            document.fonts.ready.then(function () {
-              clearTimeout(t);
-              done();
-            });
-          } else {
-            done();
-          }
+          // Font gate runs at end of head (below), after font links exist.
         } catch (e) {}
       })();
     </script>
@@ -105,28 +140,18 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
 
-    <!-- Fonts: Google Sans Flex (variable) -->
-    <!-- Preload the display font so headings don't flash the fallback and
-         swap in late. The pre-paint script above also preloads whichever
-         local fonts the cached CMS appearance uses. -->
+    <!-- Fonts: all local (public/fonts) — no Google Fonts requests. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/GoogleSansFlex-latin.woff2" crossorigin />
     <link
       rel="preload"
       as="font"
       type="font/woff2"
-      href="/fonts/APK_Avionica.woff2"
+      href="/fonts/DxNeuegridFreePersonalUse-500.woff2"
       crossorigin
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@6..144,25..151,100..900&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@6..144,25..151,100..900&display=swap"
-    />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/Zodiak-Regular.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/Satoshi-Regular.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/Satoshi-Medium.woff2" crossorigin />
 
     <!-- Preload hero portrait -->
     <link
@@ -255,6 +280,53 @@
           }
         ]
       }
+    </script>
+    <script>
+      // Strong font gate: body is visibility:hidden (critical CSS above)
+      // until the actual cached display/body/mono fonts are loaded via
+      // document.fonts.load, so first paint is already in the real font —
+      // no default-font flash, no late swap, no width jump. Hard cap
+      // 800ms: page always reveals, even if a font is slow/offline.
+      (function () {
+        var root = document.documentElement;
+        var revealed = false;
+        var reveal = function () {
+          if (revealed) return;
+          revealed = true;
+          root.classList.add('fonts-ready'); window.__mpGateRevealAt = performance.now();
+        };
+        try {
+          setTimeout(reveal, 800);
+          if (!document.fonts || !document.fonts.load) { reveal(); return; }
+          var a = {};
+          try {
+            var cache = JSON.parse(localStorage.getItem('mohitpanchal-cms-cache-v2') || '{}');
+            a = (cache && cache.appearance) || {};
+          } catch (e) {}
+          var specs = [];
+          var add = function (family, weights) {
+            var clean = (family || '').trim();
+            if (!clean) return;
+            if (['sf mono','system-ui','sans-serif','monospace','ui-monospace','georgia','times new roman'].indexOf(clean.toLowerCase()) !== -1) return;
+            weights.forEach(function (w) {
+              specs.push(w + ' 32px "' + clean.replace(/"/g, '') + '"');
+            });
+          };
+          var DISPLAY = ['APK Avionica', 'Dx Neuegrid', 'Funnel Display', 'Zodiak', 'Google Sans Flex'];
+          var BODY = ['Google Sans Flex', 'Satoshi'];
+          var norm = function (font, allowed, fallback) {
+            var clean = (font || '').trim();
+            for (var i = 0; i < allowed.length; i++) if (allowed[i].toLowerCase() === clean.toLowerCase()) return allowed[i];
+            return fallback;
+          };
+          add(a.displayFont ? norm(a.displayFont, DISPLAY, 'Google Sans Flex') : 'Zodiak', [400, 500, 600]);
+          add(a.bodyFont ? norm(a.bodyFont, BODY, 'Google Sans Flex') : 'Satoshi', [400, 500, 700]);
+          add(a.monoFont && a.monoFont.trim().toLowerCase() === 'geist mono' ? 'Geist Mono' : null, [400, 500]);
+          Promise.all(specs.map(function (spec) {
+            return document.fonts.load(spec, 'Mohit Panchal AaBbCc 123').catch(function () {});
+          })).then(reveal, reveal);
+        } catch (e) { window.__mpGateError = String(e); reveal(); }
+      })();
     </script>
   </head>
   <body>

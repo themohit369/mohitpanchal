@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { GOOGLE_FONTS } from '../data/googleFonts';
 
 // Locally hosted custom fonts (not on Google Fonts) — shown first in the
 // picker. Each must have an @font-face rule in index.css pointing at a file
 // in public/fonts. Add new custom fonts here when a file is installed.
-export const CUSTOM_FONTS: string[] = ['APK Avionica', 'Dx Neuegrid', 'Funnel Display', 'Zodiak', 'Satoshi'];
+export const CUSTOM_FONTS: string[] = ['APK Avionica', 'Dx Neuegrid', 'Funnel Display', 'Zodiak', 'Google Sans Flex', 'Satoshi', 'Geist Mono', 'SF Mono'];
 
-// Every font that lives in public/fonts (never fetch these from Google Fonts).
+// Every font option is local (public/fonts) or system (SF Mono) —
+// Google Fonts were removed entirely on 2026-12-23.
 export const LOCAL_FONTS: string[] = [...CUSTOM_FONTS];
 
 /**
- * Searchable picker over the full Google Fonts catalog.
+ * Searchable picker over the local font options only.
  * Same look as the dashboard's text inputs; typing filters the list,
- * clicking a name picks it. Any name can still be typed freely
- * (system fonts like SF Mono, or fonts not in the catalog).
+ * clicking a name picks it.
  *
  * Scrolling notes:
  * - mousedown inside the list is prevented from stealing focus, so the
@@ -26,10 +25,12 @@ export function FontPicker({
   value,
   onChange,
   placeholder,
+  options,
 }: {
   value: string;
   onChange: (next: string) => void;
   placeholder?: string;
+  options?: string[];
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(value);
@@ -49,38 +50,13 @@ export function FontPicker({
 
   const needle = query.trim().toLowerCase();
   const match = (f: string) => needle === '' || f.toLowerCase().includes(needle);
-  // Grouped by source so it is always clear which font is Custom and
-  // which is a Google Font.
   const sections: { label: string; fonts: string[] }[] = [
-    { label: 'Custom', fonts: CUSTOM_FONTS.filter(match) },
-    { label: 'Google Fonts', fonts: GOOGLE_FONTS.filter(match) },
+    { label: 'Local fonts', fonts: (options || CUSTOM_FONTS).filter(match) },
   ].filter((s) => s.fonts.length > 0);
   const shown = sections.flatMap((s) => s.fonts);
   const filtered = shown;
 
-  // Live preview: load the top results' font files so each option renders
-  // in its own font. Only the first 20 of the current filter (plus the
-  // selected value) are fetched; the rest fall back to the dashboard font
-  // until they enter the top 20. Local fonts are already loaded via
-  // @font-face, so they are left out of the Google Fonts request.
-  useEffect(() => {
-    const names = Array.from(new Set([value, ...shown.slice(0, 20)].filter(Boolean))).filter(
-      (n) => !LOCAL_FONTS.includes(n),
-    );
-    if (names.length === 0) return;
-    const href = `https://fonts.googleapis.com/css2?${names
-      .map((n) => `family=${encodeURIComponent(n).replace(/%20/g, '+')}`)
-      .join('&')}&display=swap`;
-    let link = document.querySelector<HTMLLinkElement>('#fontpicker-preview');
-    if (!link) {
-      link = document.createElement('link');
-      link.id = 'fontpicker-preview';
-      link.rel = 'stylesheet';
-      document.head.appendChild(link);
-    }
-    if (link.href !== href) link.href = href;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needle, value]);
+  // Local fonts render in their own face via @font-face — no fetching.
 
   useEffect(() => {
     setActiveIndex(-1);
@@ -150,7 +126,7 @@ export function FontPicker({
           <div className="border-b border-[var(--border-hairline)] px-3 py-1.5 mono-label text-[var(--ink-tertiary)]">
             {filtered.length === 0
               ? 'No match — press Enter to keep what you typed'
-              : `Custom · Google Fonts — ${filtered.length.toLocaleString('en-IN')} total, scroll for all`}
+              : `Local fonts — ${filtered.length} options`}
           </div>
           {(() => {
             let idx = -1;
@@ -158,7 +134,7 @@ export function FontPicker({
               <div key={section.label}>
                 <div className="sticky top-0 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1 mono-label text-[var(--ink-secondary)]">
                   {section.label}
-                  {section.label === 'Custom' ? ' — your fonts' : ''}
+                  
                 </div>
                 {section.fonts.map((font) => {
                   idx += 1;

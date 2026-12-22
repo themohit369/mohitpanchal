@@ -27,7 +27,7 @@ export interface ProjectItem {
 }
 
 export interface CaseStudyData {
-  slug: 'powerpack-elements' | 'max-addons';
+  slug: 'powerpack-elements' | 'max-addons' | 'wordcamp-rajasthan';
   title: string;
   category: string;
   seo: {
@@ -47,44 +47,45 @@ export interface CaseStudyData {
   outcomeHeading: string;
   outcomeBody: string;
   outcomeTags: string[];
-  nextSlug: 'powerpack-elements' | 'max-addons';
+  closingLine?: string;
+  nextSlug: 'powerpack-elements' | 'max-addons' | 'wordcamp-rajasthan';
 }
 
 export const projectGroups: ProjectGroup[] = [
   {
     id: 'case-studies',
     homeTitle: 'Featured Case Studies',
-    homeRange: '(01 — 02)',
+    homeRange: '(01 — 03)',
     homeSubtitle: 'Product Design · UX/UI',
     workTitle: 'Product Design & UI/UX',
-    workRange: '(01 — 02)',
+    workRange: '(01 — 03)',
     workSubtitle: 'Product Design Case Studies',
   },
   {
     id: 'brand-identity',
     homeTitle: 'Brand Identity & Graphic Design',
-    homeRange: '(03 — 10)',
+    homeRange: '(04 — 11)',
     homeSubtitle: 'Logo Design · Visual Identity · Icon Systems',
     workTitle: 'Brand Identity & Graphic Design',
-    workRange: '(03 — 10)',
+    workRange: '(04 — 11)',
     workSubtitle: 'Logo Design + Visual Identity',
   },
   {
     id: 'websites',
     homeTitle: 'Selected Product & Website Work',
-    homeRange: '(11 — 14)',
+    homeRange: '(12 — 15)',
     homeSubtitle: 'Product Websites · UI · Web Design',
     workTitle: 'Selected Product & Website Work',
-    workRange: '(11 — 14)',
+    workRange: '(12 — 15)',
     workSubtitle: 'Product Websites · UI · Web Design',
   },
   {
     id: 'templates',
     homeTitle: 'Website Templates',
-    homeRange: '(15 — 19)',
+    homeRange: '(16 — 20)',
     homeSubtitle: 'Website Design · E-commerce · Campaign UI',
     workTitle: 'Website Templates',
-    workRange: '(15 — 28)',
+    workRange: '(16 — 29)',
     workSubtitle: 'Website Design · E-commerce · Campaign UI',
   },
 ];
@@ -123,8 +124,24 @@ export const projectsData: ProjectItem[] = [
     summary: 'Product positioning, brand identity, and conversion-focused marketing website.',
   },
   {
-    id: 'beaver-builder-icons',
+    id: 'wordcamp-rajasthan-logo',
     index: '03',
+    title: 'WordCamp Rajasthan',
+    category: 'Logo Design · Visual Identity',
+    year: '2026',
+    group: 'case-studies',
+    image: '/images/wordcamp-rajasthan-logo-moodboard.webp',
+    imageSm: '/images/wordcamp-rajasthan-logo-moodboard-sm.webp',
+    alt: 'WordCamp Rajasthan logo design and visual identity moodboard inspired by Rajasthani folk culture',
+    width: 1600,
+    height: 1200,
+    href: '/work/wordcamp-rajasthan',
+    showOnHome: true,
+    summary: 'Logo designed as a community contribution for WordCamp Rajasthan, rooted in Rajasthani culture and folk traditions.',
+  },
+  {
+    id: 'beaver-builder-icons',
+    index: '04',
     title: 'Beaver Builder Icon System',
     category: 'Icon Design · Visual System',
     group: 'brand-identity',
@@ -138,7 +155,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'oxyextended-icons',
-    index: '04',
+    index: '05',
     title: 'OxyExtended Icon System',
     category: 'Icon Design · Visual System',
     group: 'brand-identity',
@@ -152,7 +169,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'powerpack-logo',
-    index: '05',
+    index: '06',
     title: 'PowerPack Elements',
     category: 'Logo Design · Visual Identity',
     group: 'brand-identity',
@@ -167,7 +184,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'the-drip-line-logo',
-    index: '06',
+    index: '07',
     title: 'The Drip Line',
     category: 'Logo Design · Brand Identity',
     group: 'brand-identity',
@@ -181,7 +198,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'max-addons-logo',
-    index: '07',
+    index: '08',
     title: 'Max Addons',
     category: 'Logo Design · Brand Identity',
     group: 'brand-identity',
@@ -196,7 +213,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'wpfomify-logo',
-    index: '08',
+    index: '09',
     title: 'WPFomify',
     category: 'Logo Design · Visual Identity',
     group: 'brand-identity',
@@ -210,7 +227,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'smart-docs-logo',
-    index: '09',
+    index: '10',
     title: 'SmartDocs',
     category: 'Logo Design · Visual Identity',
     group: 'brand-identity',
@@ -224,7 +241,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'oxyextended-logo',
-    index: '10',
+    index: '11',
     title: 'OxyExtended',
     category: 'Logo Design · Visual Identity',
     group: 'brand-identity',
@@ -238,7 +255,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'ideabox-website',
-    index: '11',
+    index: '12',
     title: 'IdeaBox',
     category: 'Product & Website Design',
     group: 'websites',
@@ -252,7 +269,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'oxyextended-website',
-    index: '12',
+    index: '13',
     title: 'OxyExtended',
     category: 'Product & Website Design',
     group: 'websites',
@@ -266,7 +283,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'smartdocs-website',
-    index: '13',
+    index: '14',
     title: 'SmartDocs',
     category: 'Product & Website Design',
     group: 'websites',
@@ -280,7 +297,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'wpfomify-website',
-    index: '14',
+    index: '15',
     title: 'WPFomify',
     category: 'Product & Website Design',
     group: 'websites',
@@ -294,7 +311,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'home-space-template',
-    index: '15',
+    index: '16',
     title: 'Home Space',
     category: 'Website Design',
     group: 'templates',
@@ -308,7 +325,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'furniture-template',
-    index: '16',
+    index: '17',
     title: 'Furniture',
     category: 'E-commerce Website',
     group: 'templates',
@@ -322,7 +339,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'design-agency-template',
-    index: '17',
+    index: '18',
     title: 'Design Agency',
     category: 'Website Design',
     group: 'templates',
@@ -336,7 +353,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'digital-marketing-template',
-    index: '18',
+    index: '19',
     title: 'Digital Marketing',
     category: 'Website Design',
     group: 'templates',
@@ -350,7 +367,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'builder-real-estate-template',
-    index: '19',
+    index: '20',
     title: 'Builder / Real Estate',
     category: 'Website Design',
     group: 'templates',
@@ -364,7 +381,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'powerpack-anniversary-template',
-    index: '20',
+    index: '21',
     title: 'PowerPack Anniversary',
     category: 'Campaign Website',
     group: 'templates',
@@ -378,7 +395,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'black-friday-template',
-    index: '21',
+    index: '22',
     title: 'Black Friday',
     category: 'Campaign Design + UI',
     group: 'templates',
@@ -392,7 +409,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'fitness-template',
-    index: '22',
+    index: '23',
     title: 'Fitness',
     category: 'Website Design',
     group: 'templates',
@@ -406,7 +423,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'jewellery-template',
-    index: '23',
+    index: '24',
     title: 'Jewellery',
     category: 'E-commerce Website',
     group: 'templates',
@@ -420,7 +437,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'food-restaurant-template',
-    index: '24',
+    index: '25',
     title: 'Food & Restaurant',
     category: 'Website Design',
     group: 'templates',
@@ -434,7 +451,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'max-addons-website-template',
-    index: '25',
+    index: '26',
     title: 'Max Addons',
     category: 'Product Website + UI',
     group: 'templates',
@@ -448,7 +465,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'travel-template',
-    index: '26',
+    index: '27',
     title: 'Travel',
     category: 'Website Design',
     group: 'templates',
@@ -462,7 +479,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'web-template-13',
-    index: '27',
+    index: '28',
     title: 'Web Template 13',
     category: 'Website Design',
     group: 'templates',
@@ -476,7 +493,7 @@ export const projectsData: ProjectItem[] = [
   },
   {
     id: 'web-template-14',
-    index: '28',
+    index: '29',
     title: 'Web Template 14',
     category: 'Website Design',
     group: 'templates',
@@ -643,6 +660,80 @@ export const caseStudiesData: Record<CaseStudyData['slug'], CaseStudyData> = {
     outcomeBody:
       'The final experience brought the brand, product messaging, and website UI into one consistent system. It created a clearer way to present features, strengthened the visual identity, and gave the product a reusable design foundation for future marketing pages and content.',
     outcomeTags: ['Brand Identity', 'Marketing Website', 'Product UI'],
+    nextSlug: 'wordcamp-rajasthan',
+  },
+  'wordcamp-rajasthan': {
+    slug: 'wordcamp-rajasthan',
+    title: 'WordCamp Rajasthan',
+    category: 'Logo Design · Visual Identity',
+    seo: {
+      title: 'WordCamp Rajasthan — Logo & Visual Identity Case Study | Mohit Panchal',
+      description:
+        'A logo and visual identity case study for WordCamp Rajasthan, bringing Rajasthani folk traditions, architecture, textiles, and colours into the WordPress community.',
+      ogTitle: 'WordCamp Rajasthan — Logo & Visual Identity Case Study | Mohit Panchal',
+      ogDescription:
+        'Rooted in Rajasthan. Connected by WordPress. A visual identity inspired by the culture, traditions, and artistic heritage of Rajasthan.',
+    },
+    meta: [
+      { label: 'Year', value: 'Jul – Aug 2026' },
+      { label: 'Role', value: 'Contributor — Graphic Design (Logo, OG & Social Graphics, Website)' },
+      { label: 'Platform', value: 'Figma + AI-assisted Visual Exploration' },
+    ],
+    heroImage: {
+      src: '/images/wordcamp-rajasthan-logo-construction.webp',
+      srcSm: '/images/wordcamp-rajasthan-logo-construction-sm.webp',
+      alt: 'WordCamp Rajasthan logo construction grid showing the design process from pencil sketch to final logo mark',
+      width: 1600,
+      height: 1099,
+    },
+    intro:
+      'I designed the logo for WordCamp Rajasthan as my contribution to the WordPress community. The visual identity is inspired by the vibrant culture, traditions, and artistic heritage of Rajasthan, bringing the regional spirit into the WordPress community through a distinctive identity that connects traditional aesthetics with a contemporary visual language.',
+    storyHeader: {
+      kicker: 'The Story',
+      subtitle: 'Cultural Challenge • Identity Solution • Visual Language',
+      index: '01',
+    },
+    storySteps: [
+      {
+        label: 'Challenge',
+        heading: "Bringing Rajasthan's cultural identity into the WordPress community.",
+        body: "The challenge was to create an identity that represents Rajasthan beyond its familiar landmarks. I wanted to capture the region's broader cultural character, from folk traditions and architecture to music, dance, textiles, and cuisine, while keeping the WordPress identity at its heart.",
+      },
+      {
+        label: 'Solution',
+        heading: 'A visual identity rooted in culture and community.',
+        body: 'I explored traditional Rajasthani patterns, colours, architectural details, and folk art to build a visual direction around the WordPress symbol. The approach brings together regional cultural elements and the recognisable WordPress identity into one cohesive visual expression.',
+      },
+      {
+        label: 'Design',
+        heading: "Translating Rajasthan's heritage into a visual language.",
+        body: 'The design exploration draws inspiration from Rajasthani folk musicians, traditional dancers, heritage architecture, Bandhani textiles, and local cuisine. These references helped establish a distinctive visual language that feels vibrant, expressive, and connected to the region.',
+      },
+    ],
+    storyImage: {
+      src: '/images/wordcamp-rajasthan-logo-moodboard.webp',
+      srcSm: '/images/wordcamp-rajasthan-logo-moodboard-sm.webp',
+      alt: 'WordCamp Rajasthan logo design moodboard with Rajasthani folk dance, music, architecture, textiles, and cuisine',
+      width: 1600,
+      height: 1200,
+    },
+    outcomeHeader: {
+      kicker: 'Outcome',
+      subtitle: 'Reflection',
+      index: '02',
+    },
+    outcomeImage: {
+      src: '/images/wordcamp-rajasthan-tote-bag-logo.webp',
+      srcSm: '/images/wordcamp-rajasthan-tote-bag-logo-sm.webp',
+      alt: 'WordCamp Rajasthan logo printed on a tote bag with traditional Rajasthani folk patterns',
+      width: 1600,
+      height: 1099,
+    },
+    outcomeHeading: 'Celebrating regional culture through a shared identity.',
+    outcomeBody:
+      "The resulting direction brings Rajasthan's cultural richness into the WordPress community through a recognisable logo and a growing collection of visual assets and branding applications.",
+    outcomeTags: ['Logo Design', 'Visual Identity', 'WordPress Community'],
+    closingLine: 'Rooted in Rajasthan. Connected by WordPress.',
     nextSlug: 'powerpack-elements',
   },
 };

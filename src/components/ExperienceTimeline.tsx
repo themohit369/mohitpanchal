@@ -20,9 +20,7 @@ export function ExperienceTimeline({
 }) {
   const { experience, site } = useCmsContent();
   const firstId = experience[0]?.id || 'default';
-  const [openIds, setOpenIds] = useState<Record<string, boolean>>(() => ({
-    [firstId]: true,
-  }));
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
   const [activeId, setActiveId] = useState<string>(firstId);
 
   const rulerYears = useMemo(() => {
@@ -39,6 +37,7 @@ export function ExperienceTimeline({
   }, [experience]);
 
   const allExpanded = experience.length > 0 && experience.every((r) => openIds[r.id]);
+  const anyOpen = experience.some((r) => openIds[r.id]);
 
   const toggleRole = (id: string) => {
     setActiveId(id);
@@ -70,7 +69,7 @@ export function ExperienceTimeline({
         <div className="site-grid gap-y-12">
           {/* Left Sticky Header + Vertical Year Ruler */}
           <div className="col-span-4 sm:col-span-8 lg:col-span-4">
-            <div className={compact ? undefined : "lg:sticky lg:top-24"}>
+            <div>
               <h2
                 className="font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[var(--ink-primary)]"
                 data-spec="experience-heading"
@@ -81,13 +80,13 @@ export function ExperienceTimeline({
                 <p className="mt-4 text-[16px] leading-[1.55] text-[var(--ink-secondary)]">{body}</p>
               )}
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-10 flex flex-wrap items-center gap-3">
                 {site.resumeHref ? (
                   <ChamferButton
                     href={site.resumeHref}
                     external
                     variant="primary"
-                    size="md"
+                    size={compact ? "lg" : "md"}
                     icon="arrow-up-right"
                   >
                     {ctaLabel}
@@ -147,30 +146,38 @@ export function ExperienceTimeline({
                 Select a role to view details
               </p>
             )}
-            <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+            <div className={compact ? "" : "divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]"}>
               {experience.map((role) => {
                 const isOpen = Boolean(openIds[role.id]);
                 if (compact) {
                   return (
                     <div
                       key={role.id}
-                      className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4"
+                      className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-[var(--border-hairline)] py-5 last:border-b"
                     >
                       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <h3 className="font-display text-lg font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
+                        <h3 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)] sm:text-2xl">
                           {role.company}
                         </h3>
                         <p className="text-[15px] text-[var(--ink-secondary)]">{role.role}</p>
                       </div>
-                      <span className="mono-label text-[var(--ink-secondary)]">{role.period}</span>
+                      <span className="mono-label shrink-0 text-[var(--ink-secondary)]">{role.period}</span>
                     </div>
                   );
                 }
                 return (
                   <div
                     key={role.id}
-                    onMouseEnter={() => setActiveId(role.id)}
-                    className="py-1"
+                    onMouseEnter={() => {
+                      setActiveId(role.id);
+                      setOpenIds({ [role.id]: true });
+                    }}
+                    onMouseLeave={() =>
+                      setOpenIds((prev) => ({ ...prev, [role.id]: false }))
+                    }
+                    className={`py-1 transition-[opacity,transform] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+                      anyOpen && !isOpen ? 'opacity-25' : 'opacity-100'
+                    } ${isOpen ? '-translate-y-2' : 'translate-y-0'}`}
                   >
                     <button
                       type="button"
@@ -190,7 +197,11 @@ export function ExperienceTimeline({
                             </span>
                           )}
                         </div>
-                        <h3 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)] sm:text-2xl">
+                        <h3
+                          className={`origin-left font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:text-2xl ${
+                            isOpen ? 'scale-[1.08]' : 'scale-100'
+                          }`}
+                        >
                           {role.role}
                         </h3>
                         <p className="text-[15px] text-[var(--ink-secondary)]">{role.company}</p>
@@ -205,17 +216,23 @@ export function ExperienceTimeline({
                         aria-hidden="true"
                       >
                         <Plus
-                          className={`h-4 w-4 transition-transform duration-200 ${
+                          className={`h-4 w-4 transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             isOpen ? 'rotate-45' : 'rotate-0'
                           }`}
                         />
                       </span>
                     </button>
 
-                    {isOpen && (
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="min-h-0 overflow-hidden">
                       <div
                         id={`exp-panel-${role.id}`}
-                        className="animate-mp-fade pb-6 pr-2 sm:pr-10"
+                        aria-hidden={!isOpen}
+                        className="pb-6 pr-2 sm:pr-10"
                       >
                         <ul className="space-y-2.5 text-[15.5px] leading-[1.55] text-[var(--ink-secondary)]">
                           {role.highlights.map((hl, idx) => (
@@ -231,6 +248,7 @@ export function ExperienceTimeline({
                                       href={hl.href}
                                       target="_blank"
                                       rel="noopener noreferrer"
+                                      tabIndex={isOpen ? 0 : -1}
                                       className="editorial-link font-medium text-[var(--ink-primary)]"
                                     >
                                       {hl.lead}
@@ -254,7 +272,8 @@ export function ExperienceTimeline({
                           </div>
                         )}
                       </div>
-                    )}
+                      </div>
+                    </div>
                   </div>
                 );
               })}

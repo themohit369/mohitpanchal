@@ -142,7 +142,7 @@ export const homeCopy = {
     'A selection of websites, templates, visual systems and digital experiences created across the years.',
   workSectionCta: 'View All Projects',
   aboutTeaser: {
-    kicker: 'About',
+    kicker: '/03 — About',
     metaLeft: 'Product + UI/UX Designer',
     metaRight: 'India / Worldwide',
     heading:
@@ -291,6 +291,27 @@ export const experienceData: ExperienceRole[] = [
     ],
     tools:
       'Figma, Adobe Photoshop, React, Adobe Illustrator, AI-assisted design & development workflow.',
+  },
+  {
+    id: 'wordcamp-rajasthan',
+    company: 'WordCamp Rajasthan',
+    role: 'Contributor — Graphic Design',
+    location: 'Community Contribution',
+    period: 'Jul 2026 – Aug 2026',
+    startYear: 2026,
+    endYear: 2026,
+    highlights: [
+      {
+        text: 'Designed the event logo and visual identity direction inspired by Rajasthani culture, folk traditions, architecture, and textiles.',
+      },
+      {
+        text: 'Created OG images and social post graphics for the event.',
+      },
+      {
+        text: 'Worked on website design explorations for the event; the direction was not selected in the end.',
+      },
+    ],
+    tools: 'Figma, Adobe Photoshop, Adobe Illustrator, AI-assisted visual exploration.',
   },
   {
     id: 'awesome-motive',

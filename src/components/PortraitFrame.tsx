@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useIstClock, usePortfolioState } from '../hooks/usePortfolioState';
 import { formatUtcLabel } from '../lib/timezone';
@@ -20,12 +20,14 @@ export function PortraitFrame({
   image,
   bgColor,
   hideMeta = false,
+  warp = false,
 }: {
   aspectClass?: string;
   priority?: boolean;
   image?: PortraitImage;
   bgColor?: string;
   hideMeta?: boolean;
+  warp?: boolean;
 }) {
   const { site } = useCmsContent();
   const istTime = useIstClock(site.coordinates.timezone);
@@ -35,6 +37,48 @@ export function PortraitFrame({
   const [hovered, setHovered] = useState(false);
 
   const portraitImg = image ?? site.homeCopy.aboutTeaser.image;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hoverRef = useRef(false);
+  const [warpReady, setWarpReady] = useState(false);
+  useEffect(() => { hoverRef.current = hovered; }, [hovered]);
+  useEffect(() => {
+    if (!warp || wcag.reducedMotion) return;
+    const canvas = canvasRef.current; if (!canvas) return;
+    const ctx = canvas.getContext('2d'); if (!ctx) return;
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    let raf = 0, running = true, amp = 0, last = 0;
+    const mix = (a:number,b:number,l:number)=>a+(b-a)*l;
+    const upDown = (v:number)=>Math.sin(v)*0.5+0.5;
+    const render = (ms:number) => {
+      if (!running) return;
+      raf = requestAnimationFrame(render);
+      if (ms - last < 33) return; last = ms;
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.min(720, Math.max(2, Math.round(rect.width)));
+      const H = Math.round(W * rect.height / Math.max(1, rect.width));
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      // object-cover, object-top crop
+      const scale = Math.max(W / img.width, H / img.height);
+      const sw = W / scale, sh = H / scale;
+      const sx = (img.width - sw) / 2, sy = 0;
+      const target = hoverRef.current ? 14 : 5; // src px, gentle; hover stronger
+      amp += (target - amp) * 0.06;
+      const t = ms * 0.001, t1 = t * 0.7, t2 = t * 0.26;
+      const step = 2;
+      for (let y = 0; y < H; y += step) {
+        const v = y / H;
+        const off = (Math.sin((v + 0.5) * mix(3, 12, upDown(t1))) + Math.sin((v + 0.5) * mix(3, 12, upDown(t2)))) * 0.5 * amp;
+        const srcY = Math.max(0, Math.min(img.height - 1, sy + (y / H) * sh + off));
+        ctx.drawImage(img, sx, srcY, sw, Math.max(1, sh / H * step), 0, y, W, step + 1);
+      }
+      setWarpReady(true);
+    };
+    img.onload = () => { raf = requestAnimationFrame(render); };
+    img.src = portraitImg.src;
+    const onVis = () => { running = !document.hidden; if (running) raf = requestAnimationFrame(render); else cancelAnimationFrame(raf); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { running = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis); };
+  }, [warp, wcag.reducedMotion, portraitImg.src]);
   const frameBg = bgColor ?? site.homeCopy.aboutTeaser.imageBg;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -93,6 +137,9 @@ export function PortraitFrame({
             fetchPriority={priority ? 'high' : 'auto'}
             className="h-full w-full object-cover object-top"
           />
+          {warp && !wcag.reducedMotion && (
+            <canvas ref={canvasRef} aria-hidden="true" className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${warpReady ? 'opacity-100' : 'opacity-0'}`} />
+          )}
         </div>
 
         {/* Subtle corner frame hairline cue */}

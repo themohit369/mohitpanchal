@@ -13,7 +13,9 @@ export function CaseStudyPage() {
   const { slug } = useParams<{ slug: string }>();
   const { projects } = useCmsContent();
   const study =
-    slug === 'powerpack-elements' || slug === 'max-addons' ? caseStudiesData[slug] : null;
+    slug === 'powerpack-elements' || slug === 'max-addons' || slug === 'wordcamp-rajasthan'
+      ? caseStudiesData[slug]
+      : null;
 
   const matchingProject = projects.find(
     (p) => p.href === `/work/${slug}` || p.href?.includes(slug || '')
@@ -266,6 +268,11 @@ export function CaseStudyPage() {
                   </span>
                 ))}
               </div>
+              {study.closingLine ? (
+                <p className="mt-8 font-display text-[20px] font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
+                  {study.closingLine}
+                </p>
+              ) : null}
             </div>
 
             <div className="col-span-4 sm:col-span-8 lg:col-span-7">
