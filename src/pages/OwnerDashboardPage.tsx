@@ -4944,7 +4944,7 @@ export function OwnerDashboardPage() {
         createPortal(
           <div
             data-lenis-prevent
-            className="animate-mp-fade fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none touch-none bg-black/75 p-4 backdrop-blur-sm sm:p-8"
+            className="animate-mp-fade fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none touch-none bg-black/75 p-4 sm:p-8"
             onClick={() => closeConfirm(false)}
             role="dialog"
             aria-modal="true"

@@ -24,7 +24,7 @@ export function AccessibilityDrawer() {
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex justify-end bg-black/35 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[90] flex justify-end bg-black/35"
       role="dialog"
       aria-modal="true"
       aria-labelledby="a11y-drawer-title"

@@ -799,4 +799,4 @@ html.fonts-ready .animate-mp-route > * { animation: mp-route-in 560ms cubic-bezi
 
 /* Refresh within session: no entrance replay (video ghost/blur fix) */
 html.mp-refresh .animate-mp-route > *,
-html.mp-refresh main img { animation: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
+html.mp-refresh main img { animation: none !important; opacity: 1 !important; filter: none !important; }

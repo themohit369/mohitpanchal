@@ -21,6 +21,8 @@ export function PortraitFrame({
   bgColor,
   hideMeta = false,
   warp = false,
+  objectPosition = '50% 0%',
+  imgTransform,
 }: {
   aspectClass?: string;
   priority?: boolean;
@@ -28,6 +30,8 @@ export function PortraitFrame({
   bgColor?: string;
   hideMeta?: boolean;
   warp?: boolean;
+  objectPosition?: string;
+  imgTransform?: string;
 }) {
   const { site } = useCmsContent();
   const istTime = useIstClock(site.coordinates.timezone);
@@ -135,7 +139,8 @@ export function PortraitFrame({
             loading={priority ? 'eager' : 'lazy'}
             decoding={priority ? 'sync' : 'async'}
             fetchPriority={priority ? 'high' : 'auto'}
-            className="h-full w-full object-cover object-top"
+            style={{ objectPosition, transform: imgTransform, transformOrigin: '70% 20%' }}
+            className="h-full w-full object-cover"
           />
           {warp && !wcag.reducedMotion && (
             <canvas ref={canvasRef} aria-hidden="true" className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${warpReady ? 'opacity-100' : 'opacity-0'}`} />

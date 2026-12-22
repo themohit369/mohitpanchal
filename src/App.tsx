@@ -183,8 +183,8 @@ function AppShell() {
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <motion.div
           key={pathname}
-          initial={isFirstMount ? false : { opacity: 0, y: 14, filter: 'blur(6px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          initial={isFirstMount ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
         >
         <Suspense fallback={<PageFallback />}>

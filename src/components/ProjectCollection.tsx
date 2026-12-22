@@ -590,7 +590,7 @@ export function ProjectCollection({
           aria-modal="true"
           aria-label={lightboxItem.title}
           onWheel={(e) => e.stopPropagation()}
-          className="animate-mp-fade fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none touch-none bg-black/75 p-4 backdrop-blur-sm sm:p-8"
+          className="animate-mp-fade fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none touch-none bg-black/75 p-4 sm:p-8"
           onClick={() => setLightboxItem(null)}
         >
           <div
@@ -665,7 +665,7 @@ export function ProjectCollection({
             role="dialog"
             aria-modal="true"
             aria-label="Password Required"
-          className="animate-mp-fade fixed inset-0 z-[110] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="animate-mp-fade fixed inset-0 z-[110] flex items-center justify-center bg-black/75 p-4"
           onClick={() => setPasswordItem(null)}
         >
           <div
