@@ -226,11 +226,11 @@ export function Header() {
         }`}
         data-spec="header-bar"
       >
-        <div className="site-shell relative flex h-20 items-center justify-between gap-3 sm:gap-4">
+        <div className="site-shell relative flex h-20 items-center justify-between gap-4">
           <Link
             to="/"
             onClick={handleLogoInteraction}
-            className="relative z-10 inline-flex shrink-0 items-center gap-2.5 text-[var(--ink-primary)] no-underline transition-opacity hover:opacity-75 after:absolute after:-inset-2.5 after:content-['']"
+            className="relative inline-flex items-center gap-2.5 text-[var(--ink-primary)] transition-opacity hover:opacity-75 after:absolute after:-inset-2.5 after:content-['']"
             aria-label={`${site.name} — Home`}
           >
             {appearance.showLogo && (
@@ -244,13 +244,13 @@ export function Header() {
             )}
             {/* Hidden on mobile per request: only logo mark appears in mobile header */}
             {site.showSiteName && (
-              <span className="hidden text-[16px] font-semibold tracking-[-0.02em] md:inline" style={{ fontFamily: 'var(--font-sans)' }}>
+              <span className="hidden font-display text-[15px] font-medium tracking-[-0.02em] md:inline">
                 {site.name}
               </span>
             )}
           </Link>
 
-          <nav aria-label="Primary navigation" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex">
+          <nav aria-label="Primary navigation" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex">
             {desktopNavItems.map((item) => {
               const isActive = activeSection === item.key;
               const btn = (
@@ -258,13 +258,16 @@ export function Header() {
                   key={item.key}
                   type="button"
                   onClick={() => handleNavClick(item.key, item.href, item.sectionId)}
-                  className={`editorial-link cursor-pointer whitespace-nowrap bg-transparent px-3 py-2 text-sm no-underline transition-colors ${
+                  className={`editorial-link mono-label cursor-pointer bg-transparent py-1 transition-colors ${
                     isActive
-                      ? 'is-active font-medium text-[var(--ink-primary)]'
+                      ? 'text-[var(--ink-primary)] font-medium'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                   aria-current={isActive ? 'page' : undefined}
                 >
+                  {isActive && (
+                    <span className="inline-block h-1.5 w-1.5 bg-[var(--ink-primary)]" aria-hidden="true" />
+                  )}
                   {item.label}
                 </button>
               );
@@ -272,7 +275,7 @@ export function Header() {
               return (
                 <span key={item.key} className="group/mega relative">
                   {btn}
-                  <span className="invisible fixed left-1/2 top-[72px] z-50 block w-[min(760px,calc(100vw-2rem))] -translate-x-1/2 pt-4 translate-y-1 opacity-0 transition-[opacity,transform,visibility] duration-200 ease-out group-hover/mega:visible group-hover/mega:translate-y-0 group-hover/mega:opacity-100 group-focus-within/mega:visible group-focus-within/mega:opacity-100">
+                  <span className="invisible fixed left-1/2 top-[60px] z-50 block w-[min(760px,calc(100vw-2rem))] -translate-x-1/2 pt-4 translate-y-1 opacity-0 transition-[opacity,transform,visibility] duration-200 ease-out group-hover/mega:visible group-hover/mega:translate-y-0 group-hover/mega:opacity-100 group-focus-within/mega:visible group-focus-within/mega:opacity-100">
                     <span className="grid translate-y-2 grid-cols-[1.1fr_1fr] gap-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 shadow-[0_32px_80px_rgba(0,0,0,0.16)] transition-transform duration-300 group-hover/mega:translate-y-0 group-focus-within/mega:translate-y-0">
                       <span className="block overflow-hidden rounded-xl bg-[var(--bg-surface)]">
                         <img
@@ -317,11 +320,12 @@ export function Header() {
             })}
           </nav>
 
-          <div className="relative z-10 ml-auto flex shrink-0 items-center gap-2.5 sm:gap-3.5">
-            <span className="hidden font-mono-tabular text-[12px] tracking-[0.01em] text-[var(--ink-tertiary)] xl:inline">
-              INDIA · {localTime}
+          <div className="flex items-center gap-4 sm:gap-5">
+            <span className="mono-label hidden font-mono-tabular text-[12px] text-[var(--ink-secondary)] xl:inline">
+              India · {localTime}
             </span>
-            {/* Inspect pill — shown on mobile too, same pill as desktop */}
+            {/* Inspect mode switch — shown on mobile too, same plain
+                text + toggle style as desktop */}
             <button
               type="button"
               role="switch"
@@ -329,19 +333,29 @@ export function Header() {
               onClick={toggleInspectMode}
               title="Toggle Inspect mode (Shortcut: G)"
               data-inspect-toggle="true"
-              className={`relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-[13px] font-medium transition-colors after:absolute after:-inset-y-2 after:-inset-x-1 after:content-[''] ${
+              className={`relative inline-flex cursor-pointer items-center gap-2 bg-transparent mono-label transition-colors after:absolute after:-inset-y-3 after:-inset-x-1.5 after:content-[''] ${
                 inspectMode
-                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                  ? 'text-[var(--ink-primary)]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
+              <span>Inspect mode</span>
               <span
-                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                  inspectMode ? 'bg-[var(--accent-fg)]' : 'bg-[var(--ink-tertiary)]'
+                className={`relative inline-flex h-5 w-9 items-center rounded-full border transition-colors ${
+                  inspectMode
+                    ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)]'
+                    : 'border-[var(--border-strong)] bg-transparent'
                 }`}
                 aria-hidden="true"
-              />
-              <span className="hidden min-[520px]:inline">Inspect</span>
+              >
+                <span
+                  className={`block h-3.5 w-3.5 rounded-full transition-transform ${
+                    inspectMode
+                      ? 'translate-x-[18px] bg-[var(--bg-canvas)]'
+                      : 'translate-x-0.5 bg-[var(--ink-primary)]'
+                  }`}
+                />
+              </span>
             </button>
 
             <ThemeSwitch />
@@ -355,7 +369,7 @@ export function Header() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-overlay"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              className={`relative inline-flex h-10 w-10 shrink-0 cursor-pointer rounded-btn after:absolute after:-inset-1 after:content-[''] items-center justify-center bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-all lg:hidden ${
+              className={`rounded-arrow relative inline-flex h-10 w-11 cursor-pointer after:absolute after:-inset-1 after:content-[''] items-center justify-center bg-[var(--bg-elevated)] text-[var(--ink-primary)] transition-all md:hidden ${
                 mobileOpen ? 'ring-2 ring-[var(--focus-ring)]' : 'border border-[var(--border-hairline)]'
               }`}
             >
@@ -373,7 +387,7 @@ export function Header() {
           aria-modal="true"
           aria-label="Mobile navigation"
           onClick={() => setMobileOpen(false)}
-          className="animate-mp-fade fixed inset-0 top-20 z-40 overflow-y-auto bg-black/20 px-4 pt-3 pb-4 lg:hidden"
+          className="animate-mp-fade fixed inset-0 top-20 z-40 overflow-y-auto bg-black/20 px-4 pt-3 pb-4 backdrop-blur-[2px] md:hidden"
         >
           <div
             onClick={(e) => e.stopPropagation()}

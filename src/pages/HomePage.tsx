@@ -150,7 +150,7 @@ export function HomePage() {
             {/* Right Wide Portrait Frame with Live IST Clock & Coordinates */}
             <div className="col-span-4 sm:col-span-8 lg:col-span-5">
               <Reveal delay={140}>
-                <PortraitFrame aspectClass="aspect-[4/4.35]" priority hideMeta objectPosition="68% 0%" imgTransform="scale(1.22) translateX(-7%)" />
+                <PortraitFrame aspectClass="aspect-[4/4.35]" priority hideMeta objectPosition="62% 0%" imgTransform="scale(1.08) translateX(-3%)" />
               </Reveal>
             </div>
           </div>
