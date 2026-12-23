@@ -725,6 +725,17 @@ function aboutFromData(data: Record<string, unknown>): CmsAboutSection {
   };
 }
 
+const CASE_STUDY_ORDER = ['wordcamp-rajasthan-logo', 'max-addons-case', 'powerpack-elements-case'];
+function orderProjects(items: ProjectItem[]): ProjectItem[] {
+  const cases = CASE_STUDY_ORDER.map((id) => items.find((item) => item.id === id)).filter(Boolean) as ProjectItem[];
+  if (cases.length === 0) return items;
+  const rest = items.filter((item) => !CASE_STUDY_ORDER.includes(item.id));
+  const firstCaseAt = items.findIndex((item) => CASE_STUDY_ORDER.includes(item.id));
+  const before = rest.slice(0, Math.max(0, firstCaseAt));
+  const after = rest.slice(Math.max(0, firstCaseAt));
+  return [...before, ...cases, ...after].map((item, i) => ({ ...item, index: String(i + 1).padStart(2, '0') }));
+}
+
 export function CmsProvider({ children }: { children: React.ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   // First paint uses the last-known Firestore data from this browser when
@@ -750,7 +761,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   });
   const [projects, setProjects] = useState<ProjectItem[]>(() => {
     const items = cachedSections.projects?.items;
-    return Array.isArray(items) ? (items as ProjectItem[]) : defaultProjectsData;
+    return Array.isArray(items) ? orderProjects(items as ProjectItem[]) : defaultProjectsData;
   });
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>(() => {
     const items = cachedSections.testimonials?.items;
@@ -863,7 +874,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
               setExperience(withWordCampRole(data.roles as ExperienceRole[]));
             } else if (sectionId === 'projects') {
               if (Array.isArray(data.groups)) setProjectGroups(data.groups as ProjectGroup[]);
-              if (Array.isArray(data.items)) setProjects(data.items as ProjectItem[]);
+              if (Array.isArray(data.items)) setProjects(orderProjects(data.items as ProjectItem[]));
             } else if (sectionId === 'testimonials' && Array.isArray(data.items)) {
               setTestimonials(data.items as TestimonialItem[]);
             }

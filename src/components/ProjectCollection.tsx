@@ -24,6 +24,31 @@ export function ProjectCollection({
   const { projectGroups } = useCmsContent();
   const { viewMode, setViewMode, wcag, setScrollLocked } = usePortfolioState();
   const [lightboxItem, setLightboxItem] = useState<ProjectItem | null>(null);
+  // Scrollable-row hint: per-group, true when the row is at its end
+  // (or not scrollable at all) so the right-arrow rectangle hides.
+  const [rowAtEnd, setRowAtEnd] = useState<Record<string, boolean>>({});
+  const rowEls = useRef<Record<string, HTMLDivElement | null>>({});
+  const registerRow = (groupId: string, el: HTMLDivElement | null) => {
+    rowEls.current[groupId] = el;
+    if (!el) return;
+    const update = () => {
+      const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
+      setRowAtEnd((prev) => (prev[groupId] === atEnd ? prev : { ...prev, [groupId]: atEnd }));
+    };
+    if (!(el as any).__hintScroll) {
+      (el as any).__hintScroll = true;
+      el.addEventListener('scroll', update, { passive: true });
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(update).observe(el);
+    }
+    update();
+  };
+  const scrollRowRight = (groupId: string) => {
+    const el = rowEls.current[groupId];
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    const step = card ? card.offsetWidth + 24 : el.clientWidth * 0.8;
+    el.scrollBy({ left: step, behavior: 'smooth' });
+  };
 
   // Password Protection state
   const [passwordItem, setPasswordItem] = useState<ProjectItem | null>(null);
@@ -464,8 +489,9 @@ export function ProjectCollection({
               ) : (
                 /* GRID VIEW (work) / side-scroll row (home): vertical wheel
                    scrolls the home row sideways first (attachRowWheel). */
+                <div className={variant === 'home' ? 'relative' : undefined}>
                 <div
-                  ref={variant === 'home' ? attachRowWheel : undefined}
+                  ref={variant === 'home' ? (el) => { attachRowWheel(el); registerRow(group.id, el); } : undefined}
                   className={
                     variant === 'home'
                       ? 'flex gap-6 overflow-x-auto pb-4'
@@ -543,6 +569,19 @@ export function ProjectCollection({
                       </button>
                     );
                   })}
+                </div>
+                {variant === 'home' && (
+                  <button
+                    type="button"
+                    aria-label={`Scroll ${title} right`}
+                    onClick={() => scrollRowRight(group.id)}
+                    className={`absolute right-0 top-0 bottom-4 z-10 flex w-10 items-center justify-center border-l border-[var(--border-hairline)] bg-[color-mix(in_srgb,var(--bg-elevated)_72%,transparent)] text-[var(--ink-tertiary)] backdrop-blur-[2px] transition-opacity duration-300 hover:text-[var(--ink-primary)] sm:w-12 ${
+                      rowAtEnd[group.id] ? 'pointer-events-none opacity-0' : 'opacity-100'
+                    }`}
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                )}
                 </div>
               )}
             </section>
