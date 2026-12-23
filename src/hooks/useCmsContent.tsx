@@ -736,6 +736,12 @@ function orderProjects(items: ProjectItem[]): ProjectItem[] {
   return [...before, ...cases, ...after].map((item, i) => ({ ...item, index: String(i + 1).padStart(2, '0') }));
 }
 
+function withAllisonTestimonial(items: TestimonialItem[]): TestimonialItem[] {
+  const allison = defaultTestimonialsData.find((item) => item.id === 'allison-hott');
+  if (!allison || items.some((item) => item.id === 'allison-hott')) return items;
+  return [allison, ...items].map((item, i) => ({ ...item, index: String(i + 1).padStart(2, '0') }));
+}
+
 export function CmsProvider({ children }: { children: React.ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   // First paint uses the last-known Firestore data from this browser when
@@ -765,7 +771,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   });
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>(() => {
     const items = cachedSections.testimonials?.items;
-    return Array.isArray(items) ? (items as TestimonialItem[]) : defaultTestimonialsData;
+    return Array.isArray(items) ? withAllisonTestimonial(items as TestimonialItem[]) : defaultTestimonialsData;
   });
   const [existsOnServer, setExistsOnServer] = useState<Record<CmsSectionId, boolean>>({
     appearance: false,
@@ -876,7 +882,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
               if (Array.isArray(data.groups)) setProjectGroups(data.groups as ProjectGroup[]);
               if (Array.isArray(data.items)) setProjects(orderProjects(data.items as ProjectItem[]));
             } else if (sectionId === 'testimonials' && Array.isArray(data.items)) {
-              setTestimonials(data.items as TestimonialItem[]);
+              setTestimonials(withAllisonTestimonial(data.items as TestimonialItem[]));
             }
           } catch (error) {
             // Permission errors are structured and surfaced; offline/transient errors fail gracefully to defaults
