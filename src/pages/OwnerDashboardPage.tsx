@@ -250,6 +250,27 @@ export function OwnerDashboardPage() {
   const [newOwnerEmail, setNewOwnerEmail] = useState('');
   const [ownerActionLoading, setOwnerActionLoading] = useState(false);
 
+  const [darkTheme, setDarkTheme] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark',
+  );
+  const toggleTheme = () => {
+    const next = !darkTheme;
+    setDarkTheme(next);
+    const root = document.documentElement;
+    if (next) root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    root.style.colorScheme = next ? 'dark' : 'light';
+    root.style.backgroundColor = next ? '#000000' : '';
+    try {
+      localStorage.setItem('mp-theme', next ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', next ? '#000000' : '#ffffff');
+  };
+
+
   useEffect(() => {
     setDraftAppearance(appearance);
     setDraftSite(site);
@@ -951,26 +972,6 @@ export function OwnerDashboardPage() {
   const allNavTabs = navigationGroups.flatMap((g) => g.items);
   const currentTabDef = allNavTabs.find((t) => t.id === activeTab);
   const activeTabLabel = currentTabDef ? currentTabDef.label : 'Overview';
-  const [darkTheme, setDarkTheme] = useState(
-    () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark',
-  );
-  const toggleTheme = () => {
-    const next = !darkTheme;
-    setDarkTheme(next);
-    const root = document.documentElement;
-    if (next) root.dataset.theme = 'dark';
-    else delete root.dataset.theme;
-    root.style.colorScheme = next ? 'dark' : 'light';
-    root.style.backgroundColor = next ? '#000000' : '';
-    try {
-      localStorage.setItem('mp-theme', next ? 'dark' : 'light');
-    } catch {
-      // ignore
-    }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', next ? '#000000' : '#ffffff');
-  };
-
   return (
     <div className="vault-dashboard animate-mp-route min-h-screen w-full bg-[var(--bg-canvas)] flex flex-col min-w-0 text-[var(--ink-primary)]">
       {/* Top Application Header Bar Across Full Viewport */}
