@@ -242,15 +242,6 @@ export const defaultContent: SiteContent = {
       "alt": "OxyExtended website design"
     },
     {
-      "id": "smartdocs-website",
-      "title": "SmartDocs",
-      "category": "Product & Website Design",
-      "group": "websites",
-      "summary": "Knowledge-base plugin product landing page and UI.",
-      "img": "smart-docs-website.webp",
-      "alt": "SmartDocs website design"
-    },
-    {
       "id": "wpfomify-website",
       "title": "WPFomify",
       "category": "Product & Website Design",
@@ -348,15 +339,6 @@ export const defaultContent: SiteContent = {
       "summary": "Modular editorial section system for landing pages.",
       "img": "organic-farm-template.webp",
       "alt": "Organic farm website design template"
-    },
-    {
-      "id": "dentist-template",
-      "title": "Dentist",
-      "category": "Website Design",
-      "group": "templates",
-      "summary": "Friendly dental clinic website template with services and appointment booking.",
-      "img": "dentist-template.webp",
-      "alt": "Dentist website design template"
     },
     {
       "id": "portfolio-template",

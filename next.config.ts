@@ -28,7 +28,7 @@ const RENAMED = {
   "brand-oxyextended-icons": "oxyextended-icons",
   "website-ideabox-creations": "ideabox-website",
   "website-oxyextended": "oxyextended-website",
-  "website-smart-docs": "smart-docs-website",
+  "website-smart-docs": "smart-docs-logo",
   "website-wpfomify": "wpfomify-website",
   "wordcamp-rajasthan-logo-card": "wordcamp-rajasthan-logo",
 };
