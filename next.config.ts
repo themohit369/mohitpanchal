@@ -26,6 +26,10 @@ const RENAMED = {
   "case-study-powerpack-final": "powerpack-case-study-final",
   "brand-beaver-builder-icons": "beaver-builder-icons",
   "brand-oxyextended-icons": "oxyextended-icons",
+  "website-ideabox-creations": "ideabox-website",
+  "website-oxyextended": "oxyextended-website",
+  "website-smart-docs": "smart-docs-website",
+  "website-wpfomify": "wpfomify-website",
   "wordcamp-rajasthan-logo-card": "wordcamp-rajasthan-logo",
 };
 

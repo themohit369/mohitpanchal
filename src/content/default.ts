@@ -229,7 +229,7 @@ export const defaultContent: SiteContent = {
       "category": "Product & Website Design",
       "group": "websites",
       "summary": "Company website and product showcase architecture for IdeaBox Creations.",
-      "img": "website-ideabox-creations.webp",
+      "img": "ideabox-website.webp",
       "alt": "IdeaBox website design"
     },
     {
@@ -238,7 +238,7 @@ export const defaultContent: SiteContent = {
       "category": "Product & Website Design",
       "group": "websites",
       "summary": "Marketing site and product UI design for OxyExtended.",
-      "img": "website-oxyextended.webp",
+      "img": "oxyextended-website.webp",
       "alt": "OxyExtended website design"
     },
     {
@@ -247,7 +247,7 @@ export const defaultContent: SiteContent = {
       "category": "Product & Website Design",
       "group": "websites",
       "summary": "Knowledge-base plugin product landing page and UI.",
-      "img": "website-smart-docs.webp",
+      "img": "smart-docs-website.webp",
       "alt": "SmartDocs website design"
     },
     {
@@ -256,7 +256,7 @@ export const defaultContent: SiteContent = {
       "category": "Product & Website Design",
       "group": "websites",
       "summary": "Conversion-focused product website for WPFomify.",
-      "img": "website-wpfomify.webp",
+      "img": "wpfomify-website.webp",
       "alt": "WPFomify website design"
     },
     {
@@ -348,6 +348,24 @@ export const defaultContent: SiteContent = {
       "summary": "Modular editorial section system for landing pages.",
       "img": "organic-farm-template.webp",
       "alt": "Organic farm website design template"
+    },
+    {
+      "id": "dentist-template",
+      "title": "Dentist",
+      "category": "Website Design",
+      "group": "templates",
+      "summary": "Friendly dental clinic website template with services and appointment booking.",
+      "img": "dentist-template.webp",
+      "alt": "Dentist website design template"
+    },
+    {
+      "id": "portfolio-template",
+      "title": "Portfolio",
+      "category": "Website Design",
+      "group": "templates",
+      "summary": "Personal portfolio website template for designers.",
+      "img": "portfolio-template.webp",
+      "alt": "Designer portfolio website design template"
     }
   ],
   "homeWork": [
