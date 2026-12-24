@@ -1,0 +1,23 @@
+// Add these two blocks to the existing Firestore rules, next to "match /cms_audit/{auditId}".
+// They use the isOwnerAdmin() function that is already there. Keep everything else as it is:
+// the current live site still reads cms_sections.
+
+    // Site content. Visitors read the live version, only the owner reads older ones and writes.
+    match /site_v3/{version} {
+      allow get: if version == 'live' || isOwnerAdmin();
+      allow list, delete: if isOwnerAdmin();
+      allow create, update: if isOwnerAdmin()
+        && incoming().keys().hasOnly(['rev', 'at', 'json'])
+        && incoming().rev is int && incoming().at is int
+        && incoming().json is string && incoming().json.size() < 1000000;
+    }
+
+    // Uploaded pictures, fonts and the resume.
+    match /site_media/{file} {
+      allow get: if true;
+      allow list, delete: if isOwnerAdmin();
+      allow create: if isOwnerAdmin()
+        && incoming().keys().hasOnly(['type', 'data'])
+        && incoming().type.matches('^(image/(webp|png|jpeg|gif)|font/(woff2?|ttf|otf)|application/pdf)$')
+        && incoming().data is string && incoming().data.size() < 1040000;
+    }
