@@ -18,7 +18,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {["manrope", "inter-tight", "geist-mono"].map((f) => <link key={f} rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossOrigin="" />)}
         <noscript><style>{"#load{display:none}.im.wait img{opacity:1!important}"}</style></noscript>
       </head>
-      <body>
+      {/* Browser extensions such as ColorZilla add attributes to body before React starts */}
+      <body suppressHydrationWarning>
         <NextShell saved={await getSaved()}>{children}</NextShell>
       </body>
     </html>

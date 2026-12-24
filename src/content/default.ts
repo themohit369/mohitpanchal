@@ -225,12 +225,12 @@ export const defaultContent: SiteContent = {
     },
     {
       "id": "ideabox-website",
-      "title": "IdeaBox",
+      "title": "IdeaBox Creations",
       "category": "Product & Website Design",
       "group": "websites",
       "summary": "Company website and product showcase architecture for IdeaBox Creations.",
       "img": "ideabox-website.webp",
-      "alt": "IdeaBox website design"
+      "alt": "IdeaBox Creations website design"
     },
     {
       "id": "oxyextended-website",
