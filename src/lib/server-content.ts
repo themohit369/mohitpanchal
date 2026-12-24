@@ -18,7 +18,8 @@ export async function readDocument(path: string, seconds: number): Promise<Recor
 /** The owner's saved changes, so pages arrive complete from the server. New saves show within a minute. */
 export async function getSaved(): Promise<Partial<SiteContent> | null> {
   try { return parseSaved(await readDocument("site_v3/live", 60))?.data ?? null; } catch (e) {
-    console.error("Saved content could not be read, showing the built-in content.", e);
+    // A warning, not an error: the page still works, and until firestore-additions.rules is published this is expected.
+    console.warn(`Saved content could not be read, showing the built-in content. ${e instanceof Error ? e.message : e}`);
     return null;
   }
 }

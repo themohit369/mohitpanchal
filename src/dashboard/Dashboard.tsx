@@ -70,7 +70,7 @@ function Gate({ children }: { children: ReactNode }) {
       if (!(await store.isOwner())) return setState("no");
       await sync();
       setState("ok");
-    } catch (e) { setState(e instanceof ConflictError ? e.message : "The saved content could not be loaded. Check your connection and try again."); }
+    } catch (e) { setState(e instanceof ConflictError ? e.message : (e as { code?: string })?.code === "permission-denied" ? "Firebase does not allow this yet. Add firestore-additions.rules to the Firestore rules in the Firebase console, then try again." : "The saved content could not be loaded. Check your connection and try again."); }
   };
   useEffect(() => {
     if (started.current) return;

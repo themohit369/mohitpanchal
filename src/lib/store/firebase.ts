@@ -11,7 +11,7 @@ async function connect() {
 let ready: ReturnType<typeof connect> | null = null;
 const firebase = () => (ready ??= connect());
 
-/** Saves to Firestore, so every visitor sees the change. The rules in firestore.rules decide who may write. */
+/** Saves to Firestore, so every visitor sees the change. The rules in firestore-additions.rules decide who may write. */
 export const firebaseStore: Store = {
   reach: "everyone",
   async load() {

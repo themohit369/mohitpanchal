@@ -265,7 +265,7 @@ export const defaultContent: SiteContent = {
       "category": "Website Design",
       "group": "templates",
       "summary": "Modern interior and architecture website template.",
-      "img": "template-home-space.webp",
+      "img": "home-space-template.webp",
       "alt": "Home Space website design template"
     },
     {
@@ -274,7 +274,7 @@ export const defaultContent: SiteContent = {
       "category": "E-commerce Website",
       "group": "templates",
       "summary": "Editorial e-commerce storefront template for furniture.",
-      "img": "template-furniture-store.webp",
+      "img": "furniture-template.webp",
       "alt": "Furniture e-commerce website design template"
     },
     {
@@ -283,7 +283,7 @@ export const defaultContent: SiteContent = {
       "category": "Website Design",
       "group": "templates",
       "summary": "Minimal agency portfolio and services website template.",
-      "img": "template-design-agency.webp",
+      "img": "design-agency-template.webp",
       "alt": "Design agency website template"
     },
     {
@@ -292,7 +292,7 @@ export const defaultContent: SiteContent = {
       "category": "Website Design",
       "group": "templates",
       "summary": "Lead-generation website layout for digital marketing teams.",
-      "img": "template-digital-marketing.webp",
+      "img": "digital-marketing-template.webp",
       "alt": "Digital marketing website design template"
     },
     {
@@ -301,26 +301,8 @@ export const defaultContent: SiteContent = {
       "category": "Website Design",
       "group": "templates",
       "summary": "Property and architectural showcase website template.",
-      "img": "template-builder-real-estate.webp",
+      "img": "builder-real-estate-template.webp",
       "alt": "Builder and real estate website design template"
-    },
-    {
-      "id": "powerpack-anniversary-template",
-      "title": "PowerPack Anniversary",
-      "category": "Campaign Website",
-      "group": "templates",
-      "summary": "Anniversary campaign landing experience for PowerPack.",
-      "img": "template-powerpack-anniversary.webp",
-      "alt": "PowerPack anniversary campaign website"
-    },
-    {
-      "id": "black-friday-template",
-      "title": "Black Friday",
-      "category": "Campaign Design + UI",
-      "group": "templates",
-      "summary": "High-contrast seasonal campaign UI and promotional layout.",
-      "img": "template-black-friday-campaign.webp",
-      "alt": "Black Friday campaign website and UI design"
     },
     {
       "id": "fitness-template",
@@ -328,7 +310,7 @@ export const defaultContent: SiteContent = {
       "category": "Website Design",
       "group": "templates",
       "summary": "Dynamic studio and fitness membership landing template.",
-      "img": "template-fitness-landing.webp",
+      "img": "fitness-template.webp",
       "alt": "Fitness website design template"
     },
     {
@@ -337,7 +319,7 @@ export const defaultContent: SiteContent = {
       "category": "E-commerce Website",
       "group": "templates",
       "summary": "Refined product showcase template for fine jewellery.",
-      "img": "template-jewellery-ecommerce.webp",
+      "img": "jewellery-template.webp",
       "alt": "Jewellery e-commerce website design template"
     },
     {
@@ -346,17 +328,8 @@ export const defaultContent: SiteContent = {
       "category": "Website Design",
       "group": "templates",
       "summary": "Warm culinary menu and reservation website template.",
-      "img": "template-food-restaurant.webp",
+      "img": "food-restaurant-template.webp",
       "alt": "Food and restaurant website design template"
-    },
-    {
-      "id": "max-addons-website-template",
-      "title": "Max Addons",
-      "category": "Product Website + UI",
-      "group": "templates",
-      "summary": "Product landing template crafted for Bricks Builder addons.",
-      "img": "template-max-addons.webp",
-      "alt": "Max Addons product website design"
     },
     {
       "id": "travel-template",
@@ -364,7 +337,7 @@ export const defaultContent: SiteContent = {
       "category": "Website Design",
       "group": "templates",
       "summary": "Destination discovery and itinerary website template.",
-      "img": "template-travel-agency.webp",
+      "img": "travel-template.webp",
       "alt": "Travel website design template"
     },
     {
@@ -373,17 +346,8 @@ export const defaultContent: SiteContent = {
       "category": "Website Design",
       "group": "templates",
       "summary": "Modular editorial section system for landing pages.",
-      "img": "template-editorial-sections-01.webp",
+      "img": "organic-farm-template.webp",
       "alt": "Organic farm website design template"
-    },
-    {
-      "id": "web-template-14",
-      "title": "Section Library",
-      "category": "Website Design",
-      "group": "templates",
-      "summary": "Structured grid and typography section patterns.",
-      "img": "template-editorial-sections-02.webp",
-      "alt": "Section library website design template"
     }
   ],
   "homeWork": [
