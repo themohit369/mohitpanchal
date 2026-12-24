@@ -5,13 +5,14 @@ export type Split = HTMLElement & { _text?: string; _lines?: HTMLElement[]; _twe
 /** Splits a headline where its text wraps, so each line can slide up on its own. */
 export function splitLines(el: Split) {
   const text = el._text ?? (el._text = el.textContent!.trim().replace(/\s+/g, " "));
-  const words = text.split(" ").map((w) => {
+  // A line may also wrap after a hyphen, so "conversion-focused" is two pieces. Each piece keeps its own space.
+  const words = (text.match(/[^\s-]*-+\s*|[^\s-]+\s*/g) ?? []).map((w) => {
     const i = document.createElement("i");
     i.style.fontStyle = "normal";
     i.textContent = w;
     return i;
   });
-  el.replaceChildren(...words.flatMap((w, i) => (i ? [document.createTextNode(" "), w] : [w])));
+  el.replaceChildren(...words);
   const rows: string[][] = [];
   let top: number | null = null;
   words.forEach((w) => {
@@ -22,7 +23,7 @@ export function splitLines(el: Split) {
   el.replaceChildren(...rows.map((r) => {
     const outer = document.createElement("span"), inner = document.createElement("span");
     outer.className = "ln";
-    inner.textContent = r.join(" ") + " ";
+    inner.textContent = r.join("");
     outer.append(inner);
     el._lines!.push(inner);
     return outer;

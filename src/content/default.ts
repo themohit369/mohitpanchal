@@ -125,7 +125,7 @@ export const defaultContent: SiteContent = {
       "category": "Logo Design · Visual Identity",
       "group": "case-studies",
       "summary": "Logo designed as a community contribution, rooted in Rajasthani folk culture.",
-      "img": "wordcamp-rajasthan-logo-card.webp",
+      "img": "wordcamp-rajasthan-logo.webp",
       "alt": "WordCamp Rajasthan logo design and visual identity moodboard inspired by Rajasthani folk culture",
       "case": "wordcamp-rajasthan"
     },
@@ -135,7 +135,7 @@ export const defaultContent: SiteContent = {
       "category": "Product Design · UX/UI",
       "group": "case-studies",
       "summary": "Product positioning, brand identity, and conversion-focused marketing website.",
-      "img": "case-study-max-addons-hero.webp",
+      "img": "max-addons-case-study-cover.webp",
       "alt": "Max Addons for Bricks product design and UX/UI case study",
       "case": "max-addons"
     },
@@ -145,7 +145,7 @@ export const defaultContent: SiteContent = {
       "category": "Product Design · UX/UI",
       "group": "case-studies",
       "summary": "Scalable UI patterns and consistent controls across an Elementor widget suite.",
-      "img": "case-study-powerpack-hero.webp",
+      "img": "powerpack-case-study-cover.webp",
       "alt": "PowerPack Elements product design and UX/UI case study",
       "case": "powerpack-elements"
     },
@@ -155,7 +155,7 @@ export const defaultContent: SiteContent = {
       "category": "Icon Design · Visual System",
       "group": "brand-identity",
       "summary": "Custom module and builder icon system designed for crisp visual clarity.",
-      "img": "brand-beaver-builder-icons.webp",
+      "img": "beaver-builder-icons.webp",
       "alt": "Beaver Builder icon system designed by Mohit Panchal"
     },
     {
@@ -164,7 +164,7 @@ export const defaultContent: SiteContent = {
       "category": "Icon Design · Visual System",
       "group": "brand-identity",
       "summary": "Consistent geometric icon library built for Oxygen Builder modules.",
-      "img": "brand-oxyextended-icons.webp",
+      "img": "oxyextended-icons.webp",
       "alt": "OxyExtended icon system designed by Mohit Panchal"
     },
     {
@@ -173,7 +173,7 @@ export const defaultContent: SiteContent = {
       "category": "Logo Design · Visual Identity",
       "group": "brand-identity",
       "summary": "Brand mark and visual identity for PowerPack Elements.",
-      "img": "brand-powerpack-logo.webp",
+      "img": "powerpack-logo.webp",
       "alt": "PowerPack Elements logo design",
       "case": "powerpack-elements"
     },
@@ -183,7 +183,7 @@ export const defaultContent: SiteContent = {
       "category": "Logo Design · Brand Identity",
       "group": "brand-identity",
       "summary": "Minimalist wordmark and brand identity for The Drip Line.",
-      "img": "brand-the-drip-line-logo.webp",
+      "img": "the-drip-line-logo.webp",
       "alt": "The Drip Line logo and brand identity"
     },
     {
@@ -192,7 +192,7 @@ export const defaultContent: SiteContent = {
       "category": "Logo Design · Brand Identity",
       "group": "brand-identity",
       "summary": "Visual identity and logo system for Max Addons for Bricks.",
-      "img": "brand-max-addons-logo.webp",
+      "img": "max-addons-logo.webp",
       "alt": "Max Addons brand identity and logo design",
       "case": "max-addons"
     },
@@ -202,7 +202,7 @@ export const defaultContent: SiteContent = {
       "category": "Logo Design · Visual Identity",
       "group": "brand-identity",
       "summary": "Product logo and visual identity for WPFomify social proof plugin.",
-      "img": "brand-wpfomify-logo.webp",
+      "img": "wpfomify-logo.webp",
       "alt": "WPFomify logo and visual identity"
     },
     {
@@ -211,7 +211,7 @@ export const defaultContent: SiteContent = {
       "category": "Logo Design · Visual Identity",
       "group": "brand-identity",
       "summary": "Clean documentation product mark and brand visual language.",
-      "img": "brand-smart-docs-logo.webp",
+      "img": "smart-docs-logo.webp",
       "alt": "SmartDocs logo and visual identity"
     },
     {
@@ -220,7 +220,7 @@ export const defaultContent: SiteContent = {
       "category": "Logo Design · Visual Identity",
       "group": "brand-identity",
       "summary": "Logo and visual identity for OxyExtended product suite.",
-      "img": "brand-oxyextended-logo.webp",
+      "img": "oxyextended-logo.webp",
       "alt": "OxyExtended logo and visual identity"
     },
     {
@@ -391,7 +391,7 @@ export const defaultContent: SiteContent = {
         }
       ],
       "heroImage": {
-        "img": "case-study-powerpack-hero.webp",
+        "img": "powerpack-case-study-hero.webp",
         "alt": "PowerPack Elements Elementor product design interface"
       },
       "storyTitle": "Product Challenge • UX Solution • UI System",
@@ -413,7 +413,7 @@ export const defaultContent: SiteContent = {
         }
       ],
       "storyImage": {
-        "img": "case-study-powerpack-story.webp",
+        "img": "powerpack-case-study-story.webp",
         "alt": "PowerPack Elements UI/UX design system and Elementor interface"
       },
       "outcomeTitle": "Reflection",
@@ -425,7 +425,7 @@ export const defaultContent: SiteContent = {
         "Developer Friendly Design"
       ],
       "outcomeImage": {
-        "img": "case-study-powerpack-final.webp",
+        "img": "powerpack-case-study-final.webp",
         "alt": "PowerPack Elements final product interface and reusable UI patterns"
       },
       "nextSlug": "wordcamp-rajasthan"
@@ -457,7 +457,7 @@ export const defaultContent: SiteContent = {
         }
       ],
       "heroImage": {
-        "img": "case-study-max-addons-hero.webp",
+        "img": "max-addons-case-study-hero.webp",
         "alt": "Max Addons for Bricks product branding and website design"
       },
       "storyTitle": "Brand Challenge • UX Solution • Design System",
@@ -479,7 +479,7 @@ export const defaultContent: SiteContent = {
         }
       ],
       "storyImage": {
-        "img": "case-study-max-addons-story.webp",
+        "img": "max-addons-case-study-story.webp",
         "alt": "Max Addons for Bricks brand identity and UI design system"
       },
       "outcomeTitle": "Reflection",
@@ -491,7 +491,7 @@ export const defaultContent: SiteContent = {
         "Product UI"
       ],
       "outcomeImage": {
-        "img": "case-study-max-addons-final.webp",
+        "img": "max-addons-case-study-final.webp",
         "alt": "Max Addons for Bricks marketing website and responsive UI design"
       },
       "nextSlug": "powerpack-elements"
