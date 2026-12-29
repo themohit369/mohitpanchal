@@ -1,10 +1,5 @@
-node_modules
-.next
-.env
-.env.*
-!.env.example
-next-env.d.ts
-*.tsbuildinfo
 .DS_Store
+node_modules
 .vercel
+.env*
 _old-site

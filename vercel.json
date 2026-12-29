@@ -1,4 +1,224 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs"
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/images/og-image.webp",
+      "destination": "/og-image.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/apple-touch-icon.png",
+      "destination": "/apple-touch-icon.png",
+      "permanent": true
+    },
+    {
+      "source": "/images/favicon-32x32.png",
+      "destination": "/favicon.png",
+      "permanent": true
+    },
+    {
+      "source": "/images/template-builder-real-estate:small(-sm)?.webp",
+      "destination": "/img/l/builder-real-estate-template.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/template-design-agency:small(-sm)?.webp",
+      "destination": "/img/l/design-agency-template.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/template-digital-marketing:small(-sm)?.webp",
+      "destination": "/img/l/digital-marketing-template.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/template-furniture-store:small(-sm)?.webp",
+      "destination": "/img/l/furniture-template.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/template-fitness-landing:small(-sm)?.webp",
+      "destination": "/img/l/fitness-template.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/template-home-space:small(-sm)?.webp",
+      "destination": "/img/l/home-space-template.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/template-jewellery-ecommerce:small(-sm)?.webp",
+      "destination": "/img/l/jewellery-template.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/template-food-restaurant:small(-sm)?.webp",
+      "destination": "/img/l/food-restaurant-template.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/template-editorial-sections-01:small(-sm)?.webp",
+      "destination": "/img/l/organic-farm-template.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/template-travel-agency:small(-sm)?.webp",
+      "destination": "/img/l/travel-template.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/brand-max-addons-logo:small(-sm)?.webp",
+      "destination": "/img/l/max-addons-logo.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/brand-oxyextended-logo:small(-sm)?.webp",
+      "destination": "/img/l/oxyextended-logo.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/brand-powerpack-logo:small(-sm)?.webp",
+      "destination": "/img/l/powerpack-logo.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/brand-smart-docs-logo:small(-sm)?.webp",
+      "destination": "/img/l/smart-docs-logo.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/brand-the-drip-line-logo:small(-sm)?.webp",
+      "destination": "/img/l/the-drip-line-logo.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/brand-wpfomify-logo:small(-sm)?.webp",
+      "destination": "/img/l/wpfomify-logo.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/case-study-max-addons-story:small(-sm)?.webp",
+      "destination": "/img/l/max-addons-case-study-story.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/case-study-max-addons-hero:small(-sm)?.webp",
+      "destination": "/img/l/max-addons-case-study-hero.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/case-study-max-addons-final:small(-sm)?.webp",
+      "destination": "/img/l/max-addons-case-study-final.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/case-study-powerpack-hero:small(-sm)?.webp",
+      "destination": "/img/l/powerpack-case-study-hero.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/case-study-powerpack-story:small(-sm)?.webp",
+      "destination": "/img/l/powerpack-case-study-story.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/case-study-powerpack-final:small(-sm)?.webp",
+      "destination": "/img/l/powerpack-case-study-final.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/brand-beaver-builder-icons:small(-sm)?.webp",
+      "destination": "/img/l/beaver-builder-icons.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/brand-oxyextended-icons:small(-sm)?.webp",
+      "destination": "/img/l/oxyextended-icons.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/website-ideabox-creations:small(-sm)?.webp",
+      "destination": "/img/l/ideabox-website.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/website-oxyextended:small(-sm)?.webp",
+      "destination": "/img/l/oxyextended-website.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/website-smart-docs:small(-sm)?.webp",
+      "destination": "/img/l/smart-docs-logo.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/website-wpfomify:small(-sm)?.webp",
+      "destination": "/img/l/wpfomify-website.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/wordcamp-rajasthan-logo-card:small(-sm)?.webp",
+      "destination": "/img/l/wordcamp-rajasthan-logo.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/:name([a-z0-9-]+)-sm.webp",
+      "destination": "/img/l/:name.webp",
+      "permanent": true
+    },
+    {
+      "source": "/images/:name([a-z0-9-]+).webp",
+      "destination": "/img/l/:name.webp",
+      "permanent": true
+    },
+    {
+      "source": "/img/:name([a-z0-9-]+)-:end(template|website|icons).webp",
+      "destination": "/img/l/:name-:end.webp",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/media/:id",
+      "destination": "/api/media?id=:id"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/(img|audio|video|fonts)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
+  ]
 }

@@ -1,0 +1,12 @@
+/* Addresses and titles of the pages, and the count of page views. */
+const AT = {"home":"/","work":"/work","about":"/about","laws":"/laws-of-ux","atomic":"/atomic-design","legal":"/legal-notice","privacy":"/privacy-policy"}, TITLES = {"home":"Mohit Panchal — Remote UI/UX Designer & Product Designer","work":"UI/UX, Templates & Website Design Work — Mohit Panchal","about":"About — Product & UI/UX Designer | Mohit Panchal","laws":"Laws of UX — 21 Laws with Examples | Mohit Panchal","atomic":"Atomic Design — Interactive Guide | Mohit Panchal","legal":"Legal Notice — Mohit Panchal","privacy":"Privacy Policy — Mohit Panchal","powerpack-elements":"PowerPack Elements — UI/UX Case Study | Mohit Panchal","max-addons":"Max Addons — Brand & UI/UX Case Study | Mohit Panchal","wordcamp-rajasthan":"WordCamp Rajasthan — Logo Case Study | Mohit Panchal"};
+export const pathOf = (r) => AT[r] || (r === '404' ? '/404' : '/work/' + r);
+export const routeAt = (p) => { p = p.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1'); return Object.keys(AT).find((k) => AT[k] === p) || p.match(/^\/work\/([\w-]+)$/)?.[1] || ''; };
+export const titleOf = (r, c) => TITLES[r] || (c ? c.title + ' — Case Study | Mohit Panchal' : 'Page not found — Mohit Panchal');
+/* Google Analytics, on the real address only */
+const ID = 'G-GQXNW3SC4F';
+export function seenPage(route) {
+  if (location.host !== 'mohitpanchal.vercel.app') return;
+  if (!window.gtag) { window.dataLayer = []; window.gtag = function () { window.dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', ID, { send_page_view: false }); const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; document.head.append(s); }
+  gtag('event', 'page_view', { page_title: document.title, page_location: location.origin + pathOf(route), page_path: pathOf(route) });
+}
