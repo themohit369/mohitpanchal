@@ -693,3 +693,10 @@ body.under1 .brand{opacity:0;visibility:hidden;transition:opacity .16s,visibilit
 /* an open list or calendar holds the page behind it still, by finger as well */
 html:has(dialog.cal[open]){overflow:hidden}dialog.cal{touch-action:none;overscroll-behavior:contain}dialog.cal>div{touch-action:pan-y;overscroll-behavior:contain}
 @media(max-width:820px){.yard .msg br{display:none}}
+
+/* the opening: availability above the job title, the social links under the name */
+.con p{margin:0;font-size:var(--sm);color:var(--mut)}.con .sl{display:inline-flex;align-items:center;font-size:var(--sm);line-height:1.4;font-weight:500;letter-spacing:-.006em;color:var(--fg);white-space:nowrap;text-decoration:none;position:relative}.con .sl::after{content:"";position:absolute;inset:-12px -6px}.con .ar path+path{transform:translate(-14px,14px)}.con .ar path{transition:transform .5s var(--e)}@media(hover:hover){.con .sl:hover .ar path{transform:translate(14px,-14px)}.con .sl:hover .ar path+path{transform:none}}
+.hero .ttl{position:absolute;z-index:2;left:var(--pad);bottom:var(--nt,320px);pointer-events:none}.hero .ttl p{position:static;margin:0}.hero .ttl .av{margin-bottom:14px;color:var(--fg)}.con{position:absolute;z-index:2;left:var(--pad);bottom:128px;display:grid;grid-template-columns:repeat(12,var(--c));column-gap:var(--g);align-items:center;pointer-events:none}.con>*{grid-column:span 2;justify-self:start}.con .sl{pointer-events:auto}.insp .hero .ttl{pointer-events:auto}
+@media(max-width:820px){.con{right:var(--pad);display:flex;flex-wrap:wrap;gap:8px 28px}}
+@media(max-width:699px){.hero{height:auto!important;min-height:var(--hh,100svh);padding:calc(var(--nb,440px) + 22px) var(--pad) 116px}.hero .ttl,.con{position:relative;left:auto;right:auto;bottom:auto}.hero .ttl .av{margin-bottom:10px}.con{margin-top:28px;gap:0 22px}.con p{width:100%;margin-bottom:4px}.con .sl{min-height:44px}.con .sl::after{content:none}}
+.con .ar{margin-left:6px}.con p{white-space:nowrap}

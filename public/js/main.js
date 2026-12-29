@@ -90,7 +90,7 @@ const PAGES = {
   home: () => parts('home', [['hero', `
   <section class="hero">
     <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><h1 class="sr">${esc(D.site.name)}</h1><a class="win" href="#work" aria-label="${esc(D.hero.workSectionCta)}"></a></div>${D.look.reel && D.site.showreel ? REEL : ''}
-    <p class="big2">${D.hero.heroLines.map(esc).join(' <br>')}</p><p class="av"><i></i>${esc(D.hero.availability)}</p><p class="pl">${esc(D.hero.place)}</p>
+    <div class="ttl"><p class="av"><i></i>${esc(D.hero.availability)}</p><p class="big2">${D.hero.heroLines.map(esc).join(' <br>')}</p></div><div class="con"><p>Connect with me</p>${D.links.social.map((l) => ext(l.href, l.name, 'sl')).join('')}</div><p class="pl">${esc(D.hero.place)}</p>
   </section>
   `], ['', '<div class="ribbon">'], ['lead', `<section class="sec lead"><div>${H('p', D.hero.heroLead, 'big3')}${D.show.home.numbers === false ? '' : facts(D.hero.facts)}</div></section>`], ['reel', `
   <section class="reel"><div class="pin"><canvas aria-hidden="true"></canvas><a class="rc" href="#work" aria-label="${esc(D.hero.workSectionCta)}"><h2 class="r1">${esc(D.site.workHeading)}</h2><span class="r2">${D.projects.length} projects</span><span class="rb0"><span>View all <br>projects</span></span></a></div></section>
@@ -271,7 +271,7 @@ async function mount(route, y = 0) {
   const g = $('[data-guide]'); if (g) { const m = await import('../lib/guides.js'); unguide = m.mount(g, g.dataset.guide); await new Promise((r) => setTimeout(r, 60)); const off = steady(g), gone = unguide; unguide = () => { off(); gone?.(); }; }
   if (GL.ready) {
     if (!calm) { const keep = new Set(); $$('img[data-gl]').forEach((i) => { keep.add(i.getAttribute('src')); layer.add(i, i.getAttribute('src')); }); GL.freeTex(keep); }
-    const st = $('#stage'); if (st) heroName = new GL.Liquid($('canvas', st), $('.hero'), D.site.name, { urls: D.homeWork.slice(0, 6).map((id) => L(byId[id].img)), win: $('.win', st), low: innerWidth < 700 ? 168 : 112, paper: hexNum(D.look.bg) });
+    const st = $('#stage'); if (st) heroName = new GL.Liquid($('canvas', st), $('.hero'), D.site.name, { urls: D.homeWork.slice(0, 6).map((id) => L(byId[id].img)), win: $('.win', st), low: innerWidth < 700 ? 168 : 188, paper: hexNum(D.look.bg) });
     if ($('.hey')) new GL.Liquid($('.hey canvas'), $('.ft'), D.site.footerHeading, { color: 0xffffff, paper: hexNum(D.look.ink), like: D.site.name });
     const pl = $('#pile'); if (pl) { const p = new GL.Pile($('canvas', pl), pl, D.tools); pl.classList.add('gl'); press('.tools [data-g]', (b) => p.choose(+b.dataset.g)); }
   } else { document.documentElement.classList.add('flat'); press('.tools button', (b) => $$('#pile li').forEach((l) => { l.hidden = +b.dataset.g >= 0 && l.dataset.g !== b.dataset.g; })); }
