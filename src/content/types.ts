@@ -32,6 +32,8 @@ export interface CaseStudy {
   outcomeHeading: string;
   outcomeBody: string;
   closingLine?: string;
+  /** What someone else wrote about the work, with a link to the page. */
+  mention?: { quote: string; source: string; href: string };
   outcomeTags: string[];
   outcomeImage: Picture;
   nextSlug: string;

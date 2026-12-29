@@ -11,8 +11,6 @@ interface Editor {
   store: Store;
   open: boolean;
   setOpen: (open: boolean) => void;
-  /** This person has used the dashboard here, so the footer can link to it. */
-  known: boolean;
   draft: SiteContent;
   /** Changes one part of the draft. The site follows after Save. */
   change: <K extends keyof SiteContent>(key: K, value: SiteContent[K]) => void;
@@ -26,7 +24,6 @@ interface Editor {
 const EditorContext = createContext<Editor | null>(null);
 export const useEditor = () => useContext(EditorContext)!;
 
-const KNOWN = "dash-used";
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** Only the parts that differ from the built-in content are saved. */
 export function changedParts(content: SiteContent): Partial<SiteContent> {
@@ -59,14 +56,6 @@ export function SiteData({ saved, store, children }: Props) {
     if (late) void store.load().then((s) => { if (s && !touched.current && s.rev > rev.current) show(take(s)); }, () => {});
   }, [late, store, show, take]);
 
-  const [known, setKnown] = useState(false);
-  useEffect(() => {
-    if (open) { try { localStorage.setItem(KNOWN, "1"); } catch { /* private window */ } setKnown(true); return; }
-    let used = false;
-    try { used = localStorage.getItem(KNOWN) === "1"; } catch { /* private window */ }
-    if (used) setKnown(true); else if (store.reach === "everyone" && !store.signIn) void store.isOwner().then(setKnown, () => {});
-  }, [open, store]);
-
   const edit = useCallback((next: (d: SiteContent) => SiteContent) => { touched.current = true; setDraft(next); }, []);
 
   const setOpen = useCallback((next: boolean) => {
@@ -85,7 +74,7 @@ export function SiteData({ saved, store, children }: Props) {
   }, [dirty]);
 
   const editor = useMemo<Editor>(() => ({
-    store, open, setOpen, known, draft, dirty,
+    store, open, setOpen, draft, dirty,
     change: (key, value) => edit((d) => ({ ...d, [key]: value })),
     replace: (data) => edit(() => withSaved(data)),
     discard: () => { touched.current = false; setDraft(live); show(live); },
@@ -101,7 +90,7 @@ export function SiteData({ saved, store, children }: Props) {
       const next = take(s);
       if (!same(next, live)) show(next);
     },
-  }), [store, open, setOpen, known, draft, dirty, live, edit, show, take]);
+  }), [store, open, setOpen, draft, dirty, live, edit, show, take]);
 
   return <EditorContext value={editor}><ContentContext value={shown}>{children}</ContentContext></EditorContext>;
 }

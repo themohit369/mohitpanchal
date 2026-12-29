@@ -62,12 +62,30 @@ function Pin({ onPass }: { onPass: () => void }) {
   );
 }
 
+/** What went wrong with the Google window, in plain words. */
+const SIGN_IN_ERRORS: Record<string, string> = {
+  "auth/popup-blocked": "The browser blocked the Google window. Allow pop-ups for this site, then try again.",
+  "auth/popup-closed-by-user": "The Google window was closed before the sign-in finished. Try again.",
+  "auth/cancelled-popup-request": "The Google window was closed before the sign-in finished. Try again.",
+  "auth/unauthorized-domain": "Firebase does not allow sign-in on this address. Add it under Authentication, Settings, Authorized domains.",
+  "auth/operation-not-allowed": "Google sign-in is off in Firebase. Turn it on under Authentication, Sign-in method.",
+  "auth/network-request-failed": "Google could not be reached. Check your connection, or pause your ad blocker, then try again.",
+};
+const signInError = (e: unknown) => {
+  const code = (e as { code?: string })?.code ?? "";
+  return SIGN_IN_ERRORS[code] ?? `The sign-in did not finish. Try again.${code && ` (${code})`}`;
+};
+
 /** Lets only the owner through, and starts from the newest saved version. */
 function Gate({ children }: { children: ReactNode }) {
-  const { store, sync } = useEditor(), [state, setState] = useState<"check" | "ok" | "no" | string>("check"), started = useRef(false);
+  const { store, sync } = useEditor(), [state, setState] = useState<"check" | "ok" | "no" | string>("check"), [problem, setProblem] = useState(""), started = useRef(false);
   const check = async () => {
     try {
-      if (!(await store.isOwner())) return setState("no");
+      if (!(await store.isOwner())) {
+        const email = await store.account?.();
+        if (email) setProblem(`${email} cannot edit this site. Choose the owner's Google account.`);
+        return setState("no");
+      }
       await sync();
       setState("ok");
     } catch (e) { setState(e instanceof ConflictError ? e.message : (e as { code?: string })?.code === "permission-denied" ? "Firebase does not allow this yet. Add firestore-additions.rules to the Firestore rules in the Firebase console, then try again." : "The saved content could not be loaded. Check your connection and try again."); }
@@ -83,7 +101,7 @@ function Gate({ children }: { children: ReactNode }) {
       <div role="status">
         {state === "check" && <p>Checking</p>}
         {state === "no" && (store.signIn
-          ? <><p>Sign in with the owner&apos;s Google account to edit the site.</p><button type="button" className="d-b d-main" onClick={() => void store.signIn!().then(check, () => setState("The sign-in did not finish. Try again."))}>Sign in with Google</button></>
+          ? <><p>Sign in with the owner&apos;s Google account to edit the site.</p>{problem && <p className="d-err">{problem}</p>}<button type="button" className="d-b d-main" onClick={() => { setProblem(""); void store.signIn!().then(check, (e) => setProblem(signInError(e))); }}>Sign in with Google</button></>
           : <p>Only the owner of this site can edit it.</p>)}
         {!["check", "no"].includes(state) && <><p className="d-err">{state}</p><button type="button" className="d-b" onClick={() => { setState("check"); void check(); }}>Try again</button></>}
       </div>

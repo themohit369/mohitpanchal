@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { picture } from "@/lib/asset";
 import { useEditor } from "@/dashboard/SiteData";
@@ -70,16 +70,25 @@ function NavLink({ to, children }: { to: string; children: string }) {
 
 const INDIA = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 
+/** Five quick clicks or taps on the time open the dashboard, so no link or address gives it away. */
+const TAPS = 5, TAP_GAP = 1000;
+
 /** The time in India. Filled in after load, because the server cannot know when the page is read. */
 function Clock() {
-  const [now, setNow] = useState("");
+  const [now, setNow] = useState(""), { setOpen } = useEditor(), taps = useRef({ count: 0, at: 0 });
+  const tap = (e: MouseEvent) => {
+    const t = taps.current, time = e.timeStamp;
+    t.count = time - t.at < TAP_GAP ? t.count + 1 : 1;
+    t.at = time;
+    if (t.count === TAPS) { t.count = 0; setOpen(true); }
+  };
   useEffect(() => {
     let id = 0;
     const tick = () => { setNow(INDIA.format(new Date())); id = window.setTimeout(tick, 1000 - (Date.now() % 1000) + 5); };
     tick();
     return () => clearTimeout(id);
   }, []);
-  return now && <time className="clock" aria-label={`Time in India ${now.slice(0, 5)}`}>{now} <span>UTC+5:30</span></time>;
+  return now && <time className="clock" onClick={tap} aria-label={`Time in India ${now.slice(0, 5)}`}>{now} <span>UTC+5:30</span></time>;
 }
 
 /** Turns the interaction sounds on and off. They are on again after every reload. */
@@ -132,7 +141,7 @@ function Menu({ open, close }: { open: boolean; close: () => void }) {
 }
 
 function Footer() {
-  const { links, site } = useContent(), { known, open, setOpen } = useEditor();
+  const { links, site } = useContent();
   // The links fill columns of three. After nine the three columns grow together, so any number keeps the layout. Phones have two columns.
   const list = [...links.social, ...links.footer].filter((l) => l.name && l.href), n = list.length;
   return (
@@ -140,7 +149,7 @@ function Footer() {
       <div className="g">
         <div className="fl"><a className="mail" href={`mailto:${links.email}`}>{links.email}</a><div className="cta"><Btn to={workMail(links.email)}>Let&apos;s Connect</Btn>{links.contra && <Btn to={links.contra}>Hire me on Contra</Btn>}</div></div>
         <div className="fl fl-l m" style={vars({ "--r": Math.max(3, Math.ceil(n / 3)), "--rm": Math.max(1, Math.ceil(n / 2)) })}>{list.map((l, i) => <Ext key={i} href={l.href}>{l.name}</Ext>)}</div>
-        <div className="fl m"><Go to="/legal-notice">Legal notice</Go><Go to="/privacy-policy">Privacy policy</Go>{known && !open && <button type="button" className="lnk-d" onClick={() => setOpen(true)}>Dashboard</button>}</div>
+        <div className="fl m"><Go to="/legal-notice">Legal notice</Go><Go to="/privacy-policy">Privacy policy</Go></div>
       </div>
       <h2 className="hey" id="contact"><span className="ln"><span>{site.footerHeading}</span></span></h2>
     </footer>

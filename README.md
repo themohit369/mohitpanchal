@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The dashboard is at http://localhost:3000/dashboard, password `0000`.
+Open http://localhost:3000. To open the dashboard, click or tap the time at the top of any page five times quickly. The password is `0000`.
 
 ## Where things are
 
@@ -31,7 +31,7 @@ Open http://localhost:3000. The dashboard is at http://localhost:3000/dashboard,
 The site uses the same Firebase project as the old one. Its values are in `src/lib/store/firebase-applet-config.json`.
 
 1. In the Firebase console open Firestore Database > Rules. Paste `firestore-additions.rules` right under `match /databases/{database}/documents {` and publish. Leave the existing rules in place. This is needed once.
-2. Open `/dashboard`, enter the password and sign in with the owner's Google account. The accounts are listed in `src/lib/store/firebase-config.ts` and in `isSiteOwner()` in the rules.
+2. Open the dashboard, enter the password and sign in with the owner's Google account. The accounts are listed in `src/lib/store/firebase-config.ts` and in `isSiteOwner()` in the rules.
 
 A save shows on the site within about a minute. Uploaded files are kept in Firestore, up to 740 KB each. Pictures are made smaller automatically.
 

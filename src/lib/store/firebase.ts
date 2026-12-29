@@ -23,6 +23,11 @@ export const firebaseStore: Store = {
     await me.authStateReady();
     return !!me.currentUser?.emailVerified && OWNERS.includes((me.currentUser.email ?? "").toLowerCase());
   },
+  async account() {
+    const { me } = await firebase();
+    await me.authStateReady();
+    return me.currentUser?.email ?? null;
+  },
   async signIn() {
     const { auth, me } = await firebase(), google = new auth.GoogleAuthProvider();
     google.setCustomParameters({ prompt: "select_account" });

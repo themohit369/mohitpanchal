@@ -1,5 +1,5 @@
 "use client";
-import { lazy, Suspense, useCallback, useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { SiteContent } from "@/content/types";
 import { SiteData, useEditor } from "@/dashboard/SiteData";
@@ -16,8 +16,7 @@ export function NextShell({ saved, children }: { saved: Partial<SiteContent> | n
 }
 
 function Site({ children }: { children: ReactNode }) {
-  const router = useRouter(), path = usePathname(), { open, setOpen } = useEditor(), dash = path === "/dashboard";
+  const router = useRouter(), path = usePathname(), { open } = useEditor();
   const push = useCallback((to: string) => router.push(to, { scroll: false }), [router]);
-  useEffect(() => { if (dash) setOpen(true); }, [dash, setOpen]);
-  return <><Analytics /><Shell path={dash ? "/" : path} href={href} push={push} panel={open && <Suspense><Dashboard /></Suspense>}>{children}</Shell></>;
+  return <><Analytics /><Shell path={path} href={href} push={push} panel={open && <Suspense><Dashboard /></Suspense>}>{children}</Shell></>;
 }

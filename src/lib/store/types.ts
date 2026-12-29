@@ -11,6 +11,8 @@ export interface Store {
   isOwner(): Promise<boolean>;
   /** Present when the owner has to sign in first. */
   signIn?(): Promise<void>;
+  /** Email of the signed-in account, owner or not. */
+  account?(): Promise<string | null>;
   /** Saves on top of revision `base`. Throws ConflictError when someone saved in between. */
   save(data: Partial<SiteContent>, base: number): Promise<Saved>;
   /** Keeps a file and returns the value to store in the content. */

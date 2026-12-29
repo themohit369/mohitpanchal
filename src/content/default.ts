@@ -544,6 +544,11 @@ export const defaultContent: SiteContent = {
       "outcomeHeading": "Celebrating regional culture through a shared identity.",
       "outcomeBody": "The resulting direction brings Rajasthan's cultural richness into the WordPress community through a recognisable logo and a growing collection of visual assets and branding applications.",
       "closingLine": "Rooted in Rajasthan. Connected by WordPress.",
+      "mention": {
+        "quote": "A heartfelt thanks to our designer, Mohit Panchal, for creating such an exceptionally beautiful logo.",
+        "source": "WordCamp Rajasthan 2026, official site",
+        "href": "https://rajasthan.wordcamp.org/2026/unveiling-the-story-behind-the-wordcamp-rajasthan-logo/"
+      },
       "outcomeTags": [
         "Logo Design",
         "Visual Identity",
@@ -737,6 +742,11 @@ export const defaultContent: SiteContent = {
         },
         {
           "text": "Created OG images and social post graphics for the event."
+        },
+        {
+          "lead": "Credited as the logo designer",
+          "href": "https://rajasthan.wordcamp.org/2026/unveiling-the-story-behind-the-wordcamp-rajasthan-logo/",
+          "text": "on the official WordCamp Rajasthan 2026 site."
         },
         {
           "text": "Worked on website design explorations for the event; the direction was not selected in the end."

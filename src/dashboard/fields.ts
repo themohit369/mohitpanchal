@@ -27,6 +27,7 @@ export const CASE_FIELDS: Field[] = [
   pic("heroImage", "Main picture"), t("storyTitle", "Story heading"),
   { key: "storySteps", label: "Story steps", type: "list", add: "Add a step", title: (i) => String(i.label || i.heading || "New step"), make: () => ({ label: "", heading: "", body: "" }), fields: [t("label", "Label"), t("heading", "Heading"), area("body", "Text")] },
   pic("storyImage", "Story picture"), t("outcomeTitle", "Result section heading"), t("outcomeHeading", "Result headline"), area("outcomeBody", "Result text"), area("closingLine", "Closing line"),
+  group("mention", "Mentioned by", [area("quote", "What they wrote", "Leave empty to hide this part."), t("source", "Name of the page"), url("href", "Link to the page")]),
   { key: "outcomeTags", label: "Result tags", type: "tags" }, pic("outcomeImage", "Result picture"),
   { key: "nextSlug", label: "Next project", type: "select", options: (c) => Object.values(c.cases).map((k) => [k.slug, k.title]) },
 ];

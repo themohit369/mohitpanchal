@@ -6,11 +6,11 @@ import { SITE_URL } from "@/lib/site-url";
 
 declare global { interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void } }
 
-/** Google Analytics page views. Counts only on the real domain, never on previews, localhost or the dashboard. */
+/** Google Analytics page views. Counts only on the real domain, never on previews or localhost. */
 export function Analytics() {
   const path = usePathname(), id = useContent().analytics.googleId.trim();
   useEffect(() => {
-    if (!/^G-[A-Z0-9]+$/.test(id) || location.host !== new URL(SITE_URL).host || path.startsWith("/dashboard")) return;
+    if (!/^G-[A-Z0-9]+$/.test(id) || location.host !== new URL(SITE_URL).host) return;
     if (!window.gtag) {
       window.dataLayer = [];
       // Google's script only reads `arguments` objects, so this can't be an arrow function with rest arguments.

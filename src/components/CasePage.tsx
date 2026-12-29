@@ -1,7 +1,7 @@
 "use client";
 import type { Picture } from "@/content/types";
 import { useContent } from "@/lib/content";
-import { Go } from "@/lib/nav";
+import { Ext, Go } from "@/lib/nav";
 import { Big, Pic, Sub } from "./bits";
 import { LostPage } from "./LostPage";
 import { Page } from "./Page";
@@ -33,7 +33,8 @@ export function CasePage({ slug }: { slug: string }) {
       <section className="c-pair"><div className="g"><Shot picture={c.storyImage} /><Shot picture={c.outcomeImage} /></div></section>
       <section><div className="g">
         <div className="step-h"><h2 className="d3">{c.outcomeTitle}</h2></div>
-        <div className="c-main"><Sub as="h3">{c.outcomeHeading}</Sub><p>{c.outcomeBody}</p>{c.closingLine && <p className="lead">{c.closingLine}</p>}</div>
+        <div className="c-main"><Sub as="h3">{c.outcomeHeading}</Sub><p>{c.outcomeBody}</p>{c.closingLine && <p className="lead">{c.closingLine}</p>}
+          {c.mention?.quote && <figure className="men"><blockquote className="lead">“{c.mention.quote}”</blockquote><figcaption className="m s">{c.mention.href ? <Ext href={c.mention.href}>{c.mention.source || "Read the article"}</Ext> : c.mention.source}</figcaption></figure>}</div>
       </div></section>
       {nextCover && <section className="next"><Go className="g" to={`/work/${nextSlug}`}><span className="nx"><span className="m s">Next project</span><Big as="strong">{nextCover.title}</Big></span><Pic src={nextCover.img} alt={nextCover.alt} whole /></Go></section>}
     </Page>
