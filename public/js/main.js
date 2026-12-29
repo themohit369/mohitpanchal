@@ -591,9 +591,16 @@ const readJob = (i) => {
   const put = () => { w = cards[0].offsetWidth + 24; cards.forEach((c, k) => { const o = mod(k - x + dx / w + m / 2, m) - m / 2; c.style.transform = `translateX(${o * w}px)`; c.style.visibility = m > 1 && Math.abs(o) > m / 2 - .6 ? 'hidden' : ''; }); };
   const run1 = (now) => { const dt = Math.min(.05, (now - old1) / 1000); old1 = now; x += (i - x) * (calm ? 1 : 1 - Math.exp(-dt * 8)); if (Math.abs(i - x) < .0008) x = i; put(); id = x !== i && box.open ? requestAnimationFrame(run1) : 0; };
   const to = (k) => {
-    const c = mod(k, m), t = tabs[c % n]; if (k !== i) { sound.click(); cards[c].scrollTop = 0; } i = k;
+    const c = mod(k, m), t = tabs[c % n]; if (k !== i) { sound.click(); cards[c].scrollTop = 0; } i = k; if (innerWidth <= 820) fit();
     cards.forEach((e, q) => { e.classList.toggle('on', q === c); e.inert = q !== c; }); tabs.forEach((e, q) => e.setAttribute('aria-pressed', q === c % n));
     if (t) { const r = t.parentElement; r.scrollTo({ left: t.offsetLeft - (r.clientWidth - t.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } if (!id) { old1 = performance.now(); id = requestAnimationFrame(run1); }
+  };
+  /* the whole job is on the screen without scrolling: the card takes the height the text needs, on a low screen the text gets a little smaller; only a phone, where a long job can't fit, scrolls as one page */
+  const fit = () => {
+    const st = getComputedStyle(host), bs = getComputedStyle(box), row = [$('.tabs2', box), $('.ar2', box)].filter(Boolean).reduce((a, e) => a + e.offsetHeight + parseFloat(st.rowGap), 0);
+    const room = box.clientHeight - parseFloat(bs.paddingTop) - parseFloat(bs.paddingBottom) - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom) - row, tall = () => { jt.style.height = '0px'; return Math.max(...cards.slice(0, n).map((c) => c.scrollHeight)); };
+    let h = 0; for (const z of innerWidth > 820 ? [1, .95, .9, .86, .82] : [1, .94, .88]) { host.style.setProperty('--jz', z); h = tall(); if (h <= room) break; }
+    jt.style.height = `${h <= room ? Math.min(room, Math.max(h, 440)) : innerWidth > 820 ? room : Math.max(room, cards[mod(i, m)].scrollHeight)}px`; put();
   };
   const near = (o, q) => to(i + (o > q / 2 ? o - q : o)); /* the short way round */
   prev?.addEventListener('click', () => to(i - 1)); next?.addEventListener('click', () => to(i + 1)); tabs.forEach((t, q) => t.addEventListener('click', () => near(mod(q - i, n), n)));
@@ -605,8 +612,8 @@ const readJob = (i) => {
     if (e.target.closest('.tabs2,.ar2')) return; if (e.detail && far > 6) { e.preventDefault(); e.stopPropagation(); return; }
     const c = cards.findIndex((q) => { const t = q.getBoundingClientRect(); return !q.style.visibility && e.clientX > t.left && e.clientX < t.right && e.clientY > t.top && e.clientY < t.bottom; }); if (e.detail && c >= 0 && c !== mod(i, m)) { e.stopPropagation(); near(mod(c - i, m), m); }
   }, true);
-  const size = new ResizeObserver(put); size.observe(host); box.addEventListener('close', () => size.disconnect(), { once: true });
-  box.showModal(); body.classList.add('lock'); box.scrollTop = 0; sound.whoosh(true); put(); to(i); host.focus({ preventScroll: true });
+  addEventListener('resize', fit); box.addEventListener('close', () => removeEventListener('resize', fit), { once: true });
+  box.showModal(); body.classList.add('lock'); box.scrollTop = 0; sound.whoosh(true); fit(); to(i); host.focus({ preventScroll: true });
   if (!calm) host.animate([{ opacity: 0, transform: 'translateY(48px)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: EASE });
 };
 document.addEventListener('click', (e) => { const c = e.target.closest?.('[data-job]'); if (c) readJob(+c.dataset.job); });

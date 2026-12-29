@@ -10,7 +10,9 @@ const PEN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 16.500l
 
 /** Markup of the part under the heading. */
 export const talkHtml = (t, esc, arrow) => {
-  let n = 0; const line = t.line.split(/(\{\w+\})/).map((p) => { const k = p.match(/^\{(\w+)\}$/)?.[1]; return k ? `<button type="button" class="slot" data-k="${k}" data-c="${n++ % 4}">${k === 'date' ? CAL : ''}<span></span></button>` : esc(p); }).join('');
+  let n = 0; const bits = (x) => x.split(/(\{\w+\})/).map((p) => { const k = p.match(/^\{(\w+)\}$/)?.[1]; return k ? `<button type="button" class="slot" data-k="${k}" data-c="${n++ % 4}">${k === 'date' ? CAL : ''}<span></span></button>` : esc(p); }).join('');
+  /* on a phone every choice has a line of its own, after the greeting, so no word jumps to another line when a choice changes */
+  const line = (t.line.match(/^[^{,]*,\s*|[^{]*\{\w+\}[^\s{]*\s*|[^{]+$/g) || [t.line]).map((p) => `<span class="ln">${bits(p)}</span>`).join('');
   return `<div class="say1"><div class="tool1">${talkTabs(t, esc)}<button type="button" class="wipe1" aria-disabled="true">${RUB}<span>${esc(t.clear)}</span></button></div><p class="msg">${line}</p><div class="cta">${t.calendly ? `<button type="button" class="pill dark book"><span data-t="${esc(t.book)}">${esc(t.book)}</span><i></i></button><a class="send" href="#" hidden></a>` : `<a class="pill dark send" href="#"><span data-t="${esc(t.send)}">${esc(t.send)}</span><i></i></a>`}<button type="button" class="pill cp1"><span data-t="${esc(t.copy)}">${esc(t.copy)}</span></button></div></div>`;
 };
 export const talkTabs = (t, esc) => `<div class="modes" role="group" aria-label="${esc(t.modes)}"><button type="button" data-m="write" aria-pressed="true">${PEN}${esc(t.write)}</button><button type="button" data-m="draw" aria-pressed="false">${WAVE}${esc(t.draw)}</button></div>`;
@@ -30,8 +32,18 @@ export function talk(host, t, { calm, sound, copy, email }) {
   };
   slots.forEach((s) => {
     const k = s.dataset.k; s.lastElementChild.textContent = word(k); name(s);
-    s.addEventListener('click', () => { if (k === 'date') { ask(s); return; } at[k]++; sound.note(at[k] % 8); roll(s); ready(); });
+    s.addEventListener('click', () => { if (k === 'date') { ask(s); return; } if (innerWidth <= 820) { pick(s); return; } at[k]++; sound.note(at[k] % 8); roll(s); ready(); });
   });
+  /* phones: a tap opens the whole list at the bottom of the screen, one more tap chooses */
+  const list = document.createElement('dialog'); let slot = null; list.className = 'cal opts'; document.body.append(list);
+  const shut = () => { if (!list.open) return; if (calm) { list.close(); return; } const a = list.firstElementChild.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(40px)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => { list.close(); a.cancel(); }; };
+  const pick = (s) => {
+    slot = s; const k = s.dataset.k, on = at[k] % t.words[k].length, box = document.createElement('div'), h = document.createElement('b'); h.textContent = s.parentElement.firstChild.textContent.trim(); list.setAttribute('aria-label', h.textContent);
+    box.append(h, ...t.words[k].map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = w; b.dataset.i = i; b.setAttribute('aria-pressed', i === on); return b; })); list.replaceChildren(box); list.showModal(); sound.click(); list.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+    if (!calm) box.animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)' });
+  };
+  list.addEventListener('cancel', (e) => { e.preventDefault(); shut(); }); list.addEventListener('close', () => slot?.focus({ preventScroll: true }));
+  list.addEventListener('click', (e) => { if (e.target === list) { shut(); return; } const b = e.target.closest('button'); if (!b) return; at[slot.dataset.k] = +b.dataset.i; sound.note(b.dataset.i % 8); list.querySelectorAll('button').forEach((q) => q.setAttribute('aria-pressed', q === b)); roll(slot); ready(); shut(); });
   link(); const ask = (from) => cal.open(from, t.calendly ? t.calendar.note : t.calendar.noteMail); host.querySelectorAll('.book').forEach((b) => b.addEventListener('click', () => ask(b)));
   /* the message keeps the height of its longest version, so nothing below it moves while words change */
   const hold = () => { msg.style.minHeight = ''; const was = slots.map((s) => s.lastElementChild.textContent); slots.forEach((s) => { s.lastElementChild.textContent = s.dataset.k === 'date' ? 'Wed, 30 Mar' : t.words[s.dataset.k].reduce((a, b) => (b.length > a.length ? b : a)); }); const h = msg.offsetHeight; slots.forEach((s, i) => { s.lastElementChild.textContent = was[i]; }); msg.style.minHeight = h + 'px'; };
@@ -78,5 +90,5 @@ export function talk(host, t, { calm, sound, copy, email }) {
     lines.forEach((l) => { if (l.out) l.out -= dt * 2.6; }); lines = lines.filter((l) => l.out === undefined || l.out > 0); g.clearRect(0, 0, W, H); const time = calm ? 0 : performance.now() / 1000, big = innerWidth < 821 ? 13 : 20;
     lines.forEach((l) => { g.globalAlpha = l.out ? Math.max(0, l.out) : 1; stroke(l, time, big * (l.out ? .4 + l.out * .6 : 1)); }); g.globalAlpha = 1;
   };
-  run.off = () => cal.remove(); return run;
+  run.off = () => { cal.remove(); list.remove(); }; return run;
 }
