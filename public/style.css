@@ -146,3 +146,5 @@ dialog{border:0;width:100vw;height:100dvh;max-width:none;max-height:none;backgro
 #dgate{border:0;padding:32px;border-radius:24px;background:#fff;color:var(--ink);max-width:min(420px,calc(100vw - 32px));font-size:17px;line-height:1.4}#dgate::backdrop{background:rgb(14 14 14 / .6)}#dgate p{margin:0 0 24px}#dgate button+button{margin-left:8px}
 /* the plain text for search engines and readers without JavaScript */
 .plain{max-width:760px;margin:0 auto;padding:120px 24px}.plain img{max-width:100%;height:auto}
+/* the earlier versions */
+.p-versions .pic img{object-position:top}.oldv{max-width:1180px;margin:0 auto;padding:clamp(24px,3vw,48px) 24px 80px}.oldv h2{margin:0;padding-right:120px}.oldv p{margin:8px 0 32px;color:var(--mut)}.oldv img{display:block;width:100%;height:auto;border-radius:var(--rad)}

@@ -14,6 +14,7 @@ import * as GL from './gl.js';
 import { Parts } from './parts.js';
 import { Path, LINES, HIGH, END } from './wall.js'; /* kept versions: './astra.js' (tunnel of rings), './brain.js' (room of black tiles, brain of ice, nerves), './path.js' (the same with a brain of glass, black and white), './into.js' (tunnel), './mind.js' (skull, gold, serpents), './deep.js' (star to particle in colour) */
 import { Roll, lostPage } from './roll.js'; /* the shadow before 28 Dec 13:40: { Shade, lostPage } from './shade.js'; the hungry zero before 28 Dec 05:50: { Zero, lostPage } from './zero.js'; the ice before 28 Dec 05:35: { Frost, lostPage } from './frost.js'; the cube before 28 Dec: { Cube, lostPage } from './cube.js' */
+import VERS from './versions.js';
 import { pathOf, routeAt, titleOf, seenPage } from './routes.js';
 let heroName = null; /* the name on the home page, where the loader puts its own */
 
@@ -71,9 +72,9 @@ const book = () => { const b = D.book; return b ? `<section class="sec" id="book
 /** Questions: one is open at a time, the words of the answer glide in. */
 const faq = () => { const f = D.faq; return f?.list.length ? `<section class="sec faq">${H('h2', f.title)}<div>${f.list.map((q, i) => `<article${i ? '' : ' class="on"'}><h3><button type="button" aria-expanded="${!i}" aria-controls="faq${i}"><i></i><span>${esc(q.q)}</span></button></h3><div id="faq${i}"${i ? ' inert' : ''}><p>${esc(q.a)}</p></div></article>`).join('')}</div></section>` : ''; };
 const REEL = `<button type="button" class="sr0" aria-label="Play showreel"><svg class="ring" viewBox="0 0 128 128" aria-hidden="true"><path id="arc" d="M64 64m-46.500 0a46.500 46.500 0 1 1 93 0a46.500 46.500 0 1 1-93 0" fill="none"/><text><textPath href="#arc" textLength="284" lengthAdjust="spacing">PLAY SHOWREEL • PLAY SHOWREEL • </textPath></text></svg><svg viewBox="0 0 128 128" aria-hidden="true"><path class="tri" d="M56.500 50.800c0-1.900 2-3.100 3.700-2.100l19.300 11.400c1.600.9 1.600 3.200 0 4.200L60.200 75.700c-1.600 1-3.700-.2-3.700-2.100z" transform="translate(0 2)"/></svg></button>`;
-const NAMES = { 404: 'Page not found', home: 'Home', work: 'Work', about: 'About', laws: 'Laws of UX', atomic: 'Atomic Design', legal: 'Legal notice', privacy: 'Privacy policy' };
+const NAMES = { 404: 'Page not found', home: 'Home', work: 'Work', about: 'About', laws: 'Laws of UX', atomic: 'Atomic Design', legal: 'Legal notice', privacy: 'Privacy policy', versions: 'Versions' };
 const nameOf = (r) => NAMES[r] || D.cases[r]?.title || 'Home';
-const NEXT = { home: 'work', work: 'about', about: 'laws', laws: 'atomic', atomic: 'home', legal: 'privacy', privacy: 'home' };
+const NEXT = { home: 'work', work: 'about', about: 'laws', laws: 'atomic', atomic: 'home', legal: 'privacy', privacy: 'home', versions: 'work' };
 
 /** One section made in the dashboard. */
 const extra = (x) => { const b = x.button && x.href ? pill(x.href, x.button, 'dark') : '', img = x.img ? pic(x.img, x.alt, 'full') : '', head = x.heading ? H('h2', x.heading) : '', text = (x.text || '').split(/\n+/).filter(Boolean).map((t) => `<p class="mid2">${esc(t)}</p>`).join('');
@@ -107,6 +108,7 @@ const PAGES = {
 
   laws: () => '<div class="guide sec" data-guide="laws"></div>', atomic: () => '<div class="guide sec" data-guide="atomic"></div>',
   legal: () => text('Legal notice', D.legal), privacy: () => text('Privacy policy', D.privacy),
+  versions: () => `<section class="sec top1">${H('h1', 'Versions', 'huge')}<p class="big3 i">How this website looked over the years.</p></section><section class="sec work"><div class="tiles all">${VERS.map(([n, t, by]) => `<a class="tile" href="#old" data-v="${n}">${pic(`version-${n}.webp`, 'Home page of the website, ' + t)}<span class="cp"><strong>${AR}<span>${t}</span></strong><span>${by}</span></span></a>`).join('')}</div></section>`,
 };
 const text = (t, a) => `<section class="sec top1">${H('h1', t, 'huge')}</section><section class="sec txt">${a.map((b) => `<article><h2 class="h3">${esc(b.title)}</h2><div>${b.text.map((p) => `<p>${esc(p)}</p>`).join('')}</div></article>`).join('')}</section>`;
 const casePage = (c) => { const k = 'case:' + c.slug, img = (i) => (i?.img ? `<section class="sec">${pic(i.img, i.alt, 'full')}</section>` : ''); return parts(k, [['top', `<section class="sec top1 cs"><a class="lnk back" href="#work">${AR}<span>Back to work</span></a>${H('h1', c.title, 'huge')}${c.meta.length ? `<dl>${c.meta.map((m) => `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join('')}</dl>` : ''}</section>`],
@@ -125,7 +127,7 @@ const ART = {
 const cover = (r) => { const p = D.projects.find((x) => x.case === r), n = r === 'home' ? D.site.heroImage : r === 'about' ? D.about.portrait : r === 'work' ? byId[D.homeWork[0]].img : p?.img; return n ? `<img src="${L(n)}" alt="" loading="lazy" decoding="async">` : ART[r] || ART.privacy; };
 const foot = (next, label) => `<footer id="foot"><div class="ft"><i class="glow" aria-hidden="true"></i><div class="hey"><h2 class="sr">${esc(D.site.footerHeading)}</h2><canvas aria-hidden="true"></canvas></div>
   <div class="fc"><div><button class="mail" type="button" style="--len:${D.links.email.length}" aria-label="Copy email address ${D.links.email}">${D.links.email}<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.500 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><em aria-live="polite">Copy</em></span></button><div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'white')}</div></div>
-  <ul>${[...D.links.social, ...(D.links.contra ? [{ name: 'Contra', href: D.links.contra }] : []), ...D.links.footer].map((l) => `<li>${ext(l.href, l.name, '')}</li>`).join('')}</ul><ul class="lg"><li><a href="#laws">Laws of UX${AR}</a></li><li><a href="#atomic">Atomic Design${AR}</a></li><li><a href="#legal">Legal notice${AR}</a></li><li><a href="#privacy">Privacy policy${AR}</a></li><li><a href="#404">404 page${AR}</a></li></ul></div><p class="dsk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Best viewed on desktop for the full experience.</p></div></footer>`;
+  <ul>${[...D.links.social, ...(D.links.contra ? [{ name: 'Contra', href: D.links.contra }] : []), ...D.links.footer].map((l) => `<li>${ext(l.href, l.name, '')}</li>`).join('')}</ul><ul class="lg"><li><a href="#laws">Laws of UX${AR}</a></li><li><a href="#atomic">Atomic Design${AR}</a></li><li><a href="#legal">Legal notice${AR}</a></li><li><a href="#privacy">Privacy policy${AR}</a></li><li><a href="#versions">Versions${AR}</a></li><li><a href="#404">404 page${AR}</a></li></ul></div><p class="dsk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Best viewed on desktop for the full experience.</p></div></footer>`;
 
 /* ---------- scroll ---------- */
 let room = null, byWheel = false, cur = 0, goal = 0, vel = 0, maxY = 0, gliding = false, layer, stops = [], here = '', busy = false;
@@ -457,6 +459,8 @@ addEventListener('popstate', () => { if (routeNow() !== here) travel(routeNow(),
 
 /** Projects without a case study open large, with their text. */
 const box = $('#show');
+/** An earlier version of the site: its whole home page, to scroll through. */
+const older = (n) => { const [, t, by] = VERS.find((x) => x[0] === n); box.innerHTML = `<button type="button" class="pill" id="x"><span data-t="Close">Close</span><i></i></button><div class="oldv"><h2 class="h3">${t}</h2><p>${by}</p><img src="/img/versions/${n}.webp" alt="The whole home page of the website, ${t}"></div>`; box.showModal(); box.scrollTop = 0; body.classList.add('lock'); sound.whoosh(true); };
 function preview(p, img) {
   const r = img.getBoundingClientRect(); box.innerHTML = `<button type="button" class="pill" id="x"><span data-t="Close">Close</span><i></i></button><div class="bx"><img src="${img.currentSrc || img.src}" alt="${esc(p.alt)}"><div><p class="tg">${esc(p.category)}</p><h2>${esc(p.title)}</h2><p>${esc(p.summary)}</p>${p.link ? `<div class="cta">${pill(p.link, p.linkText || 'Visit', 'dark')}</div>` : ''}</div></div>`;
   box.showModal(); body.classList.add('lock'); sound.whoosh(true); const im = $('.bx img'), t = im.getBoundingClientRect(), big = new Image(); big.src = L(p.img); big.decode().then(() => { im.src = big.src; }).catch(() => {});
@@ -560,7 +564,7 @@ document.addEventListener('visibilitychange', () => sound.pause(document.hidden)
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#menu,#burger,#ins')) menu(false); const a = e.target.closest('a'); if (e.target.closest('a,button') && !e.target.closest('#burger') || e.target.closest('#burger')) sound.click();
   if (!a || !(a.dataset.go || a.hash) || a.target || e.metaKey || e.ctrlKey || e.shiftKey || a.protocol === 'mailto:') return; e.preventDefault(); const r = a.dataset.go || a.hash.slice(1), im = $('.tile img', a.parentElement) && $('img', a);
-  if (a.classList.contains('tile') && !D.cases[r]) preview(byId[a.dataset.id], im); else if (valid(r)) travel(r, im);
+  if (a.dataset.v) older(a.dataset.v); else if (a.classList.contains('tile') && !D.cases[r]) preview(byId[a.dataset.id], im); else if (valid(r)) travel(r, im);
 });
 if (fine && !calm && D.look.trail) aurora.start(); body.classList.toggle('noln', !D.look.lines);
 if (fine) document.addEventListener('pointerover', (e) => { const h = e.target.closest?.('a,button,.says figure,.abt .pic'); if (h && !h.contains(e.relatedTarget)) sound.tick(); });
