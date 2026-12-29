@@ -18,7 +18,7 @@ export default {
    "subject": "New project: {what} for my {who}",
    "words": {
     "what": ["website", "landing page", "product design", "design system", "logo and brand", "website template"],
-    "who": ["startup", "agency", "online store", "plugin", "personal brand", "event"],
+    "who": ["startup", "portfolio", "agency", "online store", "plugin", "personal brand", "event"],
     "when": ["this month", "this week", "next month", "when you are free"]
    },
    "change": "Tap to change", "send": "Send email", "copy": "Copy text", "copied": "Copied", "failed": "Press again", "clear": "Clear", "book": "Book a call",
