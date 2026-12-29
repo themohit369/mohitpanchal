@@ -50,6 +50,11 @@ export const sound = {
   },
   // Glass against something: a clear, small bell from the same scale as the music.
   ting(v = .5, i = 0) { if (!ok(55)) return; const f = [987.8, 1174.7, 1480, 1760, 1975.5][i % 5]; blip('sine', f, .998, .06 * v, .9, true); blip('sine', f * 2.76, .997, .022 * v, .4, true); },
+  // The voice of Mo, the face in the corner (js/mo.js): small slides, [from Hz, to Hz, start, length, loudness].
+  chirp(list) {
+    if (!this.live) return;
+    for (const [f, g, at, len, v = 1] of list) { const t = ctx.currentTime + at, o = ctx.createOscillator(), a = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(g, t + len); a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(.055 * v, t + Math.min(.02, len / 3)); a.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(a).connect(ui); o.start(t); o.stop(t + len + .02); }
+  },
   tick() { if (ok(40)) blip('sine', 1900, .8, .04, .035); },
   click() { if (ok(20)) { blip('sine', 520, .5, .1, .09); blip('triangle', 2100, .6, .03, .03); } },
   // A letter landing: one note of the same chord as the background.

@@ -180,6 +180,14 @@ addEventListener('click', (e) => { if (e.detail && e.target.closest?.('#logo,#sn
 addEventListener('pointercancel', (e) => { if (e.pointerType === 'mouse') held = false; }, true);
 const go = (y) => { byWheel = false; rush = 0; goal = clamp(y, 0, maxY); if (calm) { cur = goal; scrollTo(0, cur); } else gliding = true; };
 window.__scrollTo = (y) => { measure(); if (touch) scrollTo({ top: y, behavior: 'smooth' }); else go(y); }; window.__refresh = soon;
+/* 29 Dec 18:53, the user: three quick turns of the wheel flew over the section with the name on the walls. The run of a fast wheel now ends at its door, and inside, the page is never further ahead than the picture has come; from the other end the same. */
+const gate = (g, d) => {
+  const m = calm || body.classList.contains('phone') ? null : marks.find((x) => x.fly && x.el.matches('.path')); if (!m) return g;
+  const H = innerHeight, top = m.top, len = m.h - H, end = top + len, lead = H * .3, s = room?.v.open && !room.v.far ? room.v.s / END : -1;
+  if (d > 0 && cur < end - 2 && g > top) { if (cur < top - H * .4) return top; g = Math.min(g, cur + lead, end); if (s >= 0) g = Math.min(g, Math.max(cur, top + (s + .08) * len)); }
+  if (d < 0 && cur > top + 2 && g < end) { if (cur > end + H * .4) return end; g = Math.max(g, cur - lead, top); if (s >= 0) g = Math.max(g, Math.min(cur, top + (s - .08) * len)); }
+  return g;
+};
 addEventListener('wheel', (e) => {
   if (e.ctrlKey || $('#show').open || $('#dash')?.open) return;
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
@@ -192,7 +200,7 @@ addEventListener('wheel', (e) => {
   if (d > 0 && performance.now() < restTo) return; if (d < 0) restTo = 0;
   if (!d) return; wheel = performance.now(); byWheel = true; way = Math.sign(d);
   if (rush && gliding && Math.sign(d) === rush) { goal = halt ? Math.min(goal + d * .6, halt) : clamp(goal + d * .6, 0, maxY); return; } /* already on its way: the wheel only adds to it */
-  rush = halt = 0; if (!gliding) cur = goal = scrollY; goal = clamp(goal + d, 0, maxY); gliding = true;
+  rush = halt = 0; if (!gliding) cur = goal = scrollY; goal = gate(clamp(goal + d, 0, maxY), d); gliding = true;
 }, { passive: false });
 const clear = () => {}; /* 28 Dec 03:58, user: nothing is cleared away round the corner name any more (it looked like a box behind it); the name inverts over whatever lies under it. Before: under($('.brand'), root) */
 let look = 0; function menuTone(now) {
