@@ -12,7 +12,7 @@ const PEN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 16.500l
 export const talkHtml = (t, esc, arrow) => {
   let n = 0; const bits = (x) => x.split(/(\{\w+\})/).map((p) => { const k = p.match(/^\{(\w+)\}$/)?.[1]; return k ? `<button type="button" class="slot" data-k="${k}" data-c="${n++ % 4}">${k === 'date' ? CAL : ''}<span></span></button>` : esc(p); }).join('');
   /* on a phone every choice has a line of its own, so no word jumps to another line when a choice changes */
-  const line = (t.line.match(/[^{]*\{\w+\}[^\s{]*\s*|[^{]+$/g) || [t.line]).map((p) => `<span class="ln">${bits(p)}</span>`).join('');
+  const line = (t.line.match(/[^{]*\{\w+\}[^\s{]*\s*|[^{]+$/g) || [t.line]).map((p, i) => `<span class="ln">${i === 2 ? bits(p).replace(/(\S+\s*)(?=<button)/, '<br>$1') : bits(p)}</span>`).join(''); /* from tablets up the message breaks before the last word of its third part ("start"), always at the same place */
   return `<div class="say1"><div class="tool1">${talkTabs(t, esc)}<button type="button" class="wipe1" aria-disabled="true">${RUB}<span>${esc(t.clear)}</span></button></div><p class="msg">${line}</p><div class="cta">${t.calendly ? `<button type="button" class="pill dark book"><span data-t="${esc(t.book)}">${esc(t.book)}</span><i></i></button><a class="send" href="#" hidden></a>` : `<a class="pill dark send" href="#"><span data-t="${esc(t.send)}">${esc(t.send)}</span><i></i></a>`}<button type="button" class="pill cp1"><span data-t="${esc(t.copy)}">${esc(t.copy)}</span></button></div></div>`;
 };
 export const talkTabs = (t, esc) => `<div class="modes" role="group" aria-label="${esc(t.modes)}"><button type="button" data-m="write" aria-pressed="true">${PEN}${esc(t.write)}</button><button type="button" data-m="draw" aria-pressed="false">${WAVE}${esc(t.draw)}</button></div>`;
@@ -32,17 +32,18 @@ export function talk(host, t, { calm, sound, copy, email }) {
   };
   slots.forEach((s) => {
     const k = s.dataset.k; s.lastElementChild.textContent = word(k); name(s);
-    s.addEventListener('click', () => { if (k === 'date') { ask(s); return; } if (innerWidth <= 820) { pick(s); return; } at[k]++; sound.note(at[k] % 8); roll(s); ready(); });
+    s.addEventListener('click', () => { if (k === 'date') { ask(s); return; } pick(s); });
   });
-  /* phones: a tap opens the whole list at the bottom of the screen, one more tap chooses */
+  /* a tap opens the whole list, at the bottom of the screen on phones and under the word on bigger screens; one more tap chooses */
   const list = document.createElement('dialog'); let slot = null; list.className = 'cal opts'; document.body.append(list);
-  const shut = () => { if (!list.open) return; if (calm) { list.close(); return; } const a = list.firstElementChild.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(40px)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => { list.close(); a.cancel(); }; };
+  const shut = () => { if (!list.open) return; if (calm) { list.close(); return; } const a = list.firstElementChild.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${innerWidth > 820 ? 8 : 40}px)` }], { duration: 180, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => { list.close(); a.cancel(); }; };
   const pick = (s) => {
-    slot = s; const k = s.dataset.k, on = at[k] % t.words[k].length, box = document.createElement('div'), h = document.createElement('b'); h.textContent = s.parentElement.firstChild.textContent.replace(/^[^,]*,\s*/, '').trim(); list.setAttribute('aria-label', h.textContent);
-    box.append(h, ...t.words[k].map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = w; b.dataset.i = i; b.setAttribute('aria-pressed', i === on); return b; })); list.replaceChildren(box); list.showModal(); sound.click(); list.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
-    if (!calm) box.animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)' });
+    slot = s; const k = s.dataset.k, on = at[k] % t.words[k].length, box = document.createElement('div'), h = document.createElement('b'); h.textContent = [...s.parentElement.childNodes].slice(0, [...s.parentElement.childNodes].indexOf(s)).map((q) => q.textContent).join('').replace(/^[^,]*,\s*/, '').trim(); list.setAttribute('aria-label', h.textContent);
+    box.append(h, ...t.words[k].map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = w; b.dataset.i = i; b.setAttribute('aria-pressed', i === on); return b; })); list.replaceChildren(box); list.showModal(); window.__hold?.(true);
+    if (innerWidth > 820) { const r = s.getBoundingClientRect(), w = box.offsetWidth, q = box.offsetHeight, under = r.bottom + 8 + q <= innerHeight - 16; box.style.left = Math.max(16, Math.min(r.left, innerWidth - w - 16)) + 'px'; box.style.top = Math.max(16, under ? r.bottom + 8 : r.top - 8 - q) + 'px'; } sound.click(); list.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+    if (!calm) box.animate([{ opacity: 0, transform: `translateY(${innerWidth > 820 ? 12 : 60}px)` }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)' });
   };
-  list.addEventListener('cancel', (e) => { e.preventDefault(); shut(); }); list.addEventListener('close', () => slot?.focus({ preventScroll: true }));
+  list.addEventListener('cancel', (e) => { e.preventDefault(); shut(); }); list.addEventListener('close', () => { window.__hold?.(false); slot?.focus({ preventScroll: true }); });
   list.addEventListener('click', (e) => { if (e.target === list) { shut(); return; } const b = e.target.closest('button'); if (!b) return; at[slot.dataset.k] = +b.dataset.i; sound.note(b.dataset.i % 8); list.querySelectorAll('button').forEach((q) => q.setAttribute('aria-pressed', q === b)); roll(slot); ready(); shut(); });
   link(); const ask = (from) => cal.open(from, t.calendly ? t.calendar.note : t.calendar.noteMail); host.querySelectorAll('.book').forEach((b) => b.addEventListener('click', () => ask(b)));
   /* the message keeps the height of its longest version, so nothing below it moves while words change */

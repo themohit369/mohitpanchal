@@ -682,3 +682,14 @@ body:not(.phone) .fly.path h2 span{font-size:var(--h1)!important;width:min(92vw,
 #wipe .wet,#load .wet{position:absolute;inset:0;width:100%;height:100%}#wipe svg{display:none}#wipe p{will-change:transform,opacity,filter}
 /* 30 Dec, the user: the corner name never lies over words */
 body.under1 .brand{opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}
+/* opened job: the tools stand in a row of their own at the bottom of the card, a fine line above, the same space over and under them */
+.jt article{display:flex;flex-direction:column;padding-bottom:0!important}.jt article>*{flex:none}.jx .s{margin-top:auto!important;padding:calc(24px*var(--jz)) 0;box-shadow:inset 0 1px rgba(14,14,14,.14);line-height:1.5}.jx ul:not(:last-child){margin-bottom:calc(28px*var(--jz))}.jx ul:last-child{padding-bottom:calc(40px*var(--jz))}@media(min-width:821px){.jx ul:not(:last-child){margin-bottom:calc(16px*var(--jz))}}
+/* contact form from tablets up: the look of before 29 Dec (size, two lines broken before "start"), one line never wraps, so nothing jumps; a click on a word opens the list under it */
+@media(min-width:821px){.yard .msg{white-space:nowrap}.yard .msg .ln{display:inline}.opts>div{position:absolute;width:auto;min-width:260px;max-height:calc(100dvh - 32px);gap:4px;padding:8px}.cal.opts button{min-height:44px;padding:0 12px;background:none;transition:background .25s,color .25s}.opts b{padding:8px 12px 4px;font-size:var(--sm);color:var(--mut)}}
+@media(min-width:821px) and (hover:hover){.cal.opts button:not([aria-pressed=true]):hover{background:var(--pl)}}
+/* 30 Dec: the footer stands on the site's own black again, with light words, links and buttons */
+.ft{background:var(--ink);color:#fff}.ft::after{display:none}.fc .cta .white,.fc .cta .white:not(:hover){--pc:var(--ink);background:#fff}.fc .cta .white:hover{--pc:#fff;background:var(--ac)}.fc .cta .ctr{--pc:var(--ink);background:var(--pl)}
+.fc .cta .ctr svg{width:18px;height:18px;flex:none;position:relative;z-index:1;margin-right:-4px;color:var(--pc)}
+/* an open list or calendar holds the page behind it still, by finger as well */
+html:has(dialog.cal[open]){overflow:hidden}dialog.cal{touch-action:none;overscroll-behavior:contain}dialog.cal>div{touch-action:pan-y;overscroll-behavior:contain}
+@media(max-width:820px){.yard .msg br{display:none}}
