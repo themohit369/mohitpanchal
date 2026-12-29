@@ -2,6 +2,7 @@
    Save keeps the changes in Firebase (js/store.js), and js/live.js lays them over data.js. Only the owner's Google account can open it. */
 import { base, saved, content, diff, lay, own } from './live.js';
 import * as store from './store.js';
+import { moLog } from './mo-log.js';
 
 const el = (tag, cls = '', text = '', at = {}) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); return e; };
 const btn = (text, cls, fn, label) => { const b = el('button', cls, text, { type: 'button', ...(label ? { 'aria-label': label, title: label } : {}) }); b.addEventListener('click', fn); return b; };
@@ -107,6 +108,8 @@ const TABS = {
   links: ['Links', () => [title('Contact'), ...fields(d.links, [['text', 'email', 'Email']]), ...fields(d.site.together, [['text', 'calendly', 'Booking link', { link: 1, note: 'Cal.com or Calendly. With it the "Book a call" button appears' }]]), ...fields(d.links, [['file', 'resume', 'Resume', { accept: 'application/pdf' }], ['text', 'contra', 'Contra', { link: 1, note: 'Leave empty to hide it' }]]), title('Profiles', 'Shown in the menu and the footer.'), list(d.links.social, linkList), title('More links in the footer'), list(d.links.footer, linkList), title('More links in the menu'), list(d.links.menu, linkList)]],
   look: ['Look', () => { const n = el('p', '', '', { id: 'dc' }); setTimeout(look); return [title('Colours', 'The whole site uses only these four and white.'), ...fields(d.look, [['col', 'bg', 'Background'], ['col', 'ac', 'Main colour'], ['col', 'ink', 'Dark colour', { note: 'Words, dark cards and the footer' }], ['col', 'pl', 'Soft colour', { note: 'Light cards and buttons' }]]), n, btn('Back to the original colours', 'db ad', () => { Object.assign(d.look, Object.fromEntries(['ac', 'ink', 'bg', 'pl'].map((k) => [k, base.look[k]]))); touch(); draw(); }), title('Effects'), ...fields(d.look, [['on', 'stone', 'Ice stone', { note: 'Never on phones' }], ['on', 'trail', 'Trail behind the mouse'], ['on', 'lines', 'Column lines in the background'], ['on', 'reel', 'Showreel button'], ['sel', 'fly', 'Section with the large sentence', { of: () => [['path', 'Grid and tunnel'], ['shapes', 'Flying shapes']] }]]), ...fields(d.site.showreel, [['file', 'src', 'Showreel film', { accept: 'video/mp4,video/webm', note: 'MP4, up to 32 MB' }]])]; }],
 };
+
+TABS.mo = ['Mo chats', () => [title('Mo chats', 'Who wrote to Mo, from where and when. Copy the log and send it to Claude, so that Mo learns the answers it did not have.'), moLog()]];
 
 /* ---------- the panel ---------- */
 const count = () => { const a = diff(content, d); let n = 0; const go = (o) => { for (const v of Object.values(o)) { if (v && typeof v === 'object' && !Array.isArray(v)) go(v); else n++; } }; go(a); return n; };

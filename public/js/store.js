@@ -37,4 +37,7 @@ export async function upload(blob) {
   const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(oops('unknown')); r.readAsDataURL(blob); }), { fb, db } = await connect();
   try { return { id: (await fb.addDoc(fb.collection(db, 'site_media'), { type: blob.type, data })).id }; } catch (e) { throw oops({ 'permission-denied': 'not_writer', 'resource-exhausted': 'quota_or_state' }[e?.code] || 'unknown'); }
 }
+/** What visitors wrote to Mo, newest first. Only the owner may read it. */
+export async function chats() { const { fb, db } = await connect(); return (await fb.getDocs(fb.query(fb.collection(db, 'mo_chats'), fb.orderBy('at', 'desc'), fb.limit(1500)))).docs.map((x) => ({ id: x.id, ...x.data() })); }
+export async function drop(ids) { const { fb, db } = await connect(); for (let i = 0; i < ids.length; i += 400) { const b = fb.writeBatch(db); ids.slice(i, i + 400).forEach((id) => b.delete(fb.doc(db, 'mo_chats', id))); await b.commit(); } }
 export { DRAFT };

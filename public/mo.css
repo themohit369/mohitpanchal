@@ -16,6 +16,7 @@
 body:has(#sr1.on:not(.away)) .mo-w{translate:-124px 0}
 body:not(.go) #mo,body.inroom #mo,body.nohf #mo{opacity:0;visibility:hidden;pointer-events:none}#mo{transition:opacity .3s,visibility .3s}body.inroom #mo *{visibility:hidden}
 /* the chat */
+#mo .mo-n,#mo .mo-n button{font-size:13px;line-height:1.4;color:var(--mut)}.mo-n{padding:0 4px}.mo-n :is(a,button){text-decoration:underline;text-underline-offset:.2em;margin-right:8px}.mo-log .old{animation:none}
 #mo-chat{position:fixed;z-index:52;right:calc(var(--pad) + 6px);bottom:calc(var(--mo-b) + var(--s)*.78 + 18px);width:390px;height:min(600px,calc(100dvh - var(--mo-b) - 110px));display:flex;flex-direction:column;background:#fff;border-radius:var(--rad);box-shadow:0 0 0 1px #0e0e0e14,0 24px 60px -18px #0e0e0e52;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(18px) scale(.96);transform-origin:90% 100%;transition:opacity .25s,transform .5s var(--e),visibility .25s}
 .open #mo-chat{opacity:1;visibility:visible;transform:none}
 #mo-chat header{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #0e0e0e14}#mo-chat header .mo-f{width:54px;flex:none}#mo-chat header b{display:block;font-weight:600;line-height:1.2}#mo-chat header .mo-st{font-size:15px;color:var(--mut)}

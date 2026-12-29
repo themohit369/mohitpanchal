@@ -862,7 +862,7 @@ export default {
   {
    "title": "In short",
    "text": [
-    "This website has no accounts, no forms and no newsletter. It uses Google Analytics to see how the site is used, and it is hosted on Vercel. Its fonts and pictures are stored on the site itself. Nothing else is collected about you here."
+    "This website has no accounts and no newsletter. It uses Google Analytics to see how the site is used, and it is hosted on Vercel. If you write to Mo, the chat assistant, your chat is saved. Its fonts and pictures are stored on the site itself. Nothing else is collected about you here."
    ]
   },
   {
@@ -884,6 +884,7 @@ export default {
     "You can opt out by installing the Google Analytics opt-out add-on or by blocking third-party cookies in your browser settings. See also Google's privacy policy."
    ]
   },
+  {"title":"Chat with Mo","text":["Mo is the small robot in the corner. Its answers are written in advance, no AI service is involved. Nothing is sent until you write something.","When you write to Mo, these are saved so that I can answer you and improve its answers:","Your messages and the replies","Your name and email address, only if you give them","IP address, and the city and country that belong to it","Date, time, time zone, language, browser and device","The page you were on and the page you came from","The chats are kept in Google Firebase (Google LLC, which may process them in the United States). Only I can read them. They are not sold or used for advertising. I delete yours when you ask me by e-mail.","Your browser also remembers the chat, so that Mo knows you next time. \"Forget me\" in the chat clears that."]},
   {
    "title": "Fonts",
    "text": [
