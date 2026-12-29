@@ -7,6 +7,8 @@ import { setup as inspector } from './inspect.js';
 import { glass } from './glass.js';
 import { steady } from './steady.js';
 import * as mark from './mark.js';
+import { veil } from './veil.js';
+import { words as wordsAt } from './near.js';
 import { Gate } from './gate.js';
 import D, { hexNum, own, openers } from './live.js';
 import { sound, LOUD } from './sound.js';
@@ -126,8 +128,8 @@ const ART = {
 };
 const cover = (r) => { const p = D.projects.find((x) => x.case === r), n = r === 'home' ? D.site.heroImage : r === 'about' ? D.about.portrait : r === 'work' ? byId[D.homeWork[0]].img : p?.img; return n ? `<img src="${L(n)}" alt="" loading="lazy" decoding="async">` : ART[r] || ART.privacy; };
 const foot = (next, label) => `<footer id="foot"><div class="ft"><i class="glow" aria-hidden="true"></i><div class="hey"><h2 class="sr">${esc(D.site.footerHeading)}</h2><canvas aria-hidden="true"></canvas></div>
-  <div class="fc"><div><button class="mail" type="button" style="--len:${D.links.email.length}" aria-label="Copy email address ${D.links.email}">${D.links.email}<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.500 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><em aria-live="polite">Copy</em></span></button><div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'white')}</div></div>
-  <ul>${[...D.links.social, ...(D.links.contra ? [{ name: 'Contra', href: D.links.contra }] : []), ...D.links.footer].map((l) => `<li>${ext(l.href, l.name, '')}</li>`).join('')}</ul><ul class="lg"><li><a href="#laws">Laws of UX${AR}</a></li><li><a href="#atomic">Atomic Design${AR}</a></li><li><a href="#legal">Legal notice${AR}</a></li><li><a href="#privacy">Privacy policy${AR}</a></li><li><a href="#versions">Versions${AR}</a></li><li><a href="#404">404 page${AR}</a></li></ul></div><p class="dsk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Best viewed on desktop for the full experience.</p></div></footer>`;
+  <div class="fc"><div><button class="mail" type="button" style="--len:${D.links.email.length}" aria-label="Copy email address ${D.links.email}">${D.links.email}<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.500 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><em aria-live="polite">Copy</em></span></button><div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'white')}${D.links.contra ? pill(D.links.contra, 'Contra', 'ctr') : ''}</div></div>
+  <ul>${[...D.links.social, ...D.links.footer].map((l) => `<li>${ext(l.href, l.name, '')}</li>`).join('')}</ul><ul class="lg"><li><a href="#laws">Laws of UX${AR}</a></li><li><a href="#atomic">Atomic Design${AR}</a></li><li><a href="#legal">Legal notice${AR}</a></li><li><a href="#privacy">Privacy policy${AR}</a></li><li><a href="#versions">Versions${AR}</a></li><li><a href="#404">404 page${AR}</a></li></ul></div><p class="dsk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Best viewed on desktop for the full experience.</p></div></footer>`;
 
 /* ---------- scroll ---------- */
 let room = null, byWheel = false, cur = 0, goal = 0, vel = 0, maxY = 0, gliding = false, layer, stops = [], here = '', busy = false;
@@ -207,6 +209,7 @@ addEventListener('wheel', (e) => {
 const clear = () => {}; /* 28 Dec 03:58, user: nothing is cleared away round the corner name any more (it looked like a box behind it); the name inverts over whatever lies under it. Before: under($('.brand'), root) */
 let look = 0; function menuTone(now) {
   if (now - look < 90) return; look = now; const low = innerHeight - 44; body.classList.toggle('menu-dark', ['.ft', '.pile'].some((q) => { const r = $(q)?.getBoundingClientRect(); return !!r && r.top < low && r.bottom > low; }));
+  { const r = $('.brand').firstElementChild.getBoundingClientRect(); body.classList.toggle('under1', wordsAt(r.left, r.top - 14, r.left + 150, r.top + 58)); } /* words pass under the corner name: it goes, and comes back on free ground (30 Dec, the user) */
   /* phones: near the end of the page the showreel button makes room for the words */
   const f = innerWidth < 821 && out && $('.tog')?.getBoundingClientRect(), away = !!f && f.top < innerHeight - 170; tag1.classList.toggle('away', away); tag1.inert = !out || away;
 }
@@ -414,24 +417,25 @@ function extras() {
 
 /* ---------- moving between pages ---------- */
 const valid = (r) => !!(PAGES[r] || D.cases[r]), routeNow = () => { const r = location.hash.slice(1); if (r && r !== '404' && valid(r)) return r; const p = routeAt(location.pathname); return p && valid(p) ? p : '404'; };
-const wait = (ms) => new Promise((r) => setTimeout(r, ms)), wipe = $('#wipe'), wp = $('#wipe path');
-const curve = (top, bot) => { // dark sheet between two bending edges, in percent of the screen
-  const x = innerWidth, y = innerHeight / 100; wp.setAttribute('d', `M0 ${top[0] * y} Q${x / 2} ${top[1] * y} ${x} ${top[0] * y} L${x} ${bot[0] * y} Q${x / 2} ${bot[1] * y} 0 ${bot[0] * y} Z`);
-};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), wipe = $('#wipe');
 const run = (ms, fn) => new Promise((done) => { const s = performance.now(); const f = () => { const k = clamp((performance.now() - s) / ms); fn(k); k < 1 ? requestAnimationFrame(f) : done(); }; f(); });
 const io = (k) => (k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
+let water1 = null; const sheetInk = () => (getComputedStyle($('#wipe path')).fill.match(/[\d.]+/g) || [245, 242, 234]).slice(0, 3).map(Number);
+/** The water opens in rings and the page comes up under it: after a page change and, the same way, after the loader. */
+const surface = (w) => { root.animate([{ transform: 'translateY(44px)' }, { transform: 'none' }], { duration: 1300, easing: EASE }); return run(1250, (k) => w.clear(1 - (1 - k) ** 1.9)); };
 async function travel(route, from, push = true) {
   const y = push ? 0 : history.state?.y || 0; if (busy || route === here && push) { if (route === here && !busy) go(0); return; } busy = true; menu(false); body.classList.add('lock');
   clearTimeout(kt); if (push) { history.replaceState({ y: Math.round(scrollY) }, ''); history.pushState({}, '', pathOf(route)); } sound.whoosh(true);
   if (from?.getBoundingClientRect().width > 40 && D.cases[route] && !calm) await zoom(route, from);
   else if (calm) await mount(route, y);
   else {
-    wipe.className = 'on'; $('p', wipe).innerHTML = words(nameOf(route)); const w = $$('.w>span', wipe); w.forEach((e, i) => e.animate([{ transform: 'translateY(110%) rotate(8deg)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], { duration: 800, delay: 560 + i * 60, easing: EASE, fill: 'both' }));
-    root.animate([{ transform: 'none' }, { transform: `translateY(-90px)` }], { duration: 800, easing: 'cubic-bezier(.6,0,.4,1)' });
-    await run(820, (k) => { const e = io(k), t = 100 - 100 * e; curve([t, t - Math.sin(e * Math.PI) * 34], [101, 101]); });
-    await mount(route, y); await wait(260); sound.whoosh(false); w.forEach((e, i) => e.animate([{ transform: 'none' }, { transform: 'translateY(-110%)', opacity: 0 }], { duration: 480, delay: i * 30, easing: 'cubic-bezier(.6,0,.8,.2)', fill: 'forwards' }));
-    await wait(260); root.animate([{ transform: 'translateY(70px)' }, { transform: 'none' }], { duration: 1200, easing: EASE });
-    await run(950, (k) => mark.grow(wp, .02, 1 - (1 - k) ** 1.7)); wipe.className = '';
+    /* the next page's name in a sheet of water: it rises, the name comes up soft and gets clear, and the water opens in rings on the new page */
+    const p = $('p', wipe); p.innerHTML = nameOf(route).split(' ').map((w) => `<span>${esc(w)}</span>`).join(''); water1 ||= veil(wipe); water1.start(sheetInk()); wipe.className = 'on';
+    p.animate([{ opacity: 0, filter: 'blur(12px)', transform: 'translateY(36px) scale(1.05)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 800, delay: 380, easing: EASE, fill: 'both' });
+    root.animate([{ transform: 'none' }, { transform: 'translateY(-60px)' }], { duration: 950, easing: 'cubic-bezier(.6,0,.4,1)' });
+    await run(950, (k) => water1.rise(io(k))); await mount(route, y); await run(420, () => water1.still()); sound.whoosh(false);
+    p.animate([{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(12px)', transform: 'scale(1.07)' }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
+    await run(220, () => water1.still()); await surface(water1); wipe.className = '';
   }
   body.classList.remove('lock'); busy = false; measure();
 }
@@ -575,11 +579,12 @@ let rw = innerWidth; addEventListener('resize', () => { if (touch && innerWidth 
   history.scrollRestoration = 'manual'; if (GL.ready) { layer = new GL.PageLayer($('#page-gl')); if (!phone.matches) rock = D.look.stone ? new Rock() : null; }
   const r = routeNow(), load = $('#load'); load.replaceChildren(); grid(); requestAnimationFrame(() => load.classList.add('on'));
   /* the loader: js/gate.js, a bar that fills */
-  const gate = new Gate(load, calm); let there = 0; const got = () => there++, big = r === 'home' ? L(byId[D.homeWork[0]].img) : r === 'about' ? L(D.about.portrait) : null;
+  let again = false; try { again = !!sessionStorage.getItem('mp-in'); sessionStorage.setItem('mp-in', '1'); } catch {} /* the bar only at the first page of a visit; after that the site opens at once, with the same water (30 Dec, the user) */
+  const gate = again ? null : new Gate(load, calm); let there = 0; const got = () => there++, big = r === 'home' ? L(byId[D.homeWork[0]].img) : r === 'about' ? L(D.about.portrait) : null;
   if (big) { const i = new Image(); i.onload = i.onerror = got; i.src = big; } else got(); document.fonts.load('500 40px "Inter Tight"').catch(() => {}).finally(got);
-  const shown = gate.play(() => .3 + .7 * there / 3); await new Promise((y) => setTimeout(y, 60)); await mount(r); got(); await shown;
+  const shown = gate ? gate.play(() => .3 + .7 * there / 3) : wait(150); await new Promise((y) => setTimeout(y, 60)); await mount(r); got(); await shown;
   requestAnimationFrame(frame); for (let i = 0; i < 3; i++) await new Promise((y) => requestAnimationFrame(y)); /* the page's own 3D gets ready while the loader still covers it */
-  load.classList.add('out'); body.classList.add('go'); body.classList.remove('lock'); measure(); await gate.out(); gate.end(); load.remove();
+  load.classList.add('out'); body.classList.add('go'); body.classList.remove('lock'); measure(); if (calm) await wait(gate ? 300 : 0); else { const w = veil(load), to = sheetInk(); w.start([255, 255, 255]); w.rise(1); load.style.background = 'none'; gate?.c.remove(); await run(gate ? 320 : 160, (k) => w.tint(to.map((v) => 255 + (v - 255) * k))); await surface(w); } gate?.end(); load.remove();
 })();
 
 /* ---------- experience: an opened card shows the whole job; the jobs go round in an endless row of cards of one size, moved with the company names, the arrows, the arrow keys, the mouse or a finger ---------- */

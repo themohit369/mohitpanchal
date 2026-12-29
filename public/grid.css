@@ -101,7 +101,7 @@ body::after{content:"";position:fixed;inset:0;z-index:48;background:#0e0e0e99;op
 @media(max-width:699px){.hero{height:var(--hh,100svh);min-height:0}.hero .big2{top:calc(var(--nb,440px) + 20px);bottom:auto}.hero .av{top:calc(var(--nb,440px) + 115px);bottom:auto}}
 @media(max-width:820px){.say .huge{max-width:none}.reel{height:auto;padding:var(--u) 0 0}.reel .pin{position:relative;height:auto;display:block;padding:0 var(--pad)}.rc{width:100%!important;height:auto!important;aspect-ratio:4/3;border-radius:var(--rad)!important;transform:none!important}.r1{left:16px;right:16px;bottom:16px;white-space:nowrap}.r2{left:16px;top:16px;bottom:auto;right:auto}}
 /* own logo: always one tap from home */
-#logo{display:grid;place-items:center;width:48px;height:48px;flex:none}#logo img{width:28px;height:auto;display:block;transition:transform .5s var(--e)}@media(hover:hover){#logo:hover img{transform:scale(1.12) rotate(-6deg)}}#logo:active img{transform:scale(.92)}
+#logo{display:grid;place-items:center;width:48px;height:48px;flex:none}#logo :is(img,svg){width:28px;height:auto;display:block;transition:transform .5s var(--e)}@media(hover:hover){#logo:hover :is(img,svg){transform:scale(1.12) rotate(-6deg)}}#logo:active :is(img,svg){transform:scale(.92)}
 #logo{border-radius:var(--br);background:#ffffff1c}
 /* blue only in the main places: logo, Let's talk, footer, open Experience row, main button hover. The rest is black */
 @media(hover:hover){.tile:hover strong{color:var(--fg)}}.tile strong .ar,.role:not(.open):hover button{color:var(--fg)}@media(hover:none){.tile strong .ar{color:var(--fg)}}
@@ -188,7 +188,7 @@ html,body{background-color:var(--bg)}#load{color:var(--fg)}
 .qx{min-height:100%;display:grid;place-content:center;padding:96px var(--pad);grid-template-columns:minmax(0,720px)}.qx>div{background:var(--pl);border-radius:var(--rad);padding:clamp(20px,3vw,48px)}.qx .pk{-webkit-line-clamp:none}.qx blockquote{margin:24px 0 32px;font-size:clamp(17px,1.5vw,22px);line-height:1.4;letter-spacing:-.014em;white-space:pre-line}.qx figcaption{display:flex;gap:12px;align-items:center;font-size:var(--sm);line-height:1.4}.qx img{width:44px;height:44px;border-radius:50%;object-fit:cover}
 #show{background:var(--bg)}
 /* a picture that is missing keeps its place */
-.pic.gone,.bx .gone{position:relative;background:#ebe5dc url(img/mark.webp) center/72px auto no-repeat}.pic.gone img{visibility:hidden}
+.pic.gone,.bx .gone{position:relative;background:#ebe5dc url(img/mark.svg) center/72px auto no-repeat}.pic.gone img{visibility:hidden}
 /* same distance between a page title and what follows, on every page */
 .top1+.sec:not(#x){padding-top:var(--hg)!important}.guide .lab{margin-top:var(--hg)!important}.guide .tabs{margin-bottom:16px}
 .sec.story>.huge{margin-top:calc(var(--u)*2)}
@@ -660,7 +660,7 @@ body:not(.phone) .fly.path h2 span{font-size:var(--h1)!important;width:min(92vw,
 .lite #dock,.lite .menu-dark #dock,.lite #dock.bend,.lite .rc .rb0,.lite .rc:hover .rb0,.lite .rc .rb0.bend,.lite .sr0{-webkit-backdrop-filter:none;backdrop-filter:none}
 .lite #dock{background-color:#f1f3faf0}.lite .menu-dark #dock,.lite.menu-dark #dock{background-color:#3b3b41f0}.lite .rc .rb0{background-color:#ffffffc7}
 /* the loader: js/gate.js draws all of it. What index.html still holds from the old one stays out of sight */
-#load{display:block;padding:0;overflow:hidden;background:var(--bg)}#load::before{display:none}#load>:not(.gt){display:none!important}
+#load{display:block;padding:0;overflow:hidden;background:var(--bg)}#load::before{display:none}#load>:not(.gt,.wet){display:none!important}
 /* the ten figures of Geist Mono (SIL Open Font License), only for the loader */
 @font-face{font-family:"Geist Mono";src:url(fonts/mono-digits.woff2) format("woff2");font-weight:400}
 #load .gt{position:absolute;inset:0;width:100%;height:100%}
@@ -671,5 +671,14 @@ body:not(.phone) .fly.path h2 span{font-size:var(--h1)!important;width:min(92vw,
 .jt .on{overflow-y:auto}.jx ul,.jx .s{font-size:calc(var(--b)*var(--jz))}.jx ul{gap:calc(16px*var(--jz))}.jx .s{margin-top:calc(24px*var(--jz))}@media(min-width:821px){.jx ul{display:block;columns:2;column-gap:40px}.jx li{break-inside:avoid;margin-bottom:calc(16px*var(--jz))}.jx .s{margin-top:calc(8px*var(--jz))}.jt article{padding:calc(40px*var(--jz))}.jx h2{margin-top:calc(24px*var(--jz))}.jx h2+ul{margin-top:calc(28px*var(--jz))!important}}
 /* phone: every choice of the message on a line of its own, and its list at the bottom of the screen */
 .opts>div{display:grid;gap:8px;max-height:calc(100dvh - 32px);overflow-y:auto}.opts b{padding:8px 8px 4px;font-size:var(--h5);font-weight:500;letter-spacing:-.022em}.cal.opts button{min-height:48px;padding:0 16px;border:0;border-radius:var(--br);background:var(--pl);color:var(--ink);font-size:var(--b);font-weight:500;text-align:left}.cal.opts [aria-pressed=true]{background:var(--ac);color:#fff}
-@media(max-width:820px){.yard .msg{font-size:min(5.8vw,32px)}.yard .ln{display:block}.yard .ln+.ln{margin-top:6px}}.yard .msg .ln{color:inherit}
+@media(max-width:820px){.yard .msg{font-size:min(5.8vw,32px)}}.yard .msg .ln{display:block;color:inherit;margin:0;padding:0;overflow:visible}.yard .ln+.ln{margin-top:6px}
 @media(min-width:1000px) and (max-height:720px){.jx{padding-top:24px}}
+/* footer: Contra is a button beside "Let's talk"; phones and tablets show the two link lists side by side, so it is shorter */
+.fc .cta{display:flex;flex-wrap:wrap}
+@media(max-width:1180px){.fc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:32px var(--g)!important}.fc>div{grid-column:1/-1}.fc ul:not(.lg){max-width:none}}
+@media(max-width:820px){.fc ul:not(.lg){columns:1}.ft .dsk{margin-top:24px;padding-top:0}}
+@media(min-width:600px) and (max-width:1180px){.fc ul,.fc ul:not(.lg){columns:2}}
+/* page change: water instead of the logo-shaped opening */
+#wipe .wet,#load .wet{position:absolute;inset:0;width:100%;height:100%}#wipe svg{display:none}#wipe p{will-change:transform,opacity,filter}
+/* 30 Dec, the user: the corner name never lies over words */
+body.under1 .brand{opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}

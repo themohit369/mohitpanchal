@@ -27,12 +27,4 @@
         && request.resource.data.data is string && request.resource.data.data.size() < 1040000;
     }
 
-    // What visitors wrote to Mo, the chat assistant. The site can only add lines. Only the owner reads and deletes them.
-    match /mo_chats/{line} {
-      allow read, delete: if isSiteOwner();
-      allow create: if request.resource.data.keys().hasOnly(['sid', 'at', 'json'])
-        && request.resource.data.sid is string && request.resource.data.sid.matches('^[A-Za-z0-9_-]{8,40}$')
-        && request.resource.data.at is int && request.resource.data.at > request.time.toMillis() - 600000 && request.resource.data.at < request.time.toMillis() + 600000
-        && request.resource.data.json is string && request.resource.data.json.size() < 20000;
-    }
     // End of the portfolio block.

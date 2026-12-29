@@ -11,7 +11,7 @@ const PEN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 16.500l
 /** Markup of the part under the heading. */
 export const talkHtml = (t, esc, arrow) => {
   let n = 0; const bits = (x) => x.split(/(\{\w+\})/).map((p) => { const k = p.match(/^\{(\w+)\}$/)?.[1]; return k ? `<button type="button" class="slot" data-k="${k}" data-c="${n++ % 4}">${k === 'date' ? CAL : ''}<span></span></button>` : esc(p); }).join('');
-  /* on a phone every choice has a line of its own, the first one beside the greeting, so no word jumps to another line when a choice changes */
+  /* on a phone every choice has a line of its own, so no word jumps to another line when a choice changes */
   const line = (t.line.match(/[^{]*\{\w+\}[^\s{]*\s*|[^{]+$/g) || [t.line]).map((p) => `<span class="ln">${bits(p)}</span>`).join('');
   return `<div class="say1"><div class="tool1">${talkTabs(t, esc)}<button type="button" class="wipe1" aria-disabled="true">${RUB}<span>${esc(t.clear)}</span></button></div><p class="msg">${line}</p><div class="cta">${t.calendly ? `<button type="button" class="pill dark book"><span data-t="${esc(t.book)}">${esc(t.book)}</span><i></i></button><a class="send" href="#" hidden></a>` : `<a class="pill dark send" href="#"><span data-t="${esc(t.send)}">${esc(t.send)}</span><i></i></a>`}<button type="button" class="pill cp1"><span data-t="${esc(t.copy)}">${esc(t.copy)}</span></button></div></div>`;
 };
