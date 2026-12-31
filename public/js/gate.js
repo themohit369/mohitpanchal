@@ -1,6 +1,6 @@
 /* The loader, after the user's own drawing (29 Dec 02:13): white ground, a bar in the middle that fills with #0017F6, and right above its right end the figures 000 to 100 in Geist Mono; 02:16: the bar is exactly as high as the figures, and all of it at 70% (figures 16.8px); 02:17: half as wide (280); 02:53, how it moves: the line springs open from a small square in its middle and the figures rise out of it. At 100 they sink back and the line closes to its middle, the way it came; then the white sheet parts there, straight, and the page stands behind it (02:57: no long line, no curve). Smaller windows: the bar gets shorter. Drawn on one canvas. Looks in grid.css (#load, .gt). */
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), soft = (k) => k * k * (3 - 2 * k), wait = (ms) => new Promise((y) => setTimeout(y, ms));
-const INK = '#000', BLUE = '#0017f6', TRACK = '#e1e3ff', TAKES = 1.2 /* s */, PART = .7, WIDE = 800 * PART, SIZE = 24 * PART, TALL = SIZE * 0.71 /* the height of a figure */, GAP = 10 * PART, FONT = `400 ${SIZE}px "Geist Mono"`;
+const INK = '#000', BLUE = '#0017f6', TRACK = '#e1e3ff', TAKES = .7 /* s */, PART = .7, WIDE = 800 * PART, SIZE = 24 * PART, TALL = SIZE * 0.71 /* the height of a figure */, GAP = 10 * PART, FONT = `400 ${SIZE}px "Geist Mono"`;
 /** One step of a spring: s = [place, speed], pulled to `to`. */
 const spring = (s, to, k, c, dt) => { for (let i = 0; i < 4; i++) { s[1] += (k * (to - s[0]) - c * s[1]) * dt / 4; s[0] += s[1] * dt / 4; } return s[0]; };
 export class Gate {

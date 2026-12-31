@@ -1,7 +1,7 @@
 import D, { hexNum } from './live.js';
 // One WebGL renderer shared by every 3D panel. Each panel is a plain 2D canvas that receives a copy of the picture.
 import * as T from '../lib/three.js';
-import * as C from '../lib/cannon-es.js';
+let C; /** The weight of things, for the tools only. */ export const physics = async () => { C ||= await import('../lib/cannon-es.js'); };
 import { sound } from './sound.js';
 import { stage } from './stage.js';
 export { T };
@@ -231,11 +231,11 @@ export class Liquid extends View {
   }
   /** Draws the words so that their ink runs exactly from the first to the last column line. */
   resize() {
-    const { w, h } = this, c = this.sheet, x = c.getContext('2d'), css = getComputedStyle(document.documentElement), pad = parseFloat(css.getPropertyValue('--pad')) || 24, u = parseFloat(css.getPropertyValue('--u')) || 24, two = w < 700, lines = two ? this.text.split(' ') : [this.text], font = (s) => `500 ${s}px ${HEAD},"Helvetica Neue",Arial,sans-serif`;
+    const { w, h } = this, c = this.sheet, x = c.getContext('2d'), css = getComputedStyle(document.documentElement), pad = parseFloat(css.getPropertyValue('--pad')) || 24, u = parseFloat(css.getPropertyValue('--u')) || 24, two = w < 700, lines = [this.text], font = (s) => `500 ${s}px ${HEAD},"Helvetica Neue",Arial,sans-serif`;
     c.width = this.canvas.width; c.height = this.canvas.height; x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = font(100);
     const lay = (l) => { const at = [...l].map((_, i) => x.measureText(l.slice(0, i + 1)).width - x.measureText(l[i]).width - i * 5.5), last = x.measureText(l[l.length - 1]), first = -x.measureText(l[0]).actualBoundingBoxLeft; return { l, at, first, wide: at[at.length - 1] + last.actualBoundingBoxRight - first }; }, set = lines.map(lay), fit = (list) => 100 * (w - pad * 2) / Math.max(...list.map((s) => s.wide));
     /* `like`: as large as the name on the home page (a text to measure, or a function that gives the size) */
-    const same = typeof this.like === 'function' ? this.like(w, pad) : this.like ? Math.min(fit((two ? this.like.split(' ') : [this.like]).map(lay)), two ? 1e4 : innerHeight * .36) : 0;
+    const same = typeof this.like === 'function' ? this.like(w, pad) : this.like ? Math.min(fit([this.like].map(lay)), two ? 1e4 : innerHeight * .36) : 0;
     const size = Math.min(fit(set), same || (this.win ? (two ? 1e4 : h * .36) : h * .98)), LH = size * (/[gjpqy]/.test(lines[0]) ? .98 : .88), cap = size * .73, tail = /[gjpqy]/.test(lines[lines.length - 1]) ? size * .21 : 0;
     const pic = two && this.win ? Math.round((w - pad * 2) * .75) : 0, above = 78, base = pic ? above + pic + 24 + cap + (lines.length - 1) * LH : this.win ? h - this.low : (h + cap + (lines.length - 1) * LH - tail) / 2; x.font = font(size); this.marks = []; this.set = [];
     set.forEach((s, n) => { const y = base - (lines.length - 1 - n) * LH; this.set.push({ x: pad, y: y - cap, w: s.wide * size / 100, h: cap }); [...s.l].forEach((ch, i) => { const X = pad + (s.at[i] - s.first) * size / 100; x.fillText(ch, X, y); if (ch !== ' ') this.marks.push([X, y - cap / 2]); }); });

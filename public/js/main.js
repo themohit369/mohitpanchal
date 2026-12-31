@@ -1,5 +1,4 @@
 import * as aurora from './aurora.js';
-import { Rock } from './rock.js';
 import { under } from './under.js';
 import { list, listPlay } from './list.js';
 import { talk, talkHtml, talkTabs } from './talk.js';
@@ -13,9 +12,8 @@ import { Gate } from './gate.js';
 import D, { hexNum, own, openers } from './live.js';
 import { sound, LOUD } from './sound.js';
 import * as GL from './gl.js';
-import { Parts } from './parts.js';
-import { Path, LINES, HIGH, END } from './wall.js'; /* kept versions: './astra.js' (tunnel of rings), './brain.js' (room of black tiles, brain of ice, nerves), './path.js' (the same with a brain of glass, black and white), './into.js' (tunnel), './mind.js' (skull, gold, serpents), './deep.js' (star to particle in colour) */
-import { Roll, lostPage } from './roll.js'; /* the shadow before 28 Dec 13:40: { Shade, lostPage } from './shade.js'; the hungry zero before 28 Dec 05:50: { Zero, lostPage } from './zero.js'; the ice before 28 Dec 05:35: { Frost, lostPage } from './frost.js'; the cube before 28 Dec: { Cube, lostPage } from './cube.js' */
+let Path, LINES, HIGH, END, Parts, Rock, Roll, lostPage; /* the heavy parts come only where they are seen, see need() */ /* kept versions: './astra.js' (tunnel of rings), './brain.js' (room of black tiles, brain of ice, nerves), './path.js' (the same with a brain of glass, black and white), './into.js' (tunnel), './mind.js' (skull, gold, serpents), './deep.js' (star to particle in colour) */
+/* the shadow before 28 Dec 13:40: { Shade, lostPage } from './shade.js'; the hungry zero before 28 Dec 05:50: { Zero, lostPage } from './zero.js'; the ice before 28 Dec 05:35: { Frost, lostPage } from './frost.js'; the cube before 28 Dec: { Cube, lostPage } from './cube.js' */
 import VERS from './versions.js';
 import { pathOf, routeAt, titleOf, seenPage } from './routes.js';
 let heroName = null; /* the name on the home page, where the loader puts its own */
@@ -57,7 +55,9 @@ const when = (r) => { if (running(r)) return Infinity; const d = Date.parse(`1 $
 D.roles.sort((a, b) => when(b) - when(a) || 0);
 /** Two round arrows, back and forward. */
 const arrows = (what) => `<div class="ar2">${[['Previous', 'M10 3L5 8l5 5'], ['Next', 'M6 3l5 5-5 5']].map(([t, p]) => `<button type="button" aria-label="${t} ${what}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${p}"/></svg></button>`).join('')}</div>`;
-const roles = () => `<section class="sec exp"><div class="hd">${H('h2', 'Experience')}<div class="hr">${pill(RESUME, 'Resume', 'dark bl')}</div></div><div class="fan">${D.roles.map((r, i) => `<button type="button" class="xc" data-job="${i}" data-c="${i && i === D.roles.length - 1 && i % 3 === 0 ? 1 : i % 3}" aria-label="${esc(`${r.role}, ${r.company}, ${r.period}${running(r) ? ', current job' : ''}. Read more`)}"><span class="xi"><span class="yr">${esc(r.period)}${lamp(r)}</span><b class="ro">${esc(r.role)}</b><b class="co">${esc(r.company)}</b><span class="tx">${esc([r.highlights[0]?.lead, r.highlights[0]?.text].filter(Boolean).join(' '))}</span><span class="mo">Read more<i></i></span></span></button>`).join('')}</div>${arrows('job')}`;
+/** About page: every job as plain text to read, the newest first (the cards are on the home page) */
+const jobs = () => D.roles.length ? `<section class="sec cv">${H('h2', 'Experience')}<ol>${D.roles.map((r) => `<li><div class="cw"><p class="yr">${esc(r.period)}${running(r) ? lamp(r) : ''}</p></div><div class="ct1"><h3>${esc(r.company)}</h3><p class="ro">${esc(r.role)}</p><ul>${r.highlights.map((h) => `<li>${jobText(h)}</li>`).join('')}</ul>${r.tools ? `<p class="s"><b>Tools</b> ${esc(r.tools)}</p>` : ''}</div></li>`).join('')}</ol></section>` : '';
+const roles = () => `<section class="sec exp"><div class="hd">${H('h2', 'Experience')}<div class="hr">${pill(RESUME, 'Resume', 'dark bl')}</div></div><div class="fan">${D.roles.map((r, i) => `<a class="xc" href="#about" draggable="false" data-at=".cv h2" data-c="${i && i === D.roles.length - 1 && i % 3 === 0 ? 1 : i % 3}" aria-label="${esc(`${r.role}, ${r.company}, ${r.period}${running(r) ? ', current job' : ''}. Read more`)}"><span class="xi"><span class="yr">${esc(r.period)}${lamp(r)}</span><i class="dt"></i><b class="ro">${esc(r.role)}</b><b class="co">${esc(r.company)}</b><i class="dt"></i><span class="mo">Read more<i></i></span></span></a>`).join('')}</div>${arrows('job')}`;
 /** Proof in numbers: one row, "{projects}" counts itself. */
 const facts = (l) => (l?.length ? `<dl class="nums">${l.map((f) => `<div${f.wide ? ' class="wide"' : ''}><dt>${esc(f.label)}</dt><dd>${esc(f.value.replace('{projects}', D.projects.length))}</dd></div>`).join('')}</dl>` : '');
 /** The end of a case study leads on to the next one. */
@@ -74,6 +74,7 @@ const book = () => { const b = D.book; return b ? `<section class="sec" id="book
 /** Questions: one is open at a time, the words of the answer glide in. */
 const faq = () => { const f = D.faq; return f?.list.length ? `<section class="sec faq">${H('h2', f.title)}<div>${f.list.map((q, i) => `<article${i ? '' : ' class="on"'}><h3><button type="button" aria-expanded="${!i}" aria-controls="faq${i}"><i></i><span>${esc(q.q)}</span></button></h3><div id="faq${i}"${i ? ' inert' : ''}><p>${esc(q.a)}</p></div></article>`).join('')}</div></section>` : ''; };
 const REEL = `<button type="button" class="sr0" aria-label="Play showreel"><svg class="ring" viewBox="0 0 128 128" aria-hidden="true"><path id="arc" d="M64 64m-46.500 0a46.500 46.500 0 1 1 93 0a46.500 46.500 0 1 1-93 0" fill="none"/><text><textPath href="#arc" textLength="284" lengthAdjust="spacing">PLAY SHOWREEL • PLAY SHOWREEL • </textPath></text></svg><svg viewBox="0 0 128 128" aria-hidden="true"><path class="tri" d="M56.500 50.800c0-1.900 2-3.100 3.700-2.100l19.300 11.400c1.600.9 1.600 3.200 0 4.200L60.200 75.700c-1.600 1-3.700-.2-3.700-2.100z" transform="translate(0 2)"/></svg></button>`;
+const coffee = D.links.footer.find((l) => /buymeacoffee\.com/.test(l.href)); /* the cup in the footer */
 const NAMES = { 404: 'Page not found', home: 'Home', work: 'Work', about: 'About', laws: 'Laws of UX', atomic: 'Atomic Design', legal: 'Legal notice', privacy: 'Privacy policy', versions: 'Versions' };
 const nameOf = (r) => NAMES[r] || D.cases[r]?.title || 'Home';
 const NEXT = { home: 'work', work: 'about', about: 'laws', laws: 'atomic', atomic: 'home', legal: 'privacy', privacy: 'home', versions: 'work' };
@@ -95,18 +96,18 @@ const PAGES = {
   `], ['', '<div class="ribbon">'], ['lead', `<section class="sec lead"><div>${H('p', D.hero.heroLead, 'big3')}${D.show.home.numbers === false ? '' : facts(D.hero.facts)}</div></section>`], ['reel', `
   <section class="reel"><div class="pin"><canvas aria-hidden="true"></canvas><a class="rc" href="#work" aria-label="${esc(D.hero.workSectionCta)}"><h2 class="r1">${esc(D.site.workHeading)}</h2><span class="r2">${D.projects.length} projects</span><span class="rb0"><span>View all <br>projects</span></span></a></div></section>
 `], ['work', `<section class="sec work"><div class="tiles all">${evenWork().map(tile).join('')}</div><div class="mid">${pill('#work', D.hero.workSectionCta, 'dark')}</div></section>`], ['', '</div>'], ['fly', `
-  <section class="fly${D.look.fly === 'shapes' ? '' : ' path'}"><div class="pin"><canvas></canvas><h2 aria-label="${esc(D.hero.aboutTeaser.heading)}">${flyLines(D.hero.aboutTeaser.heading).map((t) => `<span aria-hidden="true">${t.split(' ').map((w) => `<b>${esc(w)}</b>`).join(' ')}</span>`).join('')}</h2></div></section>
+  <section class="fly${D.look.fly === 'shapes' ? '' : ' path'}"><div class="pin"><canvas></canvas>${phone.matches && D.look.fly !== 'shapes' ? `<video class="imm" muted loop playsinline preload="none" poster="/img/immersive.webp" data-src="/video/immersive.mp4" width="1280" height="720" aria-hidden="true"></video>` : ''}<h2 aria-label="${esc(D.hero.aboutTeaser.heading)}">${flyLines(D.hero.aboutTeaser.heading).map((t) => `<span aria-hidden="true">${t.split(' ').map((w) => `<b>${esc(w)}</b>`).join(' ')}</span>`).join('')}</h2></div></section>
 `], ['about', `<section class="sec abt"><div class="ph">${pic(D.about.portrait, D.about.portraitAlt, 'sq')}</div><div><p class="mid2">${esc(D.hero.aboutTeaser.body)}</p>${pill('#about', D.hero.aboutTeaser.cta, 'dark')}</div></section>
 `], ['roles', roles() + '</section>'], ['tools', `<section class="sec tools"><div class="hd">${H('h2', D.site.toolsHeading)}<div class="tabs2" role="group" aria-label="${esc(D.site.toolsHeading)}">${['All', ...D.tools.map((t) => t.name)].map((n, i) => `<button type="button" aria-pressed="${!i}" data-g="${i - 1}">${esc(n)}</button>`).join('')}</div></div>
     <div class="pile" id="pile" style="--n:${D.tools.reduce((n, g) => n + g.tools.length, 0)}"><canvas aria-hidden="true"></canvas><ul>${D.tools.flatMap((g, i) => g.tools.map((t) => `<li data-g="${i}">${esc(t)}</li>`)).join('')}</ul></div></section>
-`], ['quotes', `${D.quotes.length ? `<section class="says"><div class="sec">${H('h2', D.site.quotesHeading)}</div><div class="row" tabindex="0" aria-label="${esc(D.site.quotesHeading)}">${D.quotes.map((q, i) => `<figure data-q="${i}" data-c="${i && i === D.quotes.length - 1 && i % 3 === 0 ? 1 : i % 3}"><b class="pk">${esc(q.name)}</b><blockquote>${esc(q.quote)}</blockquote><figcaption>${face(q)}</figcaption></figure>`).join('')}</div></section>` : ''}`]]),
+`], ['quotes', `${D.quotes.length ? `<section class="says"><div class="sec">${H('h2', D.site.quotesHeading)}</div><div class="row" tabindex="0" aria-label="${esc(D.site.quotesHeading)}">${D.quotes.map((q, i) => `<figure data-q="${i}" data-c="${i && i === D.quotes.length - 1 && i % 3 === 0 ? 1 : i % 3}"><b class="pk">${esc(q.name)}</b><i class="dt"></i><blockquote>${esc(q.quote)}</blockquote><figcaption>${face(q)}</figcaption></figure>`).join('')}</div></section>` : ''}`]]),
 
   404: lostHtml,
   work: () => parts('work', [['top', `<section class="sec top1">${H('h1', 'Work', 'huge')}<p class="big3 i">${esc(D.site.workIntro)}</p></section>`], ['work', `
     <section class="sec work"><div class="tabs2 stick" role="group" aria-label="Filter">${[['', 'All'], ...D.groups.map((g) => [g.id, g.title])].map(([id, t], i) => `<button type="button" aria-pressed="${!i}" data-f="${id}">${esc(t)}<sup>${id ? D.projects.filter((p) => p.group === id).length : D.projects.length}</sup></button>`).join('')}</div><div class="tiles all">${D.projects.map(tile).join('')}</div></section>`]]),
 
   about: () => { const a = D.about; return parts('about', [['top', `<section class="sec top1">${H('h1', a.headline, 'huge')}</section>`], ['story', `
-    <section class="sec abt"><div class="ph">${pic(a.portrait, a.portraitAlt, 'sq')}</div><div>${a.intro.map((t) => `<p class="mid2">${esc(t)}</p>`).join('')}${a.story.map((t) => `<p>${esc(t)}</p>`).join('')}<div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'dark')}${pill(RESUME, 'Resume')}</div></div></section>`], ['say', `<section class="sec say">${H('p', a.statement, 'huge')}</section>`], ['services', list(H('h2', 'What I can do for you'), D.services, esc)], ['book', book()], ['faq', faq()]]); },
+    <section class="sec abt"><div class="ph">${pic(a.portrait, a.portraitAlt, 'sq')}</div><div>${a.intro.map((t) => `<p class="mid2">${esc(t)}</p>`).join('')}${a.story.map((t) => `<p>${esc(t)}</p>`).join('')}<div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'dark')}${pill(RESUME, 'Resume')}</div></div></section>`], ['say', `<section class="sec say">${H('p', a.statement, 'huge')}</section>`], ['jobs', jobs()], ['services', list(H('h2', 'What I can do for you'), D.services, esc)], ['book', book()], ['faq', faq()]]); },
 
   laws: () => '<div class="guide sec" data-guide="laws"></div>', atomic: () => '<div class="guide sec" data-guide="atomic"></div>',
   legal: () => text('Legal notice', D.legal), privacy: () => text('Privacy policy', D.privacy),
@@ -128,8 +129,8 @@ const ART = {
 };
 const cover = (r) => { const p = D.projects.find((x) => x.case === r), n = r === 'home' ? D.site.heroImage : r === 'about' ? D.about.portrait : r === 'work' ? byId[D.homeWork[0]].img : p?.img; return n ? `<img src="${L(n)}" alt="" loading="lazy" decoding="async">` : ART[r] || ART.privacy; };
 const foot = (next, label) => `<footer id="foot"><div class="ft"><i class="glow" aria-hidden="true"></i><div class="hey"><h2 class="sr">${esc(D.site.footerHeading)}</h2><canvas aria-hidden="true"></canvas></div>
-  <div class="fc"><div><button class="mail" type="button" style="--len:${D.links.email.length}" aria-label="Copy email address ${D.links.email}">${D.links.email}<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.500 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><em aria-live="polite">Copy</em></span></button><div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'white')}${D.links.contra ? pill(D.links.contra, 'Contra', 'ctr').replace('<span', '<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M8.53257 4.1249C7.3761 5.8885 5.86224 7.39707 4.09025 8.54825C2.83892 9.4038 1.46713 10.0996 0.00488281 10.6031V11.0068H11.0004V0.0055542H10.6134C10.1069 1.47971 9.40224 2.86386 8.53213 4.1249H8.53257ZM12.9974 0.0055542V11.054H23.9942V10.6503C22.5324 10.1468 21.1615 9.45101 19.9089 8.59546C18.1386 7.44428 16.6234 5.93571 15.467 4.17211C14.5876 2.89783 13.8772 1.4978 13.3694 0.0055542H12.9974ZM23.9942 12.946H12.9974V23.9945H13.3694C13.8772 22.5027 14.5872 21.1022 15.467 19.8279C16.6234 18.0643 18.1391 16.5557 19.9089 15.4046C21.1615 14.5486 22.5324 13.8532 23.9942 13.3497V12.946ZM11.0008 23.9945V12.9932H0.00532404V13.3969C1.46713 13.9004 2.83936 14.5962 4.09069 15.4518C5.86224 16.6029 7.3761 18.112 8.53301 19.8751C9.40312 21.1362 10.1073 22.5199 10.6143 23.994H11.0013L11.0008 23.9945Z"/></svg><span') : ''}</div></div>
-  <ul>${[...D.links.social, ...D.links.footer].map((l) => `<li>${ext(l.href, l.name, '')}</li>`).join('')}</ul><ul class="lg"><li><a href="#laws">Laws of UX${AR}</a></li><li><a href="#atomic">Atomic Design${AR}</a></li><li><a href="#legal">Legal notice${AR}</a></li><li><a href="#privacy">Privacy policy${AR}</a></li><li><a href="#versions">Versions${AR}</a></li><li><a href="#404">404 page${AR}</a></li></ul></div><p class="dsk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Best viewed on desktop for the full experience.</p></div></footer>`;
+  <div class="fc"><div><button class="mail" type="button" style="--len:${D.links.email.length}" aria-label="Copy email address ${D.links.email}">${D.links.email}<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.500 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><em aria-live="polite">Copy</em></span></button><div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'white')}${D.links.contra ? pill(D.links.contra, 'Contra', 'ctr').replace('<span', '<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M8.53257 4.1249C7.3761 5.8885 5.86224 7.39707 4.09025 8.54825C2.83892 9.4038 1.46713 10.0996 0.00488281 10.6031V11.0068H11.0004V0.0055542H10.6134C10.1069 1.47971 9.40224 2.86386 8.53213 4.1249H8.53257ZM12.9974 0.0055542V11.054H23.9942V10.6503C22.5324 10.1468 21.1615 9.45101 19.9089 8.59546C18.1386 7.44428 16.6234 5.93571 15.467 4.17211C14.5876 2.89783 13.8772 1.4978 13.3694 0.0055542H12.9974ZM23.9942 12.946H12.9974V23.9945H13.3694C13.8772 22.5027 14.5872 21.1022 15.467 19.8279C16.6234 18.0643 18.1391 16.5557 19.9089 15.4046C21.1615 14.5486 22.5324 13.8532 23.9942 13.3497V12.946ZM11.0008 23.9945V12.9932H0.00532404V13.3969C1.46713 13.9004 2.83936 14.5962 4.09069 15.4518C5.86224 16.6029 7.3761 18.112 8.53301 19.8751C9.40312 21.1362 10.1073 22.5199 10.6143 23.994H11.0013L11.0008 23.9945Z"/></svg><span') : ''}${coffee ? `<a class="pill white cof" href="${esc(coffee.href)}" target="_blank" rel="noopener" aria-label="${esc(coffee.name)}" title="${esc(coffee.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h13v5.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="currentColor"/><path d="M17 11.6h1.4a2.7 2.7 0 0 1 0 5.4H16.6M8.2 6.8c-1-1.2 1-2 0-3.4M12.8 6.8c-1-1.2 1-2 0-3.4"/></svg></a>` : ''}</div></div>
+  <ul class="so">${D.links.social.map((l) => `<li>${ext(l.href, l.name, '')}</li>`).join('')}</ul><ul class="lg"><li><a href="#legal">Legal notice</a></li><li><a href="#privacy">Privacy policy</a></li></ul></div><p class="dsk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Best viewed on desktop for the full experience.</p></div></footer>`;
 
 /* ---------- scroll ---------- */
 let room = null, byWheel = false, cur = 0, goal = 0, vel = 0, maxY = 0, gliding = false, layer, stops = [], here = '', busy = false;
@@ -147,7 +148,7 @@ const snap = () => {
 };
 /** Phones: big lines fill the width. The type grows until one more pixel would need another line. */
 let fitW = 0; const fit = () => {
-  const W = innerWidth, all = $$('.reel .r1,.say .huge'); if (W > 820) { if (fitW) all.forEach((e) => { e.style.removeProperty('font-size'); e.style.removeProperty('margin-left'); delete e.dataset.fit; }); fitW = 0; return; }
+  const W = innerWidth, all = $$('.reel .r1,.say .huge'); if (W > 0 /* 30 Dec 16:20: phones use the common heading size too */) { if (fitW) all.forEach((e) => { e.style.removeProperty('font-size'); e.style.removeProperty('margin-left'); delete e.dataset.fit; }); fitW = 0; return; }
   all.forEach((e) => {
     if (e.dataset.fit === String(W) || document.fonts.status !== 'loaded') return; e.dataset.fit = W; e.style.removeProperty('font-size'); let s = parseFloat(getComputedStyle(e).fontSize); const set = (v) => e.style.setProperty('font-size', v + 'px', 'important'), rows = () => new Set($$('.w', e).map((w) => w.offsetTop)).size, most = W - 2 * parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')), n = rows();
     if (!n) { /* no words to wrap: ink runs exactly from the left to the right inset */
@@ -158,8 +159,8 @@ let fitW = 0; const fit = () => {
 };
 /** Testimonials: how many lines fit into the fixed card; what is longer ends with a button that opens the whole text. */
 const trim = (list = $$('.row figure')) => list.forEach((f) => {
-  const q = $('blockquote', f), c = $('figcaption', f), n = $('.pk', f), s = getComputedStyle(q), lh = parseFloat(s.lineHeight), pad = parseFloat(getComputedStyle(f).paddingTop) * 2;
-  const room = f.clientHeight - pad - n.offsetHeight - parseFloat(s.marginTop) - c.offsetHeight - 16, all = Math.floor(room / lh); let more = $('.more', f);
+  const q = $('blockquote', f), c = $('figcaption', f), n = $('.pk', f), d = $('.dt', f), s = getComputedStyle(q), lh = parseFloat(s.lineHeight), pad = parseFloat(getComputedStyle(f).paddingTop) * 2;
+  const room = f.clientHeight - pad - n.offsetHeight - (d ? d.offsetHeight + parseFloat(getComputedStyle(d).marginTop) : 0) - parseFloat(s.marginTop) - c.offsetHeight - 16, all = Math.floor(room / lh); let more = $('.more', f);
   q.style.setProperty('--n', 99); const long = Math.round(q.scrollHeight / lh) > all; q.style.setProperty('--n', Math.max(1, long ? Math.floor((room - 48) / lh) : all));
   if (long && !more) { more = document.createElement('button'); more.type = 'button'; more.className = 'more'; more.textContent = 'Read more'; if (f.ariaHidden === 'true') more.tabIndex = -1; q.after(more); } else if (!long) more?.remove();
 });
@@ -209,7 +210,7 @@ addEventListener('wheel', (e) => {
 const clear = () => {}; /* 28 Dec 03:58, user: nothing is cleared away round the corner name any more (it looked like a box behind it); the name inverts over whatever lies under it. Before: under($('.brand'), root) */
 let look = 0; function menuTone(now) {
   if (now - look < 90) return; look = now; const low = innerHeight - 44; body.classList.toggle('menu-dark', ['.ft', '.pile'].some((q) => { const r = $(q)?.getBoundingClientRect(); return !!r && r.top < low && r.bottom > low; }));
-  { const r = $('.brand').firstElementChild.getBoundingClientRect(); body.classList.toggle('under1', wordsAt(r.left, r.top - 14, r.left + 150, r.top + 58)); } /* words pass under the corner name: it goes, and comes back on free ground (30 Dec, the user) */
+  { const r = $('.brand').firstElementChild.getBoundingClientRect(); body.classList.toggle('under1', wordsAt(r.left, r.top - 14, r.left + 150, r.top + 58) || (innerWidth < 700 && ['.hero .stage .win', 'video.imm', '.reel .rc'].some((q) => { const p = $(q)?.getBoundingClientRect(); return !!p && p.top < r.top + 48 && p.bottom > r.top; }))); } /* words pass under the corner name: it goes, and comes back on free ground (30 Dec, the user) */
   /* phones: near the end of the page the showreel button makes room for the words */
   const f = innerWidth < 821 && out && $('.tog')?.getBoundingClientRect(), away = !!f && f.top < innerHeight - 170; tag1.classList.toggle('away', away); tag1.inert = !out || away;
 }
@@ -260,8 +261,17 @@ let unguide, seen;
 let untalk = null, rock = null;
 /* phones: no glass cube, and the section with the flying shapes is only its sentence */
 const phone = matchMedia('(max-width:820px)'), flat = () => body.classList.toggle('phone', phone.matches); flat();
-phone.addEventListener('change', async () => { flat(); if (!phone.matches && !rock && D.look.stone && GL.ready) rock = D.look.stone ? new Rock() : null; if (here) { await mount(here, scrollY); measure(); } });
+phone.addEventListener('change', async () => { flat(); if (here) { await mount(here, scrollY); measure(); } });
+/** Brings the parts this page needs, before it is built: the stone and the walls of names only on large screens, the ball of the 404 page only there (30 Dec: phones no longer load what they never show). */
+async function need(route) {
+  const all = [], get = (p, fn) => all.push(p.then(fn));
+  if (GL.ready && !phone.matches && D.look.stone && !Rock) get(import('./rock.js'), (m) => { ({ Rock } = m); });
+  if (route === 'home' && !phone.matches) { if (D.look.fly === 'shapes') { if (!Parts) get(import('./parts.js'), (m) => { ({ Parts } = m); }); } else if (!Path) get(import('./wall.js'), (m) => { ({ Path, LINES, HIGH, END } = m); }); }
+  if (route === '404' && !Roll) get(import('./roll.js'), (m) => { ({ Roll, lostPage } = m); });
+  if (all.length) await Promise.all(all); if (Rock && !rock && !phone.matches && D.look.stone) rock = new Rock();
+}
 async function mount(route, y = 0) {
+  await need(route);
   here = route; rock?.route(route); if (out) { out = false; tag1.inert = true; tag1.classList.remove('on'); } marks = []; room = null; unguide?.(); unguide = null; untalk?.off(); untalk = null; unlab.splice(0).forEach((f) => f()); GL.clearViews(); layer?.clear(); seen?.disconnect();
   const c = D.cases[route], next = c ? c.nextSlug || 'work' : NEXT[route];
   root.innerHTML = `<div class="page p-${c ? 'case' : route}">${c ? casePage(c) : PAGES[route]()}</div>${route === '404' ? '' : together() + foot(next, c ? 'Next project' : 'Next page')}`; body.classList.toggle('nohf', route === '404'); /* the 404 page has no header and no footer */
@@ -273,13 +283,13 @@ async function mount(route, y = 0) {
     if (!calm) { const keep = new Set(); $$('img[data-gl]').forEach((i) => { keep.add(i.getAttribute('src')); layer.add(i, i.getAttribute('src')); }); GL.freeTex(keep); }
     const st = $('#stage'); if (st) heroName = new GL.Liquid($('canvas', st), $('.hero'), D.site.name, { urls: D.homeWork.slice(0, 6).map((id) => L(byId[id].img)), win: $('.win', st), low: innerWidth < 700 ? 168 : 188, paper: hexNum(D.look.bg) });
     if ($('.hey')) new GL.Liquid($('.hey canvas'), $('.ft'), D.site.footerHeading, { color: 0xffffff, paper: hexNum(D.look.ink), like: D.site.name });
-    const pl = $('#pile'); if (pl) { const p = new GL.Pile($('canvas', pl), pl, D.tools); pl.classList.add('gl'); press('.tools [data-g]', (b) => p.choose(+b.dataset.g)); }
+    const pl = $('#pile'); if (pl) GL.physics().then(() => { if (!pl.isConnected) return; const p = new GL.Pile($('canvas', pl), pl, D.tools); pl.classList.add('gl'); press('.tools [data-g]', (b) => p.choose(+b.dataset.g)); });
   } else { document.documentElement.classList.add('flat'); press('.tools button', (b) => $$('#pile li').forEach((l) => { l.hidden = +b.dataset.g >= 0 && l.dataset.g !== b.dataset.g; })); }
   scenes(); extras();
   seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   $$('[data-w],.tile,.says figure,.story article,.txt article').forEach((e) => seen.observe(e));
   $$('[data-w]').forEach((h) => $$('.w>span', h).forEach((w, i) => { w.style.transitionDelay = Math.min(i * 28, 700) + 'ms'; }));
-  measure(); if (y) { cur = goal = oldY = clamp(y, 0, maxY); scrollTo(0, cur); }
+  measure(); if (typeof y === 'string') { const t = $(y); y = t ? Math.round(t.getBoundingClientRect().top + scrollY - (innerWidth < 821 ? 88 : 112)) : 0; } if (y) { cur = goal = oldY = clamp(y, 0, maxY); scrollTo(0, cur); }
 }
 const still0 = () => document.documentElement.classList.contains('insp'); // while Inspect is on nothing drifts away
 const unlab = [];
@@ -292,7 +302,7 @@ function scenes() {
     let q = 0; marks.push({ el: reel, fn: (p, y, m) => {
       const lead = innerWidth < 821 ? 0 : parseFloat(getComputedStyle(reel).paddingTop); y -= lead; p = clamp(y / Math.max(1, m.h - lead - innerHeight));
       const small = innerWidth < 821, B = v?.canvas.getBoundingClientRect(), R = small ? card.getBoundingClientRect() : null, vh = innerHeight;
-      const want = small ? clamp((vh - LOW - R.bottom) / ((vh - R.height) * .5 - LOW)) : clamp(y / (vh * .56)); q = calm ? 1 : q + (want - q) * .14; if (q > .998) q = 1;
+      const want = small ? 1 /* phones: always at its full width, never the small picture first (30 Dec, the user) */ : clamp(y / (vh * .56)); q = calm || small ? 1 : q + (want - q) * .14; if (q > .998) q = 1;
       if (v && B.width) {
         const pad = small ? R.left - B.left : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')), w = small ? R.width : B.width, h = small ? R.height : B.height, sw = small ? w * .56 : span(6), sh = sw * .75, top = small ? R.top - B.top : 0;
         v.shape(q, [B.width - pad - sw / 2, top + h * (small ? .62 : .44), sw, sh], [B.width / 2, top + h / 2, w, h], small ? 16 : 0); v.canvas.style.clipPath = small && q === 1 ? `inset(${top}px ${pad}px ${B.height - top - h}px round 16px)` : '';
@@ -307,6 +317,8 @@ function scenes() {
   /* services */
  $$('.sl').forEach((l) => listPlay(l, () => sound.tick()));
   const fly = $('.fly');
+  /* phones: the section with the name on the walls as a silent film in its wide shape; it is loaded when it comes near and runs only while it is on the screen */
+  const imm = $('video.imm'); if (imm) { imm.muted = true; const go = () => { if (!imm.src) imm.src = imm.dataset.src; imm.play().catch(() => {}); }, near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !calm) go(); else if (imm.src) imm.pause(); }, { rootMargin: '25% 0px' }); near.observe(imm); unlab.push(() => near.disconnect()); imm.addEventListener('click', go); }
   if (fly && !phone.matches) {
     const pin = $('.pin', fly), path = fly.matches('.path'), v = GL.ready ? new (path ? Path : Parts)($('canvas', pin), pin, sound) : null, ln = $$('h2 span', fly);
     const show = ln.map((_, i) => (path ? LINES[i] : [i * .2 + .05, i * .2 + .165])); if (path) { ln.forEach((el, i) => { el.style.top = HIGH[i] * 100 + '%'; }); pin.addEventListener('click', () => v?.wave()); v?.say?.(ln.map((e) => e.textContent)); } const size = [];
@@ -423,8 +435,8 @@ const io = (k) => (k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 let water1 = null; const sheetInk = () => (getComputedStyle($('#wipe path')).fill.match(/[\d.]+/g) || [245, 242, 234]).slice(0, 3).map(Number);
 /** The water opens in rings and the page comes up under it: after a page change and, the same way, after the loader. */
 const surface = (w) => { root.animate([{ transform: 'translateY(44px)' }, { transform: 'none' }], { duration: 1300, easing: EASE }); return run(1250, (k) => w.clear(1 - (1 - k) ** 1.9)); };
-async function travel(route, from, push = true) {
-  const y = push ? 0 : history.state?.y || 0; if (busy || route === here && push) { if (route === here && !busy) go(0); return; } busy = true; menu(false); body.classList.add('lock');
+async function travel(route, from, push = true, at = '') { /* at: the place on the new page to open at */
+  const y = push ? at || 0 : history.state?.y || 0; if (busy || route === here && push) { if (route === here && !busy) go(0); return; } busy = true; menu(false); body.classList.add('lock');
   clearTimeout(kt); if (push) { history.replaceState({ y: Math.round(scrollY) }, ''); history.pushState({}, '', pathOf(route)); } sound.whoosh(true);
   if (from?.getBoundingClientRect().width > 40 && D.cases[route] && !calm) await zoom(route, from);
   else if (calm) await mount(route, y);
@@ -541,7 +553,8 @@ async function stop() {
 film.addEventListener('cancel', (e) => { e.preventDefault(); stop(); }); film.addEventListener('click', (e) => { if (e.target.closest('.pill')) stop(); });
 
 /* ---------- menu, clicks, sounds ---------- */
-$('#menu').innerHTML = `<div>${[...['home', 'work', 'about'].map((r) => `<a href="#${r}" data-r="${r}">${NAMES[r]}<i></i></a>`), ...D.links.menu.map((l) => ext(l.href, l.name, '')), `<a href="mailto:${D.links.email}">Contact<i></i></a>`].join('')}</div><div>${D.links.social.map((l) => ext(l.href, l.name, '')).join('')}</div>`;
+$('#menu').innerHTML = `<div>${[...['home', 'work', 'about'].map((r) => `<a href="#${r}" data-r="${r}">${NAMES[r]}<i></i></a>`), `<a href="mailto:${D.links.email}">Contact<i></i></a>`].join('')}</div><div class="mt"><button type="button">Let's talk<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9h8M8 12.500h5"/></svg></button></div><div>${['laws', 'atomic', 'versions'].map((r) => `<a href="#${r}" data-r="${r}">${NAMES[r]}<i></i></a>`).join('')}${[...D.links.menu, ...D.links.footer].filter((l, i, a) => l !== coffee && a.findIndex((x) => x.href === l.href) === i).map((l) => ext(l.href, l.name, '')).join('')}</div>`;
+$('#menu .mt button').addEventListener('click', () => { menu(false); $('#talk').click(); });
 const burger = $('#burger'), nav = $('#menu');
 function menu(o) { if (body.classList.contains('mn') === o) return; body.classList.toggle('mn', o); burger.setAttribute('aria-expanded', o); nav.inert = !o; const s = $('span', burger); s.textContent = s.dataset.t = o ? 'Close' : 'Menu'; }
 /** Puts text on the clipboard; the second way is for frames where the browser keeps the first one locked. */
@@ -568,15 +581,16 @@ document.addEventListener('visibilitychange', () => sound.pause(document.hidden)
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#menu,#burger,#ins')) menu(false); const a = e.target.closest('a'); if (e.target.closest('a,button') && !e.target.closest('#burger') || e.target.closest('#burger')) sound.click();
   if (!a || !(a.dataset.go || a.hash) || a.target || e.metaKey || e.ctrlKey || e.shiftKey || a.protocol === 'mailto:') return; e.preventDefault(); const r = a.dataset.go || a.hash.slice(1), im = $('.tile img', a.parentElement) && $('img', a);
-  if (a.dataset.v) older(a.dataset.v); else if (a.classList.contains('tile') && !D.cases[r]) preview(byId[a.dataset.id], im); else if (valid(r)) travel(r, im);
+  if (a.dataset.v) older(a.dataset.v); else if (a.classList.contains('tile') && !D.cases[r]) preview(byId[a.dataset.id], im); else if (valid(r)) travel(r, im, true, a.dataset.at);
 });
 if (fine && !calm && D.look.trail) aurora.start(); body.classList.toggle('noln', !D.look.lines);
 if (fine) document.addEventListener('pointerover', (e) => { const h = e.target.closest?.('a,button,.says figure,.abt .pic'); if (h && !h.contains(e.relatedTarget)) sound.tick(); });
 let rw = innerWidth; addEventListener('resize', () => { if (touch && innerWidth === rw) return; rw = innerWidth; soon(); }); new ResizeObserver(soon).observe(root);
 
 /* ---------- start ---------- */
+{ const y1 = $('.brand>span'); if (y1) y1.lastChild.data = " '" + String(new Date().getFullYear()).slice(2); } /* the year in the corner name keeps itself right */
 (async () => {
-  history.scrollRestoration = 'manual'; if (GL.ready) { layer = new GL.PageLayer($('#page-gl')); if (!phone.matches) rock = D.look.stone ? new Rock() : null; }
+  history.scrollRestoration = 'manual'; if (GL.ready) { layer = new GL.PageLayer($('#page-gl')); }
   const r = routeNow(), load = $('#load'); load.replaceChildren(); grid(); requestAnimationFrame(() => load.classList.add('on'));
   /* the loader: js/gate.js, a bar that fills */
   let again = false; try { again = !!sessionStorage.getItem('mp-in'); sessionStorage.setItem('mp-in', '1'); } catch {} /* the bar only at the first page of a visit; after that the site opens at once, with the same water (30 Dec, the user) */
@@ -586,42 +600,6 @@ let rw = innerWidth; addEventListener('resize', () => { if (touch && innerWidth 
   requestAnimationFrame(frame); for (let i = 0; i < 3; i++) await new Promise((y) => requestAnimationFrame(y)); /* the page's own 3D gets ready while the loader still covers it */
   load.classList.add('out'); body.classList.add('go'); body.classList.remove('lock'); measure(); if (calm) await wait(gate ? 300 : 0); else { const w = veil(load), to = sheetInk(); w.start([255, 255, 255]); w.rise(1); load.style.background = 'none'; gate?.c.remove(); await run(gate ? 320 : 160, (k) => w.tint(to.map((v) => 255 + (v - 255) * k))); await surface(w); } gate?.end(); load.remove();
 })();
-
-/* ---------- experience: an opened card shows the whole job; the jobs go round in an endless row of cards of one size, moved with the company names, the arrows, the arrow keys, the mouse or a finger ---------- */
-const readJob = (i) => {
-  const n = D.roles.length, m = n > 1 ? n * Math.ceil(7 / n) : 1; /* enough cards for a very wide screen */
-  box.innerHTML = `<button type="button" class="pill" id="x"><span data-t="Close">Close</span><i></i></button><div class="jx" tabindex="-1">${n > 1 ? `<div class="tabs2" role="group" aria-label="Companies">${D.roles.map((r) => `<button type="button">${esc(r.company)}</button>`).join('')}</div>` : ''}<div class="jt">${Array.from({ length: m }, (_, k) => D.roles[k % n]).map((r) => `<article><div class="yr">${esc(r.period)}${lamp(r)}</div>${n > 1 ? `<h2>${esc(r.role)}</h2>` : `<h2>${esc(r.company)}</h2><p class="ro">${esc(r.role)}</p>`}<ul>${r.highlights.map((h) => `<li>${jobText(h)}</li>`).join('')}</ul>${r.tools ? `<p class="s">Tools: ${esc(r.tools)}</p>` : ''}</article>`).join('')}</div>${n > 1 ? arrows('job') : ''}</div>`;
-  const host = $('.jx', box), jt = $('.jt', box), cards = [...jt.children], tabs = $$('.tabs2 button', box), [prev, next] = $$('.ar2 button', box), mod = (a, q) => ((a % q) + q) % q;
-  let x = i, d = null, dx = 0, far = 0, side = 0, id = 0, old1 = 0, w = 1;
-  const put = () => { w = cards[0].offsetWidth + 24; cards.forEach((c, k) => { const o = mod(k - x + dx / w + m / 2, m) - m / 2; c.style.transform = `translateX(${o * w}px)`; c.style.visibility = m > 1 && Math.abs(o) > m / 2 - .6 ? 'hidden' : ''; }); };
-  const run1 = (now) => { const dt = Math.min(.05, (now - old1) / 1000); old1 = now; x += (i - x) * (calm ? 1 : 1 - Math.exp(-dt * 8)); if (Math.abs(i - x) < .0008) x = i; put(); id = x !== i && box.open ? requestAnimationFrame(run1) : 0; };
-  const to = (k) => {
-    const c = mod(k, m), t = tabs[c % n]; if (k !== i) { sound.click(); cards[c].scrollTop = 0; } i = k; if (innerWidth <= 820) fit();
-    cards.forEach((e, q) => { e.classList.toggle('on', q === c); e.inert = q !== c; }); tabs.forEach((e, q) => e.setAttribute('aria-pressed', q === c % n));
-    if (t) { const r = t.parentElement; r.scrollTo({ left: t.offsetLeft - (r.clientWidth - t.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } if (!id) { old1 = performance.now(); id = requestAnimationFrame(run1); }
-  };
-  /* the whole job is on the screen without scrolling: the card takes the height the text needs, on a low screen the text gets a little smaller; only a phone, where a long job can't fit, scrolls as one page */
-  const fit = () => {
-    const st = getComputedStyle(host), bs = getComputedStyle(box), row = [$('.tabs2', box), $('.ar2', box)].filter(Boolean).reduce((a, e) => a + e.offsetHeight + parseFloat(st.rowGap), 0);
-    const room = box.clientHeight - parseFloat(bs.paddingTop) - parseFloat(bs.paddingBottom) - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom) - row, tall = () => { jt.style.height = '0px'; return Math.max(...cards.slice(0, n).map((c) => c.scrollHeight)); };
-    let h = 0; for (const z of innerWidth > 820 ? [1, .95, .9, .86, .82] : [1, .94, .88]) { host.style.setProperty('--jz', z); h = tall(); if (h <= room) break; }
-    jt.style.height = `${h <= room ? Math.min(room, Math.max(h, 440)) : innerWidth > 820 ? room : Math.max(room, cards[mod(i, m)].scrollHeight)}px`; put();
-  };
-  const near = (o, q) => to(i + (o > q / 2 ? o - q : o)); /* the short way round */
-  prev?.addEventListener('click', () => to(i - 1)); next?.addEventListener('click', () => to(i + 1)); tabs.forEach((t, q) => t.addEventListener('click', () => near(mod(q - i, n), n)));
-  host.addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k && n > 1) { e.preventDefault(); to(i + k); } });
-  host.addEventListener('pointerdown', (e) => { if (e.button || n < 2 || e.target.closest('.ar2,.tabs2')) return; d = e.clientX; far = side = 0; });
-  host.addEventListener('pointermove', (e) => { if (d === null) return; const v = e.clientX - d; far = Math.max(far, Math.abs(v)); if (!side && far > 6) { side = 1; host.setPointerCapture(e.pointerId); } if (side) { dx = v; put(); } });
-  const up = () => { if (d === null) return; d = null; const v = dx; x -= dx / w; dx = 0; if (side) to(Math.abs(v) > 60 ? i - Math.sign(v) * Math.max(1, Math.round(Math.abs(v) / w)) : i); }; ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => host.addEventListener(t, up)); host.addEventListener('dragstart', (e) => e.preventDefault());
-  host.addEventListener('click', (e) => {
-    if (e.target.closest('.tabs2,.ar2')) return; if (e.detail && far > 6) { e.preventDefault(); e.stopPropagation(); return; }
-    const c = cards.findIndex((q) => { const t = q.getBoundingClientRect(); return !q.style.visibility && e.clientX > t.left && e.clientX < t.right && e.clientY > t.top && e.clientY < t.bottom; }); if (e.detail && c >= 0 && c !== mod(i, m)) { e.stopPropagation(); near(mod(c - i, m), m); }
-  }, true);
-  addEventListener('resize', fit); box.addEventListener('close', () => removeEventListener('resize', fit), { once: true });
-  box.showModal(); body.classList.add('lock'); box.scrollTop = 0; sound.whoosh(true); fit(); to(i); host.focus({ preventScroll: true });
-  if (!calm) host.animate([{ opacity: 0, transform: 'translateY(48px)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: EASE });
-};
-document.addEventListener('click', (e) => { const c = e.target.closest?.('[data-job]'); if (c) readJob(+c.dataset.job); });
 
 /* ---------- "Let's work together": the visitor's pointer becomes a cursor with a name tag, as in Figma; outside the section it is the normal one ---------- */
 if (fine) {

@@ -11,6 +11,7 @@ export const sound = {
   get on() { return on; },
   get live() { return !!ctx && ctx.state === 'running' && on && !hush; },
   start() {
+    if (!ctx && matchMedia('(max-width:820px)').matches) return; /* 30 Dec: phones have no sound button in the header any more, so the site stays silent there */
     if (!ctx) build();
     if (ctx.state !== 'running') ctx.resume();
   },

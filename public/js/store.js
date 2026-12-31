@@ -5,7 +5,8 @@ const DOC = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(
 const DRAFT = /^(localhost|127\.)/.test(location.hostname);
 let rev = 0;
 /** What every visitor sees. If it does not answer quickly, the site shows the content it was built with. */
-export async function read() {
+let asked; export const read = () => (asked ??= ask()); /* asked once, as early as possible (js/now.js) */
+async function ask() {
   try {
     const r = await fetch(DOC, { cache: 'no-store', signal: AbortSignal.timeout(2500) }); if (!r.ok) return {};
     const f = (await r.json()).fields || {}; rev = Number(f.rev?.integerValue) || 0; return JSON.parse(f.json?.stringValue || '{}').site3d || {};
