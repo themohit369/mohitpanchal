@@ -1136,3 +1136,10 @@ h1 *,h2 *,.ld *,.big3 *,.huge *{text-indent:0}
 /* 08:55: name, word and plus have one size and one middle line */
 .ft .so b:not(#x),.ft .so .mo:not(#x){font-size:var(--b);letter-spacing:-.014em}.ft .so .mo:not(#x){color:#ffffffa6;padding-right:32px}.ft .so .mo:not(#x) i{color:#fff}
 @media(max-width:1180px){.ft .so .mo:not(#x){font-size:0;padding:0}}
+
+/* 1 Jan 13:20, his words: six blocks in the footer: four profiles, one empty place, Versions on a light ground */
+.ft .fc:not(#x) .so{grid-template-columns:repeat(6,minmax(0,1fr))}.ft .so .vr:not(#x) a:not(#x),.ft .so .vr:not(#x) a:not(#x):hover,.ft .so .vr:not(#x) a:not(#x):focus-visible{background:#f6f2ec;color:#0e0e0e}
+.ft .so .vr:not(#x) .mo:not(#x){color:#0e0e0ea6}.ft .so .vr:not(#x) .mo:not(#x) i{color:#0e0e0e}
+@media(max-width:1700px){.ft .so .mo:not(#x){font-size:0;padding:0}.ft .fc:not(#x) .so a{padding:0 20px}.ft .so .mo:not(#x) i{right:20px}}
+@media(max-width:1180px){.ft .fc:not(#x) .so{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.ft .fc:not(#x) .so{grid-template-columns:repeat(2,minmax(0,1fr))}.ft .so .bl{display:none}.ft .so .vr{grid-column:1/-1}.ft .fc:not(#x) .so a{padding:0 16px}.ft .so .mo:not(#x) i{right:16px}}
