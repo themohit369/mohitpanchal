@@ -62,11 +62,18 @@ export function setup({ copy, click }) {
 /** Reads whatever is under the pointer; a click or tap pins it. Returns the way to end it. */
 function look(copy, exit) {
   const ui = make('div'), cols = make('div'), layer = make('div'), card = make('div'), end = new AbortController(), { signal } = end; ui.id = 'insp-ui'; cols.id = 'insp-grid'; ui.append(layer, card); document.body.append(cols, ui); /* the columns lie under the header, the card above it */ let told = false; root.classList.add('insp');
+  let at = { x: 0, y: 0 }, off = { x: 0, y: 0 }; /* where the pointer is; where the pinned thing was pressed */
   let pin = null, over = null, drawn = null, css = '', run = 0, was = '';
+  /* the card stands beside the spot that is inspected: it goes along with the pointer, and once pinned it stays where the press was */
+  const place = (t) => {
+    const r = t.getBoundingClientRect(), x0 = pin ? r.left + off.x : at.x, y0 = pin ? r.top + off.y : at.y, m = 12, d = 16, w = card.offsetWidth, h = card.offsetHeight, H = innerHeight - m; let x = x0 + d, y = y0 + d;
+    if (x + w > innerWidth - m) x = x0 - d - w; if (y + h > H) y = y0 - d - h;
+    y = Math.round(Math.max(m, Math.min(y, H - h))); card.style.transform = innerWidth < 821 ? `translateY(${y}px)` : `translate(${Math.round(Math.max(m, Math.min(x, innerWidth - w - m)))}px,${y}px)`;
+  };
   const draw = () => {
     run = requestAnimationFrame(draw); if (pin && !pin.isConnected) pin = null; if (over && !over.isConnected) over = null; const el = over ?? pin;
     if (!el) { if (was !== 'none') { was = 'none'; layer.replaceChildren(); drawn = null; card.className = `ic idle${told ? ' told' : ''}`; card.style.transform = ''; card.replaceChildren(make('p', matchMedia('(pointer:coarse)').matches ? 'Tap anything to read it.' : 'Hover anything. Click to pin.')); } return; }
-    const r = el.getBoundingClientRect(), p = pin?.getBoundingClientRect(), key = [r.x, r.y, r.width, r.height, p?.x, p?.y].map(Math.round).join() + (pin ? 1 : 0); if (key === was && drawn === (pin ?? el)) return; was = key;
+    const r = el.getBoundingClientRect(), p = pin?.getBoundingClientRect(), key = [r.x, r.y, r.width, r.height, p?.x, p?.y].map(Math.round).join() + (pin ? 1 : 0); if (key === was && drawn === (pin ?? el)) { place(drawn); return; } was = key;
     const s = getComputedStyle(el), q = el.parentElement.getBoundingClientRect();
     layer.replaceChildren(...bands(r, sides(s, 'padding'), 'pd1'), ...bands(r, sides(s, 'margin'), 'mg1', 1), ...(q.width > r.width + 2 && q.height > r.height + 2 ? area('pa1', q.left, q.top, q.width, q.height) : []), ...area('ol1', r.left, r.top, r.width, r.height), ...(p ? area('pn1', p.left, p.top, p.width, p.height) : []), ...(p && over && over !== pin ? between(p, r) : gaps(el, r).filter((e) => e.tagName !== 'B' || !sides(s, 'margin').some(Boolean))), ...sizes(r, sides(s, 'padding'), 'pn'), ...sizes(r, sides(s, 'margin'), 'mn', 1));
     const t = pin ?? el;
@@ -74,10 +81,7 @@ function look(copy, exit) {
       const d = facts(t), top = make('p'), list = make('dl'); css = d.css; top.append(make('span', d.name), make('span', d.size)); d.rows.forEach(([k, v, c]) => { const dd = make('dd', v); if (c) { const u = make('u'); u.style.background = c; dd.prepend(u); } list.append(make('dt', k), dd); });
       card.replaceChildren(top, model(t), list); if (pin) { told = true; const x = make('button', '', 'ix'); x.type = 'button'; x.setAttribute('aria-label', 'Close this card'); top.append(x); const acts = make('div', '', 'ia'), b = make('button', 'Copy CSS'), up = make('button', 'Parent'); b.type = up.type = 'button'; up.className = 'up1'; if (t.parentElement && t.parentElement !== document.body) acts.append(up); acts.append(b); card.append(acts); } card.className = `ic${pin ? ' on' : ''}`; drawn = t;
     }
-    const o = t.getBoundingClientRect(), m = 12, bar = document.querySelector('#dock')?.getBoundingClientRect(), head = !bar && document.querySelector('#ins').getBoundingClientRect(), first = head ? Math.max(m, head.bottom + m) : m, last = bar ? Math.min(innerHeight, bar.top) - m : innerHeight - m; // always clear of the header
-    if (innerWidth < 821) { const h = card.offsetHeight, top = o.top < first + h && innerHeight - Math.min(innerHeight, o.bottom) > Math.max(0, o.top); card.style.transform = `translateY(${Math.round(top ? Math.max(first, last - h) : first)}px)`; return; }
-    const w = card.offsetWidth, h = card.offsetHeight; let x = o.right + m, y = o.top; if (x + w > innerWidth - m) x = o.left - w - m; if (x < m) { x = Math.min(Math.max(m, o.left), innerWidth - w - m); y = o.bottom + m; if (y + h > last) y = o.top - h - m; }
-    card.style.transform = `translate(${Math.round(x)}px,${Math.round(Math.max(first, Math.min(y, last - h)))}px)`;
+    place(t);
   };
   const LETTERS = 'h1,h2,h3,.pill,button,p', find = (t) => { // split headlines and labels count as one thing, everything else is read by itself
     if (!(t instanceof Element) || t === document.body || t === root) return null; const svg = t.closest('svg') ?? (t.tagName === 'CANVAS' ? t.closest('button') : null), el = svg ?? (/^(I|B|EM|SPAN|STRONG)$/.test(t.tagName) && !t.querySelector('img,canvas,p,div') && t.closest(LETTERS) || t); return el.closest(SKIP) || el.id === 'view' ? null : el;
@@ -86,15 +90,15 @@ function look(copy, exit) {
      The links give up their address as well, for apps that open links by themselves. Scrolling works through the sheet. */
   const sheet = make('div'), links = [...document.querySelectorAll('a[href]')].map((a) => [a, a.getAttribute('href')]); sheet.id = 'insp-sheet'; ui.prepend(sheet); links.forEach(([a]) => a.removeAttribute('href'));
   const below = (e) => { const list = document.elementsFromPoint(e.clientX, e.clientY).filter((n) => !ui.contains(n) && !cols.contains(n)); return { list, own: !!list[0]?.closest('#ins') }; }, opt = { capture: true, signal }, free = (n) => ui.contains(n) || !!n.closest?.('#ins');
-  sheet.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const { list, own } = below(e); sheet.style.setProperty('cursor', own ? 'pointer' : 'crosshair', 'important'); over = own ? null : find(list[0]); }, { signal });
+  sheet.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; at = { x: e.clientX, y: e.clientY }; const { list, own } = below(e); sheet.style.setProperty('cursor', own ? 'pointer' : 'crosshair', 'important'); over = own ? null : find(list[0]); }, { signal });
   sheet.addEventListener('pointerleave', () => { over = null; }, { signal });
   sheet.addEventListener('click', (e) => {
     const { list, own } = below(e); if (own) { exit(); return; }
-    const el = find(list[0]); pin = el === pin ? null : el; over = null; drawn = null; was = ''; setTimeout(() => { if (pin && facts(pin).css !== css) { drawn = null; was = ''; } }, 450);
+    const el = find(list[0]); at = { x: e.clientX, y: e.clientY }; pin = el === pin ? null : el; if (pin) { const r = pin.getBoundingClientRect(); off = { x: at.x - r.left, y: at.y - r.top }; } over = null; drawn = null; was = ''; setTimeout(() => { if (pin && facts(pin).css !== css) { drawn = null; was = ''; } }, 450);
   }, { signal });
   card.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.className === 'up1') { pin = pin.parentElement; over = null; drawn = null; was = ''; return; }
+    if (b.className === 'up1') { const a = pin.getBoundingClientRect(), b = pin.parentElement.getBoundingClientRect(); off = { x: off.x + a.left - b.left, y: off.y + a.top - b.top }; pin = pin.parentElement; over = null; drawn = null; was = ''; return; }
     if (b.className === 'ix') { pin = over = drawn = null; was = ''; return; }
     copy(css).then((ok) => { b.textContent = ok ? 'Copied' : 'Could not copy'; setTimeout(() => { b.textContent = 'Copy CSS'; }, 1400); });
   }, { signal });
