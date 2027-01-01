@@ -62,6 +62,10 @@ export default {
     "href": "https://dribbble.com/mohitpanchal"
    },
    {
+    "name": "Behance",
+    "href": "https://www.behance.net/mohituix"
+   },
+   {
     "name": "Instagram",
     "href": "https://www.instagram.com/themohit369/"
    },
@@ -902,7 +906,7 @@ export default {
   {
    "title": "Links to other websites",
    "text": [
-    "Links to LinkedIn, Dribbble, Instagram, GitHub and client websites are plain links. Data reaches those services only when you click a link, and from there their own privacy policies apply."
+    "Links to LinkedIn, Dribbble, Behance, Instagram, GitHub and client websites are plain links. Data reaches those services only when you click a link, and from there their own privacy policies apply."
    ]
   },
   {
