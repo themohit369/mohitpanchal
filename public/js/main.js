@@ -2,6 +2,7 @@ import * as aurora from './aurora.js';
 import { under } from './under.js';
 import { list, listPlay } from './list.js';
 import { days, daysHtml } from './days.js';
+import { BOOKS, bookPage, identity, sheets, tries } from './books.js';
 import { setup as inspector } from './inspect.js';
 import { glass } from './glass.js';
 import { steady } from './steady.js';
@@ -57,7 +58,7 @@ D.roles.sort((a, b) => when(b) - when(a) || 0);
 const arrows = (what) => `<div class="ar2">${[['Previous', 'M10 3L5 8l5 5'], ['Next', 'M6 3l5 5-5 5']].map(([t, p]) => `<button type="button" aria-label="${t} ${what}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${p}"/></svg></button>`).join('')}</div>`;
 /** About page: every job as plain text to read, the newest first (the cards are on the home page) */
 /* 1 Jan 2027 05:32, the user: the Muzli nomination is mentioned on the About page, under Experience */
-const MUZLI = 'https://me.muz.li/mohit/mohit-panchal-ui-ux-designer-product-designer-remote-worldwide-2', award = () => `<section class="sec cv xpl rec"><h2 class="sr">Recognition</h2><div class="plq"><div class="pt"><i class="mk" role="img" aria-label="Muzli"></i><p>Dec 2026</p></div><div class="pb"><div><h3>Nominated on Muzli</h3><p>For this portfolio website</p></div>${pill(MUZLI, 'View the nomination', 'white')}</div></div></section>`;
+const MUZLI = 'https://me.muz.li/mohit/mohit-panchal-ui-ux-designer-product-designer-remote-worldwide-2', award = () => `<section class="sec cv xpl rec"><h2 class="sr">Recognition</h2><div class="plq"><div class="stk"><img src="img/muzli-nominated.webp" alt="Muzli sticker: Nominated" width="512" height="512" draggable="false"><span aria-hidden="true"><i></i></span></div><div class="pt"><i class="mk" role="img" aria-label="Muzli"></i><p>Dec 2026</p></div><div class="pb"><div><h3>Nominated on Muzli</h3><p>For this portfolio website</p></div>${pill(MUZLI, 'View the nomination', 'white')}</div></div></section>`;
 /* Experience on About, 1 Jan 2027 06:35: company, role and years at the left, the work at the right; a named client stands on its own with what it is and what was done */
 const jobItem = (h) => { const s = h.lead && /^\((.+?)\):?\s*(?:and\s+)?(.*)$/.exec(h.text || ''), cap = (t) => t.charAt(0).toUpperCase() + t.slice(1); return s ? `<li class="cl"><p class="cn">${h.href ? ext(h.href, h.lead) : esc(h.lead)}</p><p class="wt">${esc(s[1])}</p><p>${esc(cap(s[2]))}</p></li>` : `<li>${jobText(h)}</li>`; };
 /* plain lines beside plain lines, then named clients beside named clients, 1 Jan 2027 07:50 */
@@ -77,15 +78,14 @@ const together = () => { const t = D.site.together; return t ? `<section class="
 const lostHtml = () => lostPage(pill('#home', 'Back to home'), pill('#work', 'See my work'));
 
 /** The book: a real volume that turns with the scroll and the pointer and opens when you reach for it. */
-const book = () => { const b = D.book; return b ? `<section class="sec" id="book"><div class="tome"><div class="tm-in"><div class="tm-leaf"><div class="tm-cov" aria-hidden="true"><img src="${S(b.cover)}" alt="" loading="lazy" decoding="async"></div><div class="tm-back"><div class="tm-page"><p>${esc(b.status)}</p><h2>${esc(b.title)}</h2><p>${esc(b.author)}</p></div></div></div>
-  <div class="tm-half"><div class="tm-page"><blockquote>${esc(b.quote)}</blockquote><div><p>${esc(b.text)}</p>${b.preview ? `<div class="cta">${pill(b.preview.replace(/^\/(?=[\w-]+\.pdf$)/, ''), 'Read preview edition', 'dark')}</div>` : ''}</div></div></div></div></div></section>` : ''; };
+const book = () => (D.book ? identity(D.book, { esc, L, pill }) : '');
 /** Questions: one is open at a time, the words of the answer glide in. */
 const faq = () => { const f = D.faq; return f?.list.length ? `<section class="sec faq">${H('h2', f.title)}<div>${f.list.map((q, i) => `<article${i ? '' : ' class="on"'}><h3><button type="button" aria-expanded="${!i}" aria-controls="faq${i}"><i></i><span>${esc(q.q)}</span></button></h3><div id="faq${i}"${i ? ' inert' : ''}><p>${esc(q.a)}</p></div></article>`).join('')}</div></section>` : ''; };
 const REEL = `<button type="button" class="sr0" aria-label="Play showreel"><svg class="ring" viewBox="0 0 128 128" aria-hidden="true"><path id="arc" d="M64 64m-46.500 0a46.500 46.500 0 1 1 93 0a46.500 46.500 0 1 1-93 0" fill="none"/><text><textPath href="#arc" textLength="284" lengthAdjust="spacing">PLAY SHOWREEL • PLAY SHOWREEL • </textPath></text></svg><svg viewBox="0 0 128 128" aria-hidden="true"><path class="tri" d="M56.500 50.800c0-1.900 2-3.100 3.700-2.100l19.300 11.400c1.600.9 1.600 3.200 0 4.200L60.200 75.700c-1.600 1-3.700-.2-3.700-2.100z" transform="translate(0 2)"/></svg></button>`;
 const coffee = D.links.footer.find((l) => /buymeacoffee\.com/.test(l.href)); /* the cup in the footer */
-const NAMES = { 404: 'Page not found', home: 'Home', work: 'Work', about: 'About', laws: 'Laws of UX', atomic: 'Atomic Design', legal: 'Legal notice', privacy: 'Privacy policy', versions: 'Versions' };
+const NAMES = { 404: 'Page not found', home: 'Home', work: 'Work', about: 'About', laws: BOOKS.laws.name, atomic: BOOKS.atomic.name, system: BOOKS.system.name, legal: 'Legal notice', privacy: 'Privacy policy', versions: 'Versions' };
 const nameOf = (r) => NAMES[r] || D.cases[r]?.title || 'Home';
-const NEXT = { home: 'work', work: 'about', about: 'laws', laws: 'atomic', atomic: 'home', legal: 'privacy', privacy: 'home', versions: 'work' };
+const NEXT = { home: 'work', work: 'about', about: 'atomic', atomic: 'laws', laws: 'system', system: 'home', legal: 'privacy', privacy: 'home', versions: 'work' };
 
 /** One section made in the dashboard. */
 const extra = (x) => { const b = x.button && x.href ? pill(x.href, x.button, 'dark') : '', img = x.img ? pic(x.img, x.alt, 'full') : '', head = x.heading ? H('h2', x.heading) : '', text = (x.text || '').split(/\n+/).filter(Boolean).map((t) => `<p class="mid2">${esc(t)}</p>`).join('');
@@ -123,7 +123,7 @@ const PAGES = {
   about: () => { const a = D.about; return parts('about', [['top', `<section class="sec top1">${H('h1', a.headline, 'huge')}</section>`], ['story', `
     <section class="sec abt hm pg"><div class="ph">${pic(a.portrait, a.portraitAlt, 'sq')}</div><div class="wd">${((s) => `<p class="ld">${esc(s[0])}</p>${((t) => `<div class="rs f4"><div class="ft4" role="group" aria-label="About me, in four parts">${t.map((_, i) => `<button type="button" aria-pressed="${!i}" aria-controls="f4-${i}">${['Focus', 'Craft', 'Experience', 'Curiosity'][i] || ''}</button>`).join('')}</div><div class="fp4">${t.map((x, i) => `<p id="f4-${i}"${i ? '' : ' class="on"'}>${esc(x)}</p>`).join('')}</div></div>`)([s.slice(1).join(' '), ...a.intro.slice(1), ...a.story].filter(Boolean))}`)(a.intro[0].split(/(?<=\.)\s+/)) /* the same sizes and places as the About section of Home, 1 Jan 2027 06:18 */}<div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'dark')}${pill(RESUME, 'Resume')}</div></div></section>`], ['say', `<section class="sec say">${H('p', a.statement, 'huge')}</section>`], ['jobs', jobs()], ['award', award()], ['services', list(H('h2', 'What I can do for you'), D.services, esc)], ['book', book()], ['faq', faq()]]); },
 
-  laws: () => '<div class="guide sec" data-guide="laws"></div>', atomic: () => '<div class="guide sec" data-guide="atomic"></div>',
+  ...Object.fromEntries(['atomic', 'laws', 'system'].map((k) => [k, () => bookPage(k, { H, L, pill, pic })])),
   legal: () => text('Legal notice', D.legal), privacy: () => text('Privacy policy', D.privacy),
   versions: () => `<section class="sec top1">${H('h1', 'Versions', 'huge')}<p class="big3 i">How this website looked over the years.</p></section><section class="sec work"><div class="tiles all">${VERS.map(([n, t, by]) => `<a class="tile" href="#old" data-v="${n}">${pic(`cover-${n}.webp`, 'Home page of the website, ' + t)}<span class="cp"><strong>${AR}<span>${t}</span></strong><span>${by}</span></span></a>`).join('')}</div></section>`,
 };
@@ -349,14 +349,14 @@ async function mount(route, y = 0) {
   if (route !== '404') paths(root); document.title = titleOf(route, c); seenPage(route);
   cur = goal = oldY = 0; gliding = false; scrollTo(0, 0);
   $$('#menu a[data-r],#dock a[data-r]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.r === route));
-  const g = $('[data-guide]'); if (g) { const m = await import('../lib/guides.js'); unguide = m.mount(g, g.dataset.guide); await new Promise((r) => setTimeout(r, 60)); const off = steady(g), gone = unguide; unguide = () => { off(); gone?.(); }; }
+  tries(root, () => sound.click()); const g = $('[data-guide]'); if (g) { const m = await import('../lib/guides.js?v=2'); unguide = m.mount(g, g.dataset.guide); await new Promise((r) => setTimeout(r, 60)); const off = steady(g), gone = unguide; unguide = () => { off(); gone?.(); }; }
   if (GL.ready) {
     if (!calm) { const keep = new Set(); $$('img[data-gl]').forEach((i) => { keep.add(i.getAttribute('src')); layer.add(i, i.getAttribute('src')); }); GL.freeTex(keep); }
     const st = $('#stage'); if (st) { heroName = new GL.Liquid($('canvas', st), st, D.site.name, { win: $('.hero .sh'), up: true, like: nameSize, paper: hexNum(D.look.bg) }); heroFilm(); }
     if ($('.hey')) greet(new GL.Liquid($('.hey canvas'), $('.ft'), D.site.footerHeading, { color: 0xffffff, paper: hexNum(D.look.ink), like: nameSize, words: true }));
     const pl = $('#pile'); if (pl) GL.physics().then(() => { if (!pl.isConnected) return; const p = new GL.Pile($('canvas', pl), pl, D.tools); pl.classList.add('gl'); press('.tools [data-g]', (b) => p.choose(+b.dataset.g)); });
   } else { document.documentElement.classList.add('flat'); press('.tools button', (b) => $$('#pile li').forEach((l) => { l.hidden = +b.dataset.g >= 0 && l.dataset.g !== b.dataset.g; })); }
-  scenes(); extras(); driftSet();
+  const stk = $('.stk'); if (stk) { const m = await import('./sticker.js'); unlab.push(m.mount(stk, root, sound, calm)); } scenes(); extras(); driftSet();
   seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   $$('[data-w],.tile,.says figure,.story article,.txt article').forEach((e) => seen.observe(e));
   $$('[data-w]').forEach((h) => $$('.w>span', h).forEach((w, i) => { w.style.transitionDelay = Math.min(i * 28, 700) + 'ms'; }));
@@ -496,7 +496,7 @@ let water1 = null; const sheetInk = () => (getComputedStyle($('#wipe path')).fil
 const surface = (w) => { root.animate([{ transform: 'translateY(90px)' }, { transform: 'none' }], { duration: 1500, easing: EASE }); return run(1250, (k) => w.clear(1 - (1 - k) ** 1.9)); };
 let queued = null; /* a click during a page change is not lost: it follows right after */
 async function travel(route, from, push = true, at = '') { /* at: the place on the new page to open at */
-  const y = push ? at || 0 : history.state?.y || 0; if (busy) { queued = [route, push, at]; return; } if (route === here && push) { go(0); return; } busy = true; menu(false); body.classList.add('lock');
+  const y = push ? at || 0 : history.state?.y || 0; if (busy) { queued = [route, push, at]; return; } if (route === here && push) { const t = typeof at === 'string' && at && $(at); menu(false); go(t ? t.getBoundingClientRect().top + scrollY - 88 : 0); return; } busy = true; menu(false); body.classList.add('lock');
   clearTimeout(kt); if (push) { history.replaceState({ y: Math.round(scrollY) }, ''); history.pushState({}, '', pathOf(route)); } sound.whoosh(true);
   if (from?.getBoundingClientRect().width > 40 && D.cases[route] && !calm) await zoom(route, from);
   else if (calm) await mount(route, y);
@@ -554,12 +554,11 @@ document.addEventListener('click', (e) => {
 /* a picture that cannot load: people get their initials, work gets a calm panel with the logo */
 document.addEventListener('error', (e) => { const i = e.target; if (i.tagName !== 'IMG') return; if (i.dataset.n) { const n = document.createElement('i'); n.className = 'nm'; n.textContent = i.dataset.n; i.replaceWith(n); } else i.closest('.pic')?.classList.add('gone'); }, true);
 
-/** The preview edition of the book opens inside the site, page under page (js/pages.js holds the words for screen readers). Another file set in the dashboard opens as an ordinary link. */
-document.addEventListener('click', async (e) => {
-  const a = e.target.closest?.('.tome a.pill'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.getAttribute('href') !== '/the-identity-code-preview-edition.pdf') return; e.preventDefault();
-  const words = await import('./pages.js').then((m) => m.default).catch(() => []);
-  box.innerHTML = `<button type="button" class="pill" id="x"><span data-t="Close">Close</span><i></i></button><div class="rdr" tabindex="-1">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div><img src="/img/book/${n}.webp" width="1408" height="1989" alt="${esc(words[n - 1] || 'Page ' + n)}" decoding="async"${n > 2 ? ' loading="lazy"' : ''}></div>`).join('')}</div>`;
-  box.showModal(); body.classList.add('lock'); box.scrollTop = 0; sound.whoosh(true); const host = $('.rdr', box); host.focus({ preventScroll: true });
+/** A few pages of a book open inside the site, page under page (js/books.js). */
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('[data-rd]'); if (!a) return; const k = a.dataset.rd, n = +a.dataset.n || 1;
+  box.innerHTML = `<button type="button" class="pill" id="x"><span data-t="Close">Close</span><i></i></button><div class="rdr n" tabindex="-1">${sheets(k).map(([src, t], i) => `<div><img src="${src}" width="1240" height="${k === 'identity' ? 1759 : 1754}" alt="${esc(BOOKS[k].name + ', ' + t)}" decoding="async"${Math.abs(i + 1 - n) > 1 ? ' loading="lazy"' : ''}></div>`).join('')}</div>`;
+  box.showModal(); body.classList.add('lock'); sound.whoosh(true); const host = $('.rdr', box); host.focus({ preventScroll: true }); box.scrollTop = n > 1 ? host.children[n - 1].offsetTop - 88 : 0;
   if (!calm) host.animate([{ opacity: 0, transform: 'translateY(48px)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: EASE });
 });
 
@@ -576,7 +575,7 @@ function badge(b) {
    The cross, or having watched the reel, hides the one in the corner until the page is loaded again. */
 const tag1 = document.createElement('div'); let off = true /* the showreel button stays on the hero picture; false: it travels along at the bottom right */, out = false, spot = null;
 if (D.look.reel && D.site.showreel) {
-  tag1.id = 'sr1'; tag1.inert = true; tag1.innerHTML = REEL + '<button type="button" class="x1" aria-label="Hide showreel button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
+  tag1.id = 'sr1'; tag1.inert = true; tag1.innerHTML = REEL.replaceAll('arc"', 'arc1"') + '<button type="button" class="x1" aria-label="Hide showreel button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
   body.append(tag1); badge($('.sr0', tag1)); $('.x1', tag1).addEventListener('click', done);
 }
 /** Watched or closed: only the one on the hero picture stays. */
@@ -620,7 +619,7 @@ let hp2 = -1, hp1 = -1, brOn = false; const brClear = () => { if (brOn) { brOn =
 /** The greeting in the footer goes through five languages, twice, and rests on the first; it starts again when the footer comes back into view. */
 let greeting = 0;
 function greet(l) {
-  clearInterval(greeting); const all = [D.site.footerHeading, 'Say Namaste!', 'Say Hola!', 'Say Bonjour!', 'Say Ciao!']; let n = 0, was = false; if (GL.calm || !/^Say \S+$/.test(all[0])) return;
+  clearInterval(greeting); const all = [D.site.footerHeading, 'Say नमस्ते!' /* each greeting in its own script, 1 Jan 2027 09:21 */, 'Say Hola!', 'Say Bonjour!', 'Say Ciao!']; let n = 0, was = false; if (GL.calm || !/^Say \S+$/.test(all[0])) return; document.fonts.load('500 40px "Hello Hindi"', 'नमस्ते').catch(() => {});
   greeting = setInterval(() => { const seen = l.seen && !document.hidden && l.age > 1.8; if (seen && !was && n >= all.length * 2) n = 0; was = seen; if (seen && n < all.length * 2) l.say(all[++n % all.length]); }, 1200); /* twice as fast, 1 Jan 2027 05:47 */
 }
 function nameSize() { const w = document.documentElement.clientWidth; return w < 821 ? w * .25 : Math.min(innerHeight * .25, w * .14); }
@@ -649,8 +648,8 @@ function heroFilm() {
 
 document.body.insertAdjacentHTML('beforeend', `<aside aria-label="Award"><a id="mzb" href="https://me.muz.li/mohit/mohit-panchal-ui-ux-designer-product-designer-remote-worldwide-2" target="_blank" rel="noopener" aria-label="Muzli Nominee, opens in a new tab"><i class="mk" aria-hidden="true"></i><span class="tx">Nominee</span></a></aside>`); /* 1 Jan 2027: the Muzli nomination, at the left edge */
 /* 1 Jan 2027 05:38, the user: ONE link "Books", the names of the books inside it. The third one, Design Systems Explained, comes here as soon as it has a page */
-const BOOKS = [['atomic', 'Atoms to Pages'], ['laws', 'Laws of UX']];
-$('#menu').innerHTML = `<div>${[...['home', 'work', 'about'].map((r) => `<a href="#${r}" data-r="${r}">${NAMES[r]}<i></i></a>`), `<button class="bkb" type="button" aria-expanded="false" aria-controls="bks">Books<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><div id="bks" inert><div>${BOOKS.map(([r, n]) => `<a href="#${r}" data-r="${r}">${esc(n)}</a>`).join('')}</div></div>`, `<a href="mailto:${D.links.email}">Contact<i></i></a>`].join('')}<button class="insb" type="button">Inspect<kbd>G</kbd></button></div><div class="mt"><button type="button">Let's talk<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9h8M8 12.500h5"/></svg></button></div><div><a href="#versions" data-r="versions">${NAMES.versions}<i></i></a>${[...D.links.menu, ...D.links.footer].filter((l, i, a) => l !== coffee && a.findIndex((x) => x.href === l.href) === i).map((l) => ext(l.href, l.name, '')).join('')}</div><div class="mi">${D.links.social.map((l) => SOC[l.name] ? `<a href="${esc(l.href)}" target="_blank" rel="noopener" aria-label="${esc(l.name)}"><svg viewBox="0 0 24 24" aria-hidden="true">${SOC[l.name]}</svg></a>` : '').join('')}</div>`;
+const BKS = [...['atomic', 'laws', 'system', 'identity'].map((k) => [k, BOOKS[k].name])];
+$('#menu').innerHTML = `<div>${[...['home', 'work', 'about'].map((r) => `<a href="#${r}" data-r="${r}">${NAMES[r]}<i></i></a>`), `<button class="bkb" type="button" aria-expanded="false" aria-controls="bks">Books<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><div id="bks" inert><div>${BKS.map(([r, n]) => `<a href="#${r === 'identity' ? 'about' : r}" data-r="${r}"${r === 'identity' ? ' data-at="#book"' : ''}>${esc(n)}</a>`).join('')}</div></div>`, `<a href="mailto:${D.links.email}">Contact<i></i></a>`].join('')}<button class="insb" type="button">Inspect<kbd>G</kbd></button></div><div class="mt"><button type="button">Let's talk<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9h8M8 12.500h5"/></svg></button></div><div><a href="#versions" data-r="versions">${NAMES.versions}<i></i></a>${[...D.links.menu, ...D.links.footer].filter((l, i, a) => l !== coffee && a.findIndex((x) => x.href === l.href) === i).map((l) => ext(l.href, l.name, '')).join('')}</div><div class="mi">${D.links.social.map((l) => SOC[l.name] ? `<a href="${esc(l.href)}" target="_blank" rel="noopener" aria-label="${esc(l.name)}"><svg viewBox="0 0 24 24" aria-hidden="true">${SOC[l.name]}</svg></a>` : '').join('')}</div>`;
 $('#menu .insb').addEventListener('click', () => { menu(false); $('#ins')?.click(); });
 $('#menu .bkb').addEventListener('click', (e) => { const b = e.currentTarget, o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); $('#bks').inert = !o; sound.click(); });
 $('#menu .mt button').addEventListener('click', () => { menu(false); $('#talk').click(); });

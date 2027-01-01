@@ -51,7 +51,7 @@ export default {
   "email": "mohitp846@gmail.com",
   "resume": "/mohit-panchal-resume.pdf",
   "contra": "https://contra.com/mohitpanchal?utm_campaign=HireMeOnContra&utm_medium=fc8cd262-e37e-4703-83bf-ceed58c9f6dd",
-  "guide": "https://themohit369.gumroad.com/l/najqgf",
+  "guide": "",
   "social": [
    {
     "name": "LinkedIn",
@@ -643,12 +643,12 @@ export default {
   }
  ],
  "book": {
-  "status": "Currently writing · Coming soon",
+  "status": "PDF and EPUB, 130 pages, English",
   "title": "The Identity Code",
   "author": "Mohit Panchal",
-  "cover": "the-identity-code-cover.webp",
-  "quote": "“You don't manifest what you want. You manifest who you are.”",
-  "text": "An exploration of identity, belief, memory, attention and the hidden systems that quietly shape our behaviour, decisions and repeated reality.",
+  "cover": "cover-book-identity.webp",
+  "quote": "The old art of manifestation, for the modern mind.",
+  "text": "A plain-language guide to why your habits, money, work and relationships keep returning to the same place, and what you can do about it. It keeps the useful part of manifestation, which is attention, practice and how you see yourself. It leaves out the magic.",
   "preview": "/the-identity-code-preview-edition.pdf"
  },
  "about": {
