@@ -1124,3 +1124,10 @@ h1 *,h2 *,.ld *,.big3 *,.huge *{text-indent:0}
 .ft .so b:not(#x){margin:0}.ft .so .dt:not(#x){display:none}.ft .so .mo:not(#x){margin:0;flex:none;display:block;position:relative;padding-right:30px;line-height:1;--nb:calc(clamp(28px,2.1vw,40px)*.316 - 4.35px);translate:0 var(--nb)}.ft .so .mo:not(#x) i{position:absolute;right:0;top:50%;margin-top:calc(-8px - var(--nb))}
 @media(max-width:1180px){.ft .fc:not(#x) .so a{padding:0 20px}.ft .so .mo:not(#x){--nb:0px;padding:0;width:16px;height:16px;font-size:0}}
 @media(max-width:820px){.ft:not(#x){min-height:0;padding:16px var(--pad) 8px}.ft .fc:not(#x)>div{margin:8px 0 32px;padding:0}.ft .fc:not(#x) .so a{height:72px;padding:0 16px}}
+
+/* 1 Jan 2027 08:48, the user: the four links smaller, all on one ground (blue only under the pointer), all on one centre line, twice the space round them */
+.ft .so b:not(#x){font-size:clamp(18px,1.25vw,22px);letter-spacing:-.02em}
+.ft .so:not(:hover):not(:focus-within) li:nth-child(2) a:not(#x):not(#y){background:#1c1c1c}
+.ft .so .mo:not(#x):not(#y){--nb:0px;translate:none}
+.ft .fc:not(#x):not(#y)>div{margin-bottom:80px}.ft .fc:not(#x):not(#y) .lg{margin-top:24px}
+@media(max-width:820px){.ft .fc:not(#x):not(#y)>div{margin-bottom:64px}.ft .fc:not(#x):not(#y) .lg{margin-top:12px}}
