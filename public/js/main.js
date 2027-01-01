@@ -16,7 +16,7 @@ import * as GL from './gl.js';
 let Path, LINES, HIGH, END, Parts, Rock, Roll, lostPage; /* the heavy parts come only where they are seen, see need() */ /* kept versions: './astra.js' (tunnel of rings), './brain.js' (room of black tiles, brain of ice, nerves), './path.js' (the same with a brain of glass, black and white), './into.js' (tunnel), './mind.js' (skull, gold, serpents), './deep.js' (star to particle in colour) */
 /* the shadow before 28 Dec 13:40: { Shade, lostPage } from './shade.js'; the hungry zero before 28 Dec 05:50: { Zero, lostPage } from './zero.js'; the ice before 28 Dec 05:35: { Frost, lostPage } from './frost.js'; the cube before 28 Dec: { Cube, lostPage } from './cube.js' */
 import VERS from './versions.js';
-import { pathOf, routeAt, titleOf, seenPage } from './routes.js';
+import { pathOf, routeAt, titleOf, seenPage, push as pushTo, keep as keepAt } from './routes.js';
 let heroName = null; /* the name on the home page, where the loader puts its own */
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -497,7 +497,7 @@ const surface = (w) => { root.animate([{ transform: 'translateY(90px)' }, { tran
 let queued = null; /* a click during a page change is not lost: it follows right after */
 async function travel(route, from, push = true, at = '') { /* at: the place on the new page to open at */
   const y = push ? at || 0 : history.state?.y || 0; if (busy) { queued = [route, push, at]; return; } if (route === here && push) { const t = typeof at === 'string' && at && $(at); menu(false); go(t ? t.getBoundingClientRect().top + scrollY - 88 : 0); return; } busy = true; menu(false); body.classList.add('lock');
-  clearTimeout(kt); if (push) { history.replaceState({ y: Math.round(scrollY) }, ''); history.pushState({}, '', pathOf(route)); } sound.whoosh(true);
+  clearTimeout(kt); if (push) { keepAt({ y: Math.round(scrollY) }, ''); pushTo({}, '', pathOf(route)); } sound.whoosh(true);
   if (from?.getBoundingClientRect().width > 40 && D.cases[route] && !calm) await zoom(route, from);
   else if (calm) await mount(route, y);
   else {
@@ -531,8 +531,8 @@ async function zoom(route, img) {
 }
 let skip = false;
 /* every step in the browser's history remembers how far down the visitor was; Back and Forward return there */
-let kt; addEventListener('scroll', () => { clearTimeout(kt); kt = setTimeout(() => { if (!busy && routeNow() === here) history.replaceState({ y: Math.round(scrollY) }, ''); }, 150); }, { passive: true });
-addEventListener('popstate', () => { if (routeNow() !== here) travel(routeNow(), null, false); });
+let kt; addEventListener('scroll', () => { clearTimeout(kt); kt = setTimeout(() => { if (!busy && routeNow() === here) keepAt({ y: Math.round(scrollY) }, ''); }, 150); }, { passive: true });
+addEventListener('popstate', (e) => { e.stopImmediatePropagation(); /* so Analytics does not count it twice */ if (routeNow() !== here) travel(routeNow(), null, false); });
 
 /** Projects without a case study open large, with their text. */
 const box = $('#show');
@@ -735,6 +735,6 @@ const desk = async () => {
   let why = 'The dashboard did not load. Reload the page and try again.'; try { why = await (await import('./dash.js')).open({ sound, routes: () => here }); } catch { /* the line above says it */ } if (!why) return n.remove(); n.textContent = why; setTimeout(() => n.remove(), 9000);
 };
 openers($('.brand'), desk);
-paths(document.body); if (location.hash && location.hash !== '#dashboard' && routeNow() !== '404') history.replaceState(history.state, '', pathOf(routeNow()));
+paths(document.body); if (location.hash && location.hash !== '#dashboard' && routeNow() !== '404') keepAt(history.state, '', pathOf(routeNow()));
 /* the same by address: …#dashboard. It still opens for the owner only (js/dash.js asks for the owner's Google account) */
 { const ask = () => { if (location.hash !== '#dashboard') return; const wait = setInterval(() => { if (!body.classList.contains('go')) return; clearInterval(wait); desk(); }, 150); }; ask(); addEventListener('hashchange', ask); }

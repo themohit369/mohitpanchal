@@ -7,7 +7,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    {
+    { "source": "/atomic-design", "destination": "/atoms-to-pages", "permanent": true }, { "source": "/laws-of-ux", "destination": "/why-screens-work", "permanent": true }, { "source": "/design-systems", "destination": "/design-systems-explained", "permanent": true }, {
       "source": "/images/og-image.webp",
       "destination": "/og-image.webp",
       "permanent": true
