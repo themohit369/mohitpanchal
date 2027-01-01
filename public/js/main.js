@@ -4,6 +4,7 @@ import { list, listPlay } from './list.js';
 import { days, daysHtml } from './days.js';
 import { BOOKS, bookPage, identity, sheets, tries } from './books.js';
 import { setup as inspector } from './inspect.js';
+import { liquid } from './liquid.js';
 import { glass } from './glass.js';
 import { steady } from './steady.js';
 import * as mark from './mark.js';
@@ -664,6 +665,7 @@ const copy = async (t) => {
   let ok = false; try { ok = document.execCommand('copy'); } catch { /* nothing more to try */ } a.remove(); return ok;
 };
 if (fine) glass($('#dock'), $('#dock'), { id: 'lensd', soft: 5, bend: 46, rim: .4 });
+liquid([[$('#dock'), 20, 4, 4], [$('#top'), 20, 4, 4], [$('.brand .nm'), 16, 7, 1, 5]]);
 inspector({ copy, click: () => sound.click() });
 /* 29 Dec 17:33: "Let's talk" and "Contact" lead to the form "Let's work together" at the end of every page; before, they opened the mail program, which many visitors do not have set up. Without the form (404) the mail address still works */
 document.addEventListener('click', (e) => { const b = e.target.closest?.('a[href^="mailto:"]'), f = $('.tog'); if (!b || !f || f.contains(b) || b.closest('#show,#film') || e.metaKey || e.ctrlKey) return; e.preventDefault(); sound.click(); if (body.classList.contains('mn')) $('#burger')?.click(); setTimeout(() => { const to = Math.round(f.getBoundingClientRect().top + scrollY - 88), near = to - innerHeight * 1.5; /* straight there, not through the immersive section */ if (scrollY < near && !room?.v.open) { cur = goal = near; gliding = false; scrollTo(0, near); } requestAnimationFrame(() => window.__scrollTo(to)); }, 60); });
