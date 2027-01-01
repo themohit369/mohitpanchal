@@ -17,6 +17,7 @@ let Path, LINES, HIGH, END, Parts, Rock, Roll, lostPage; /* the heavy parts come
 /* the shadow before 28 Dec 13:40: { Shade, lostPage } from './shade.js'; the hungry zero before 28 Dec 05:50: { Zero, lostPage } from './zero.js'; the ice before 28 Dec 05:35: { Frost, lostPage } from './frost.js'; the cube before 28 Dec: { Cube, lostPage } from './cube.js' */
 import VERS from './versions.js';
 import { pathOf, routeAt, titleOf, seenPage, push as pushTo, keep as keepAt } from './routes.js';
+import { naam } from './naam.js';
 let heroName = null; /* the name on the home page, where the loader puts its own */
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -347,9 +348,10 @@ async function mount(route, y = 0) {
   const c = D.cases[route], next = c ? c.nextSlug || 'work' : NEXT[route];
   root.innerHTML = `<div class="page p-${c ? 'case' : route}">${c ? casePage(c) : PAGES[route]()}</div>${route === '404' ? '' : together() + foot(next, c ? 'Next project' : 'Next page')}`; body.classList.toggle('nohf', route === '404'); /* the 404 page has no header and no footer */
   if (route !== '404') paths(root); document.title = titleOf(route, c); seenPage(route);
+  naam();
   cur = goal = oldY = 0; gliding = false; scrollTo(0, 0);
   $$('#menu a[data-r],#dock a[data-r]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.r === route));
-  tries(root, () => sound.click()); const g = $('[data-guide]'); if (g) { const m = await import('../lib/guides.js?v=2'); unguide = m.mount(g, g.dataset.guide); await new Promise((r) => setTimeout(r, 60)); const off = steady(g), gone = unguide; unguide = () => { off(); gone?.(); }; }
+  await tries(root, () => sound.click()); const g = $('[data-guide]'); if (g) { const m = await import('../lib/guides.js?v=3'); unguide = m.mount(g, g.dataset.guide); await new Promise((r) => setTimeout(r, 60)); const off = steady(g), gone = unguide; unguide = () => { off(); gone?.(); }; }
   if (GL.ready) {
     if (!calm) { const keep = new Set(); $$('img[data-gl]').forEach((i) => { keep.add(i.getAttribute('src')); layer.add(i, i.getAttribute('src')); }); GL.freeTex(keep); }
     const st = $('#stage'); if (st) { heroName = new GL.Liquid($('canvas', st), st, D.site.name, { win: $('.hero .sh'), up: true, like: nameSize, paper: hexNum(D.look.bg) }); heroFilm(); }
@@ -689,7 +691,7 @@ if (fine) document.addEventListener('pointerover', (e) => { const h = e.target.c
 let rw = innerWidth; addEventListener('resize', () => { if (touch && innerWidth === rw) return; rw = innerWidth; soon(); }); new ResizeObserver(soon).observe(root);
 
 /* ---------- start ---------- */
-{ const y1 = $('.brand>span'); if (y1) y1.lastChild.data = " '" + String(new Date().getFullYear()).slice(2); } /* the year in the corner name keeps itself right */
+
 (async () => {
   history.scrollRestoration = 'manual'; if (GL.ready) { layer = new GL.PageLayer($('#page-gl')); }
   const r = routeNow(), load = $('#load'); load.replaceChildren(); grid(); requestAnimationFrame(() => load.classList.add('on'));
