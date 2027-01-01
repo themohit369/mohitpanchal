@@ -460,7 +460,7 @@ body::before{display:none}
 .sl ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);margin:var(--u) 0 0;padding:0;list-style:none}
 .sl li{position:relative;overflow:hidden;box-sizing:border-box;height:clamp(380px,25vw,460px);padding:28px;border-radius:20px;background:var(--pl);display:grid;grid-template-rows:1fr auto;gap:16px;isolation:isolate;--x:50%;--y:100%}
 .sl li::before,.bn li::before{content:"";position:absolute;z-index:-1;left:var(--x);top:var(--y);width:250%;aspect-ratio:1;border-radius:50%;background:var(--f,var(--ac));transform:translate(-50%,-50%) scale(0);transition:transform .7s var(--e)}
-.sl li h3{align-self:end;margin:0;font-size:clamp(1.6rem,2.45vw,2.75rem)!important;line-height:1.04!important;letter-spacing:-.038em!important;font-weight:500;text-wrap:balance;transition:color .3s}.sl li p{margin:0;min-height:5.8em;font-size:var(--sm);line-height:1.45;color:#5b5b5b;text-wrap:pretty;transition:color .3s}
+.sl li h3{align-self:end;margin:0;font-size:clamp(1.6rem,2.45vw,2.75rem)!important;line-height:1.04!important;letter-spacing:-.038em!important;font-weight:500;text-wrap:balance;transition:color .3s}.sl li p{margin:0;min-height:5.8em;font-size:var(--sm);line-height:1.45;color:var(--mut);text-wrap:pretty;transition:color .3s}
 @media(hover:hover){.sl li:hover::before{transform:translate(-50%,-50%) scale(1)}.sl li:hover h3,.sl li:hover p{color:#fff}}
 @media(min-width:1600px){.sl li p{min-height:4.35em}}
 @media(max-width:1100px) and (min-width:821px){.sl ul{grid-template-columns:repeat(2,minmax(0,1fr))}.sl li{height:320px}}
@@ -743,3 +743,376 @@ html:has(dialog.cal[open]){overflow:hidden}dialog.cal{touch-action:none;overscro
 }
 @media(max-width:699px){.hero:not(#x){min-height:0!important;padding-bottom:0}.hero>.con{margin-top:20px}}
 @media(max-width:820px){.ft{min-height:calc(100svh - var(--top));padding-bottom:28px}}
+
+/* 1 Jan 2027 01:39, the user: the whole site as on 31 Dec, 21:50, but the first screen (with its bar at the top) as it was on 1 Jan, 01:34. These are its rules, taken from lusion-trial/kept-1-jan-0137 */
+@font-face{font-family:"Neue Montreal";src:url(fonts/neue-montreal-400.woff2) format("woff2");font-weight:100 449;font-display:swap}@font-face{font-family:"Neue Montreal";src:url(fonts/neue-montreal-500.woff2) format("woff2");font-weight:450 900;font-display:swap}
+.hero .con a,.hero .con p{color:var(--ink)}
+.hero:not(#x){display:block;overflow:visible;padding:0!important;height:calc(100svh + 100vh);min-height:0!important}
+.hero .hp{position:sticky;top:0;height:100svh;overflow:clip}
+.hero .stage{position:absolute;inset:0 0 auto;height:20vw;z-index:3;pointer-events:none;background:none;overflow:visible!important;border-radius:0}
+.hero .stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto}
+.hero .sh{position:absolute;z-index:2;border-radius:16px;overflow:hidden;background:#204bff url(img/reel-poster.webp) center/cover;cursor:pointer;left:51vw;top:40svh;width:46vw;aspect-ratio:16/9}
+.hero .sh video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero .sh .sr0{position:absolute;inset:0;margin:auto;opacity:1}
+.hero .ttl:not(#x){position:absolute;z-index:2;left:var(--pad);right:auto;top:auto;bottom:182px}
+.hero .con:not(#x){position:absolute;z-index:2;left:var(--pad);right:auto;top:auto;bottom:128px}
+body.big1 .brand{opacity:0!important;visibility:hidden!important}
+@media(max-width:820px){.hero:not(#x){height:auto;padding-bottom:0!important}}
+@media(max-width:820px){.hero .hp{position:relative;height:auto;overflow:visible;display:flex;flex-direction:column;padding:calc(var(--top) + 6px) var(--pad) 0}}
+@media(max-width:820px){.hero .stage{position:relative;inset:auto;margin:0 calc(var(--pad)*-1);height:calc(18.5vw + 8px)}}
+@media(max-width:820px){.hero .sh:not(#x){position:relative;left:0!important;top:0!important;width:100%!important;height:auto!important;margin-top:12px}}
+@media(max-width:820px){.hero .ttl:not(#x),.hero .con:not(#x){position:static}}
+@media(max-width:820px){.hero .ttl:not(#x){margin-top:26px}}
+@media(max-width:820px){.hero .con:not(#x){margin-top:20px}}
+@media(max-width:820px){.hero .sh .sr0{width:64px;height:64px;left:0;top:0}}
+@media(min-width:821px){.hero .stage canvas,.hero .sh{will-change:transform}}
+@media(min-width:821px){#dock,.menu-dark #dock{top:16px;bottom:auto;left:auto;right:var(--pad);transform:none}}
+@media(min-width:821px){body.dn:not(.mn,.nb,.lock) #dock:not(:has(:focus-visible,#ins[aria-pressed=true])){translate:0 calc(-100% - 40px)}}
+@media(min-width:821px){.hero .stage{top:60px}}
+@media(min-width:821px){.hero .con:not(#x){bottom:24px}}
+@media(min-width:821px){.hero .ttl:not(#x){bottom:78px}}
+@media(min-width:821px){.hero,#dock{--pad:var(--hpad)}}
+#menu .insb{display:none}
+@media(min-width:821px){#dock,#top,#menu{--pad:var(--hpad)}}
+@media(min-width:821px){#dock #logo,#dock>#links,#dock #ins:not([aria-pressed=true]),#top #ins:not([aria-pressed=true]){display:none!important}}
+@media(min-width:821px){#dock #burger,#top #burger{display:inline-flex!important;width:auto;min-width:84px;padding:0 20px;justify-content:center;gap:0}}
+@media(min-width:821px){#burger span{position:relative;width:auto;height:auto;overflow:hidden;clip-path:none}}
+@media(min-width:821px){#dock #burger i,#top #burger i{display:none!important}}
+@media(min-width:821px){#menu{inset:84px var(--pad) auto auto;width:240px;transform:none;border-radius:20px;overflow:visible}}
+@media(min-width:821px){#menu>div{transform-origin:100% 0;transform:translateY(-14px) scale(.97)}}
+@media(min-width:821px){#menu>div:first-child{display:grid;gap:2px;padding:8px;background:#fff;color:var(--fg);box-shadow:0 24px 60px -20px #0005}}
+@media(min-width:821px){#menu>div+div,#menu a[data-r=home],#menu a[href^="mailto:"]{display:none!important}}
+@media(min-width:821px){#menu>div:first-child :is(a,.insb){display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 16px;box-sizing:border-box;border:0;border-radius:14px;background:none;color:inherit;font:inherit;font-size:var(--h5);font-weight:500;letter-spacing:-.022em;text-align:left;cursor:pointer}}
+@media(min-width:821px){#menu .insb kbd{font:inherit;font-size:13px;font-weight:400;letter-spacing:0;opacity:.55}}
+@media(min-width:821px){@media(hover:hover){#menu>div:first-child :is(a,.insb):hover{background:var(--pl)}}}
+@media(min-width:821px){:is(#dock,#top):is(*,.bend){inset:14px var(--pad) auto auto!important;width:auto;height:44px;padding:0!important;gap:0;border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#f1f1f1!important;mix-blend-mode:difference}}
+@media(min-width:821px){:is(#dock,#top)::before,:is(#dock,#top)::after{content:none!important}}
+@media(min-width:821px){:is(#dock,#top)>#me{display:none}}
+@media(min-width:821px){:is(#dock,#top)>div:not(#x,#me,#links){display:flex;align-items:center;gap:32px}}
+@media(min-width:821px){:is(#dock,#top) :is(#snd,#ins,#talk,#burger):is(*,:hover,[aria-pressed]){--pc:#f1f1f1!important;width:auto;min-width:0;height:44px;min-height:44px;padding:0;gap:8px;border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:inherit!important;font-size:18px;font-weight:500;letter-spacing:-.022em}}
+@media(min-width:821px){:is(#dock,#top) :is(#talk,#burger) i{display:none!important}}
+@media(min-width:821px){:is(#dock,#top) :is(#talk,#burger)::before,:is(#dock,#top) :is(#talk,#burger)::after{content:none!important}}
+@media(min-width:821px){:is(#dock,#top) #burger{min-width:46px;justify-content:flex-end}}
+@media(min-width:821px){:is(#dock,#top):is(*,.menu-dark *) #snd canvas{filter:invert(1)}}
+@media(min-width:821px){.mn :is(#dock,#top){mix-blend-mode:normal;color:#fff!important}}
+@media(min-width:821px){:is(#dock,#top)>div:last-child>#ins{margin-right:0}}
+@media(min-width:821px){#menu{inset:0 0 auto auto!important;width:max(400px,calc(var(--pad) + 340px));border-radius:0;overflow:hidden}}
+@media(min-width:821px){#menu>div:first-child{gap:0;padding:112px var(--pad) 44px 40px;border-radius:0;background:var(--ac);color:#fff;box-shadow:none;opacity:1;transform:none;clip-path:inset(0 0 100% 0);transition:clip-path .6s var(--e)}}
+@media(min-width:821px){.mn #menu>div:first-child{clip-path:inset(0)}}
+@media(min-width:821px){#menu>div:first-child :is(a,.insb){min-height:68px;padding:0;border-radius:0;font-size:52px;line-height:1;letter-spacing:-.042em}}
+@media(min-width:821px){#menu>div:first-child a>i{display:none}}
+@media(min-width:821px){#menu .insb kbd{font-size:18px;letter-spacing:-.01em;opacity:.7}}
+@media(min-width:821px){@media(hover:hover){#menu>div:first-child :is(a,.insb):hover{background:none}}}
+@media(min-width:821px){@media(hover:hover){#menu>div:first-child:has(:is(a,.insb):hover) :is(a,.insb):not(:hover){opacity:.5}}}
+@media(min-width:821px)and(prefers-reduced-motion:reduce){#menu>div:first-child{transition:none}}
+@media(min-width:821px){.hero .con:not(#x){bottom:calc(var(--pad) - 4.5px)}}
+@media(min-width:821px){.hero .ttl:not(#x){bottom:calc(var(--pad) + 43.5px)}}
+@media(min-width:821px){body:not(.attop,.mn) :is(#dock,#top):is(*,.bend){mix-blend-mode:normal;color:var(--ink)!important}}
+@media(min-width:821px){body:not(.attop,.mn) :is(#dock,#top) :is(#snd,#ins,#talk,#burger):is(*,:hover,[aria-pressed]){--pc:var(--ink)!important}}
+@media(min-width:821px){body:not(.attop,.mn) :is(#dock,#top) #snd canvas{filter:none}}
+@media(min-width:821px){body:not(.attop,.mn) :is(#dock,#top)::before{content:""!important;position:absolute;z-index:-1;inset:0 -18px;background:#fff}}
+@media(min-width:821px){:is(#dock,#top):is(*,.bend){top:18px!important;height:36px}}
+@media(min-width:821px){:is(#dock,#top) :is(#snd,#ins,#talk,#burger):is(*,:hover,[aria-pressed]){height:36px;min-height:36px}}
+@media(min-width:821px){#menu>div:first-child{background:var(--ink);padding:80px var(--pad) 32px 32px}}
+@media(min-width:821px){#menu>div:first-child :is(a,.insb){min-height:54px;font-size:42px}}
+.hero .lt{display:none}
+@media(min-width:821px){.hero{--ht:clamp(64px,3.6vw,72px)}}
+@media(min-width:821px){.hero .ttl .big2{font-size:var(--ht)!important}}
+@media(min-width:821px){.hero .ttl .lt{display:flex;gap:8px;width:max-content;margin-top:26px;pointer-events:auto}}
+@media(min-width:821px){.hero .lt .white{background:#fff}}
+@media(min-width:821px){.hero .con:not(#x){width:calc(var(--ht)*7.02);justify-content:space-between;flex-wrap:nowrap;gap:0;white-space:nowrap}}
+@media(min-width:821px){.hero .ttl:not(#x){bottom:calc(var(--pad) + 46px)}}
+.hero .tp{display:contents}
+@media(min-width:821px){.hero .tp{display:flex;justify-content:space-between;align-items:center;width:calc(var(--ht)*7.02);margin-bottom:14px}}
+@media(min-width:821px){.hero .ttl .tp .av{margin:0}}
+.hero .lt .white{background:var(--pl)}
+@media(max-width:820px){.hero .ttl:not(#x){position:relative!important;left:auto;bottom:auto;width:100%}}
+@media(min-width:821px){.hero:not(#x){--ht:calc((var(--c)*4 + var(--g)*3)/7.02)}}
+@media(min-width:821px)and(max-width:1559px){.hero .con:not(#x)>p{display:none}}
+@media(min-width:1400px){.hero .lt .pill:not(#x){min-height:54px;padding-inline:24px;font-size:17px}}
+.hero .con .ic1{display:grid;place-items:center;width:54px;height:54px;background:var(--pl);color:var(--ink);pointer-events:auto;transition:background .3s,color .3s,scale .16s cubic-bezier(.23,1,.32,1)}
+.hero .con .ic1 svg{width:42px;height:42px;display:block}
+.hero .con .ic1:active{scale:.97}
+.hero .con .ic1:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+@media(hover:hover){.hero .con .ic1:hover{background:var(--ink);color:#fff}}
+.hero .con:not(#x){gap:8px!important;flex-wrap:wrap;justify-content:flex-start!important}
+.hero .tp .av{margin:0;color:var(--ink)}
+@media(min-width:821px){.hero:not(#x){--l8:calc(var(--pad) + var(--c)*7 + var(--g)*7)}}
+@media(min-width:821px){.hero .ttl:not(#x){left:var(--l8);bottom:auto;top:var(--ft,50vh)}}
+@media(min-width:821px){.hero .ttl .big2{margin:-.12em 0 0}}
+@media(min-width:821px){.hero .ttl .lt:not(#x){margin-top:32px}}
+@media(min-width:821px){.hero .con:not(#x){left:var(--l8);bottom:var(--pad);width:auto}}
+@media(min-width:821px){.hero .tp:not(#x){position:absolute;z-index:2;left:var(--l8);top:calc(var(--fn,30vh) - 1.12em);width:auto;margin:0;font-size:var(--b)}}
+@media(min-width:821px){.hero .tp .av{font-size:inherit;line-height:1.4}}
+@media(max-width:820px){.hero .tp:not(#x){display:block;margin-top:14px}}
+@media(max-width:820px){.hero .con .ic1{width:48px;height:48px}}
+@media(max-width:820px){.hero .con .ic1 svg{width:38px;height:38px}}
+@media(min-width:821px)and(max-width:1399px){.hero .con .ic1{width:48px;height:48px}}
+@media(min-width:821px)and(max-width:1399px){.hero .con .ic1 svg{width:38px;height:38px}}
+@media(min-width:821px){.hero .tp:not(#x){left:var(--pad);top:calc(var(--fc,20vh) - 2.5em)}}
+@media(max-width:820px){.hero .tp:not(#x){order:-1;margin:4px 0 8px}}
+.hero .con:not(#x){gap:2px!important;margin-left:-10px}
+.hero .con .ic1:not(#x){width:44px;height:44px;background:none;color:var(--ink)}
+.hero .con .ic1:not(#x) svg{width:44px;height:44px}
+@media(min-width:821px){.hero .con:not(#x){bottom:calc(var(--pad) - 10px)}}
+@media(hover:hover){.hero .con .ic1:not(#x):hover{color:var(--ac)}}
+#menu{overscroll-behavior:contain}
+.hero .tp:not(#x) .av:not(#x){display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 12px;margin:0!important;box-sizing:border-box;border-radius:99px!important;background:var(--pl);color:var(--ink);font-size:15px;line-height:1;white-space:nowrap}
+@media(min-width:821px){.hero .tp:not(#x){top:calc(var(--fc,20vh) - 34px - 16px);line-height:0}}
+@media(max-width:820px){.hero .tp:not(#x){margin:4px 0 12px;line-height:0}}
+@media(min-width:821px){.hero:not(#x){--l8:calc(var(--pad) + var(--c)*7 + var(--g)*7)}}
+@media(min-width:821px){.hero:not(#x){height:calc(100svh + 100vh)}}
+@media(min-width:821px){.hero .stage:not(#x){top:auto;bottom:calc(var(--pad) - 6px);left:0;right:50%;z-index:3}}
+@media(min-width:821px){.hero .tp:not(#x){left:var(--pad);top:auto;bottom:calc(var(--pad) + var(--nh,300px) + 14px)}}
+@media(min-width:821px){.hero .ttl:not(#x){left:calc(50% + var(--g)/2);right:var(--pad);top:auto;bottom:calc(var(--pad) + 54px + 24px)}}
+@media(min-width:821px){.hero .ttl .big2:not(#x){font-size:clamp(28px,2.55vw,46px)!important;line-height:1.08;letter-spacing:-.035em;margin:0}}
+@media(min-width:821px){.hero .ttl .lt:not(#x){position:absolute;right:0;top:calc(100% + 24px);margin:0}}
+@media(min-width:821px){.hero .con:not(#x){left:calc(50% + var(--g)/2);right:auto;margin-left:-8px;bottom:calc(var(--pad) + 5px)}}
+@media(min-width:821px)and(max-width:1399px){.hero .ttl:not(#x){bottom:calc(var(--pad) + 48px + 20px)}}
+@media(min-width:821px)and(max-width:1399px){.hero .ttl .lt:not(#x){top:calc(100% + 20px)}}
+@media(min-width:821px)and(max-width:1399px){.hero .con:not(#x){bottom:calc(var(--pad) + 2px)}}
+@media(max-width:820px){.hero .sh:not(#x){order:-3;width:100%!important;height:auto!important;aspect-ratio:16/9;margin:6px 0 0}}
+@media(max-width:820px){.hero .tp:not(#x){order:-2;margin:28px 0 0}}
+@media(max-width:820px){.hero .stage:not(#x){order:-1;margin-top:14px}}
+@media(max-width:820px){.hero .ttl:not(#x){order:1;margin-top:20px}}
+@media(max-width:820px){.hero .con:not(#x){order:2}}
+@media(min-width:821px){.hero .ttl:not(#x):not(#y){bottom:calc(var(--pad) + 54px)}}
+@media(min-width:821px){.hero .ttl .lt:not(#x):not(#y){top:auto;bottom:-54px}}
+@media(min-width:821px){.hero .con:not(#x):not(#y){bottom:calc(var(--pad) - 9px);margin-left:-10px}}
+.hero .con .ic1:not(#x):not(#y){width:38px;height:44px}
+.hero .con .ic1:not(#x):not(#y) svg{width:22px;height:22px;display:block}
+.hero .con:not(#x):not(#y){gap:0!important;margin-left:-9px}
+@media(min-width:821px){.hero .con:not(#x):not(#y){bottom:calc(var(--pad) - 12px)}}
+@media(min-width:821px){.hero .ttl:not(#x):not(#y){bottom:calc(var(--pad) + 48px)}}
+@media(min-width:821px){.hero .ttl .lt:not(#x):not(#y){bottom:-48px}}
+@media(max-width:820px){.hero .con .ic1:not(#x):not(#y){width:44px}}
+@media(max-width:820px){.hero .con:not(#x):not(#y){margin-left:-12px}}
+.hero{--g:24px;font-family:"Neue Montreal","Helvetica Neue",Arial,sans-serif}.hero .sr0 text{font-family:"Neue Montreal",sans-serif}@media(min-width:821px){#dock,#top,#menu,:is(#dock,#top) :is(#talk,#burger),#menu :is(a,.insb){font-family:"Neue Montreal","Helvetica Neue",Arial,sans-serif}}
+@media(max-width:820px){#menu .insb{display:none}}
+/* 1 Jan 01:39, the user: "Available worldwide" stands above the job title */
+.hero .ttl .tp:not(#x):not(#y){position:static;display:block;margin:0 0 18px;width:max-content}@media(max-width:820px){.hero .ttl .tp:not(#x):not(#y){margin:0 0 14px}.hero .stage:not(#x):not(#y){margin-top:26px}}
+
+/* 1 Jan 2027 01:37, the user: the whole site as on 31 Dec, 21:50; only the Muzli tag stays, now at the LEFT edge. What was there before: lusion-trial/kept-1-jan-0137 */
+#mzb{position:fixed;left:0;top:72px;z-index:43;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:space-between;gap:8px;width:44px;height:118px;padding:11px 0;box-sizing:border-box;border-radius:0 12px 12px 0;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.1;font-weight:500;letter-spacing:-.02em;white-space:nowrap;transition:background .3s,color .3s}#mzb::before{content:"";position:absolute;inset:0 -6px 0 0}
+#mzb .mk{writing-mode:horizontal-tb;width:29px;aspect-ratio:151/107;flex:none;background:currentColor;-webkit-mask:url(img/muzli-m.webp) center/contain no-repeat;mask:url(img/muzli-m.webp) center/contain no-repeat}#mzb b{font-weight:600}#mzb .tx{display:flex;flex-direction:column;align-items:flex-start;gap:1px;rotate:180deg}#mzb .tx span{font-size:11px;letter-spacing:0;opacity:.75}
+body.mzi #mzb{background:var(--pl);color:var(--ink)}@media(hover:hover){#mzb:hover,body.mzi #mzb:hover{background:var(--ac);color:#fff}}#mzb:focus-visible{outline:3px solid var(--ac);outline-offset:3px}body:is(.mn,.lock,.nohf) #mzb{visibility:hidden}
+@media(max-width:820px){#mzb{top:84px;width:38px;height:112px;font-size:13px}#mzb .mk{width:26px}#mzb .tx span{font-size:10.5px}}
+/* at the left the texts begin 24px (phones 16px) from the edge: the tag is exactly as wide as this margin, so it never lies on a letter */
+#mzb{width:24px;height:auto;padding:10px 0 12px;gap:10px;justify-content:flex-start;font-size:12.5px;line-height:24px;letter-spacing:0;border-radius:0 8px 8px 0}#mzb .mk{width:19px}#mzb .tx{display:block;rotate:180deg}#mzb .tx span{font-size:12.5px;opacity:.8}
+@media(max-width:820px){#mzb{width:16px;height:auto;padding:8px 0 10px;gap:7px;font-size:10.5px;line-height:16px;border-radius:0 6px 6px 0}#mzb .mk{width:13px}#mzb .tx span{font-size:10.5px}}
+/* 1 Jan 2027 01:47, the user: a little wider, and in the middle of the left edge */
+#mzb{top:50%;translate:0 -50%;width:32px;line-height:32px;font-size:14px;padding:13px 0 14px;gap:12px;border-radius:0 10px 10px 0}#mzb .mk{width:24px}#mzb .tx span{font-size:14px}
+/* never on the name: phones keep the width of the margin; in low windows it ends just above the name */
+@media(max-width:820px){#mzb{width:16px;line-height:16px;font-size:11px;padding:10px 0 11px;gap:8px;border-radius:0 6px 6px 0}#mzb .mk{width:14px}#mzb .tx span{font-size:11px}}
+@media(min-width:821px) and (max-height:860px){#mzb{top:calc(62.5% - 116px)}}
+
+/* 01:53, the user: Experience and testimonial cards 25% narrower (desktop) */
+@media(min-width:821px){.xc:not(#x){--w:calc(max(400px,var(--s4))*.75)}.row:not(#x) figure:nth-child(n){width:calc(max(400px,var(--s4))*.75)}}
+/* 01:54, the user: dotted lines finer, dots closer */
+.xi .dt:not(#x),.row .dt:not(#x),.row:not(#x) figcaption::before{height:1px;background:radial-gradient(circle,currentColor .5px,transparent .6px) 0 50%/4px 1px;background-repeat:round no-repeat}
+@media(min-width:821px) and (max-width:1500px){.xc:not(#x){--w:max(320px,calc(var(--s4)*.75))}.xi:not(#x){padding-left:36px}.row:not(#x) figure:nth-child(n){width:max(320px,calc(var(--s4)*.75))}}
+/* 1 Jan 2027 02:02, the user: "Say Hello!" exactly as large as the name in the hero: nameSize() in js/main.js, the box follows it */
+@media(min-width:821px){.hey:not(#x){height:min(27.5vh,15.4vw)}}@media(max-width:820px){.hey:not(#x){height:29vw}}
+/* 1 Jan 2027 02:05, the user: another concept for "Let's work together": a row of days, one on each column, and one button that books the call (js/days.js) */
+.dys{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--g);margin-top:var(--hg);position:relative;z-index:3}
+.dy{box-sizing:border-box;height:calc(var(--u)*4.25);min-width:0;padding:14px 16px 12px;border:0;border-radius:min(var(--rad),20px);background:var(--pl);color:var(--ink);font:500 var(--sm)/1.3 inherit;font-family:inherit;letter-spacing:-.006em;text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:background .35s,color .35s;-webkit-tap-highlight-color:transparent}
+.dy em{display:block;font-style:normal}.dy b{margin-left:-.015em;font-size:min(4.3vw,76px);line-height:.9;letter-spacing:-.05em;font-weight:500}.dy[aria-pressed=true]{background:var(--ac);color:#fff}
+@media(hover:hover){.dy:not([aria-pressed=true]):hover{background:var(--ink);color:#fff}}.dy:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.dyf{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--g);margin-top:var(--u);position:relative;z-index:3}.yard .dyf p{margin:0}.yard:not(#x) .dyf .cta{margin:0;display:flex;gap:8px}
+@media(max-width:1100px) and (min-width:821px){.dys{grid-template-columns:repeat(6,minmax(0,1fr))}.dy b{font-size:60px}}
+@media(max-width:820px){.yard:not(#x) h2{margin-top:0}.dys{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.dy{height:96px;padding:10px 12px}.dy em{display:inline}.dy b{font-size:40px}.dyf{display:block;margin-top:24px}.yard:not(#x) .dyf .cta{display:grid;grid-template-columns:1fr 1fr;margin-top:24px}.dyf .cta .pill{width:100%;justify-content:center}}
+/* 1 Jan 2027 02:13, the user: a better About on Home: heading like every section, portrait over five columns, first sentence large, the rest small on the picture's bottom line */
+.abt.hm{align-items:stretch;gap:0 var(--g)}.abt.hm .hd{grid-column:1/-1;margin-bottom:var(--hg)}.abt.hm .ld{margin:0;font-size:var(--h3);line-height:1.14;letter-spacing:-.034em;font-weight:500;text-wrap:pretty}.abt.hm .rs p{margin:0;font-size:var(--b);line-height:1.45;color:var(--mut);text-wrap:pretty}.abt.hm .pill:not(#x){margin-top:40px;align-self:flex-start}
+@media(min-width:821px){.abt.hm{grid-template-columns:repeat(12,minmax(0,1fr))}.abt.hm .ph{grid-column:1/6}.abt.hm .wd{grid-column:7/13;display:flex;flex-direction:column}.abt.hm .rs{margin-top:auto;padding-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px var(--g)}}
+@media(max-width:820px){.abt.hm .wd{margin-top:28px}.abt.hm .rs{display:grid;gap:14px;margin-top:20px}.abt.hm .pill:not(#x){margin-top:28px}}
+@media(min-width:821px){.fly.path+.abt.hm:not(#x){padding-top:max(var(--sg),25vh + 64px)}}
+@media(min-width:821px){.abt.hm .rs p{font-size:clamp(16px,1.12vw,22px)}}
+/* 1 Jan 2027 02:15, the user: this heading like those of the other sections */
+.yard .hd{margin:0}.yard:not(#x) h2{font-size:var(--h1);line-height:.96;letter-spacing:-.038em;white-space:normal;margin:0}
+/* 1 Jan 2027 02:17, the user: the copy icon beside the mail address is plain, no ground, in every state */
+.mail:not(#x)>span,.mail:not(#x):hover>span,.mail.ok:not(#x)>span{background:none;color:inherit;padding:0;min-width:0}.mail:not(#x) svg{width:22px;height:22px}
+/* the Muzli tag is as wide as the page's margin once the hero is gone, so that it never lies on words */
+#mzb{transition:background .3s,color .3s,width .5s var(--e)}@media(min-width:821px){body.mzs #mzb{width:22px;line-height:22px;font-size:12.5px;border-radius:0 8px 8px 0}body.mzs #mzb .mk{width:18px}body.mzs #mzb .tx span{font-size:12.5px}}
+/* 1 Jan 2027 02:18 to 02:34, the user: the introduction after the hero: first sentence very large, the second small at the right; two numbers that look like the Experience cards, as high as the film, which comes out of the hero and lies down in the right half (dockAt(), heroStep() in js/main.js) */
+.lead.in2 .big3:not(#x){max-width:none;margin:0 0 0 -.026em!important;font-size:min(5vw,96px);line-height:1;letter-spacing:-.042em;font-weight:500;text-wrap:balance}
+.lead.in2 .rs2{margin:32px 0 0;font-size:var(--h5);line-height:1.35;letter-spacing:-.018em;color:var(--mut);text-wrap:pretty}
+.in2 .inr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);margin-top:48px}
+.nc{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;padding:28px;border-radius:var(--rad);background:var(--pl);color:var(--ink);font-weight:500}.nc[data-c="1"]{background:var(--ink);color:#fff}.nc[data-c="2"]{background:var(--ac);color:#fff}
+.nc .lb1{font-size:var(--sm);line-height:32px}.nc .dt{display:block;flex:none;height:1px;margin-top:14px;opacity:.32;background:radial-gradient(circle,currentColor .5px,transparent .6px) 0 50%/4px 1px;background-repeat:round no-repeat}.nc .nr{margin:26px 0 auto -.02em;font-size:var(--h1);line-height:.76;letter-spacing:-.05em;font-weight:500}.nc .mo{margin-top:20px}.nc .mo i{right:0}@media(hover:hover){.nc:hover .mo i{transform:rotate(180deg)}}.nc:focus-visible{outline:3px solid var(--ac);outline-offset:4px}
+.vs{grid-column:span 2;aspect-ratio:16/9;border-radius:var(--rad);background:#204bff url(img/reel-poster.webp) center/cover}
+@media(min-width:821px){.lead.in2 .rs2{margin-left:calc(50% + var(--g)/2)}.hero:not(#x){z-index:2}.hero .hp{overflow-x:clip;overflow-y:visible}}
+@media(max-width:820px){.lead.in2 .big3:not(#x){font-size:min(8.6vw,44px);line-height:1.04}.lead.in2 .rs2{margin-top:20px;font-size:var(--b);line-height:1.45}.in2 .inr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:32px}.vs{display:none}.nc{min-height:230px;padding:14px 16px 16px}.nc .lb1{line-height:20px}.nc .dt{margin-top:12px}.nc .nr{margin-top:22px;font-size:17vw}.nc .mo{margin-top:14px}}
+/* 1 Jan 2027 02:55, the user: "About me" stands at the right, over the words; its capitals begin where the picture begins, smaller text below */
+.abt.hm .wd .hd:not(#x){display:block;margin:0 0 min(3.2vw,56px)}.abt.hm .ld:not(#x){font-size:min(2.2vw,40px);line-height:1.18;letter-spacing:-.03em}
+@media(min-width:821px){.abt.hm .wd .hd:not(#x){margin-top:calc(var(--h1)*-.115)}.abt.hm .rs:not(#x){padding-top:28px}.abt.hm .pill:not(#x){margin-top:32px}}
+@media(max-width:820px){.abt.hm .wd .hd:not(#x){margin-bottom:18px}.abt.hm .ld:not(#x){font-size:24px;line-height:1.2}}
+/* 1 Jan 2027 02:56, the user: Experience and testimonial cards 20 to 25% narrower again, both exactly the same width: five to a row on a large window */
+@media(min-width:821px){:root{--cwd:max(262px,calc((100vw - 2*var(--pad) - 3*var(--g))/4))}.xc:not(#x):not(#y){--w:var(--cwd)}.row:not(#x):not(#y) figure:nth-child(n){width:var(--cwd)}.xi:not(#x):not(#y){padding:24px 46px 24px 28px}.xi .ro:not(#x){font-size:clamp(28px,2.1vw,40px);line-height:1.08}.row:not(#x) figcaption span{white-space:normal;line-height:1.3}}
+@media(min-width:821px) and (max-width:1500px){.xi:not(#x):not(#y){padding:22px 40px 22px 20px}.row:not(#x) figure:nth-child(n){padding:20px}.row:not(#x) figcaption{gap:9px;font-size:13px;letter-spacing:-.015em}.row:not(#x) figcaption :is(img,.nm){width:40px;height:40px}.xi .yr:not(#x){gap:6px;font-size:13px;white-space:nowrap}}
+/* 1 Jan 2027 03:20, the user ("wow, premium"): the start of the work is a curved row of pictures as wide as the window; it turns with the scroll, the name stands below (class ix, scenes() in js/main.js, Drum in js/gl.js) */
+.reel.ix .rc:not(#x){margin-inline:var(--pad)}
+@media(min-width:821px){.reel.ix:not(#x){height:auto!important}.ix .rc:not(#x){display:flex!important;align-items:baseline;justify-content:space-between;gap:24px;width:auto!important;height:auto!important;transform:none!important;overflow:visible;background:none;color:var(--ink);border-radius:0!important;margin-top:calc(var(--h1)*-.13)}.ix .rc::before,.ix .rc::after{display:none}.ix :is(.r1,.r2):not(#x){position:static;opacity:1;transform:none;margin:0}.ix .r1:not(#x){margin-left:-.02em;white-space:nowrap}.ix .r2:not(#x){font-size:var(--b);color:var(--mut);white-space:nowrap}}
+@media(max-width:820px){.reel.ix .rc:not(#x){width:calc(100% - 2*var(--pad))!important}}
+/* 1 Jan 2027 03:12, the user: the same space between all sections, 264px on desktop and 162px on phones; the spaces inside a section stay as they were (--sgi) */
+:root{--sgi:calc(var(--u)*4);--sg:264px}@media(max-width:820px){:root{--sg:162px}}
+.mid{margin-top:calc(var(--sgi)/2)}.sec.work>.mid{margin-top:calc(var(--sgi)/2)}.sec.story>.huge{margin-top:calc(var(--sgi) - 48px)}.nums{margin-top:calc(var(--sgi)/3)}
+.yard:not(#x){padding-bottom:var(--sg)}
+
+/* 1 Jan 2027 03:33, the user: 24 days in one row to pull sideways, half a card at the right edge says that there is more; the card under the pointer gets a little higher, the date is as large as the titles of the Experience cards (03:44) (js/days.js) */
+.dys:not(#x){display:block;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:calc(var(--hg) - 20px) calc(var(--pad)*-1) -8px;padding:20px var(--pad) 8px;scroll-padding-inline:var(--pad);user-select:none;-webkit-user-select:none;cursor:grab}.dys::-webkit-scrollbar{display:none}.dys.dg,.dys.dg .dy{cursor:grabbing}
+.dyr{--n:12.5;--dw:calc((100vw - var(--pad) - 12*var(--g))/var(--n));display:flex;gap:var(--g);width:calc(24*var(--dw) + 23*var(--g));padding-right:0}.dy:not(#x){flex:1 1 0;overflow:hidden;white-space:nowrap}
+@media(min-width:821px) and (max-width:1100px){.dyr{--dw:calc((100vw - var(--pad) - 6*var(--g))/6.5)}}
+@media(hover:hover) and (min-width:821px){.dy:not(#x){transition:height .45s cubic-bezier(.2,.7,.2,1),margin .45s cubic-bezier(.2,.7,.2,1),background .35s,color .35s}.dys:not(.dg) .dy:not(#x):hover,.dy:not(#x):focus-visible{height:calc(var(--u)*4.25 + 12px);margin-top:-12px}}
+@media(max-width:820px){.dyr{gap:8px;--dw:calc((100vw - var(--pad) - 32px)/4.5);width:calc(24*var(--dw) + 23*8px)}.dy:not(#x){height:112px}}
+@media(prefers-reduced-motion:reduce){.dy:not(#x){transition:none}}
+
+/* 1 Jan 2027 03:35, the user: next project without a big picture: its name in one line, a blue button at the end of it; under the pointer the button grows up to the name and shows a strip of the work */
+.nxc:not(#x){display:block}.nxc .lb{margin-bottom:20px}.nxr{display:flex;align-items:center;justify-content:space-between;gap:40px}.nxr strong:not(#x){flex:none;line-height:.96;letter-spacing:-.038em;color:var(--ink);white-space:nowrap}
+.nxp{position:relative;flex:0 1 calc(var(--h1)*1.75);min-width:0;height:var(--h1);border-radius:var(--rad);overflow:hidden;background:var(--ac);color:#fff;display:grid;place-items:center;transition:flex-grow .75s cubic-bezier(.2,.7,.2,1)}.nxp svg{width:calc(var(--h1)*.42);transition:transform .5s cubic-bezier(.2,.7,.2,1)}.nxp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%;opacity:0;transition:opacity .4s}
+@media(hover:hover) and (min-width:821px){.nxc:hover .nxp,.nxc:focus-visible .nxp{flex-grow:1}.nxc:hover .nxp img,.nxc:focus-visible .nxp img{opacity:1;transition-delay:.08s}.nxc:hover .nxp svg{transform:translateX(12px)}}
+@media(max-width:820px){.nxr{display:block}.nxr strong:not(#x){white-space:normal}.nxp{display:block;height:112px;margin-top:20px;background:var(--pl)}.nxp svg{display:none}.nxp img{opacity:1}}
+@media(prefers-reduced-motion:reduce){.nxp,.nxp svg,.nxp img{transition:none}}
+@media(min-width:821px){.dy:not(#x) b{font-size:clamp(28px,2.1vw,40px);line-height:1;letter-spacing:-.034em}}@media(max-width:820px){.dy:not(#x) b{font-size:24px;line-height:1;letter-spacing:-.034em}}
+/* 1 Jan 2027 04:07, the user: a better phone menu. One full black sheet under the header instead of three boxes over the page: large links from the left line, one white button, then small links and profiles at the foot; the page stands still */
+#menu>.mi{display:none}
+@media(max-width:820px){html:has(body.mn){overflow:hidden}body.mn::after{content:none}
+#menu:not(#x){inset:0!important;z-index:49;display:flex;flex-direction:column;gap:0;height:100dvh;max-height:none;box-sizing:border-box;padding:calc(var(--top) + 20px) var(--pad) 24px;border-radius:0;background:var(--ink);color:#fff;clip-path:inset(0 0 100% 0);transition:clip-path .55s var(--e),visibility 0s .55s}
+.mn #menu:not(#x){clip-path:inset(0);transition:clip-path .55s var(--e),visibility 0s}
+#menu:not(#x)>div{background:none;color:inherit;border-radius:0;box-shadow:none;padding:0;transform:none;transform-origin:0 0;opacity:1;transition:none}
+#menu:not(#x) a:hover{background:none}
+#menu:not(#x)>div:first-child{margin-bottom:auto;padding-bottom:28px}
+#menu:not(#x)>div:first-child a{min-height:60px;padding:0;font-size:var(--h1);line-height:1;letter-spacing:-.045em;margin-left:-1px;opacity:0;transform:translateY(28px);transition:opacity .4s,transform .6s var(--e)}
+.mn #menu:not(#x)>div:first-child a{opacity:1;transform:none}.mn #menu:not(#x)>div:first-child a:nth-child(1){transition-delay:.1s}.mn #menu:not(#x)>div:first-child a:nth-child(2){transition-delay:.15s}.mn #menu:not(#x)>div:first-child a:nth-child(3){transition-delay:.2s}.mn #menu:not(#x)>div:first-child a:nth-child(4){transition-delay:.25s}
+#menu:not(#x)>div:first-child a>i{width:10px;height:10px}
+#menu:not(#x)>.mt button{min-height:56px;padding:0 20px;border-radius:var(--br);background:#fff;color:var(--ink);font-size:var(--h5);letter-spacing:-.02em}
+#menu:not(#x)>.mt+div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:16px 0 8px}#menu:not(#x)>.mt+div a{padding:0;font-size:15px;gap:6px}#menu:not(#x)>.mt+div a>i{display:none}#menu:not(#x) a[aria-current]{color:#fff}
+#menu:not(#x)>.mi{display:flex;gap:24px}#menu:not(#x)>.mi a{min-height:44px;min-width:20px;padding:0}.mi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mn #dock:not(#x),.mn #top:not(#x){background:none!important}body.mn .brand:not(#x){opacity:1!important;visibility:visible!important;color:#fff}.mn :is(#dock,#top) #burger:not(#x){flex:none;background:#fff;color:var(--ink);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#menu :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}}
+@media(max-width:820px) and (max-height:560px){#menu:not(#x)>div:first-child a{min-height:46px;font-size:32px}}
+@media(max-width:820px) and (prefers-reduced-motion:reduce){#menu:not(#x),#menu:not(#x) a{transition:none!important}}
+/* 1 Jan 2027 04:21, the user chose this footer ("haan ye bana de"): the white page lifts off a black ground like a sheet, "Say Hello!" goes through five languages, mail and buttons on one line, four profile cards on the columns of the 10+ / 25 cards */
+@property --wk{syntax:"<number>";inherits:false;initial-value:1}
+#foot:not(#x){margin-top:0;background:var(--ink)} /* 04:31, the user: no round white sheet and nothing sliding out from under it; a straight edge as before */
+.ft:not(#x){min-height:100svh;box-sizing:border-box;display:flex;flex-direction:column;padding:clamp(88px,12svh,128px) var(--pad) 16px;border-radius:0}
+.ft .hey{flex:none;margin-bottom:0}
+.hey canvas{-webkit-mask:linear-gradient(90deg,#000 var(--mx,100%),rgb(0 0 0/var(--wk)) var(--mx,100%));mask:linear-gradient(90deg,#000 var(--mx,100%),rgb(0 0 0/var(--wk)) var(--mx,100%));transition:--wk .28s ease-out}.hey canvas.off{--wk:0}
+.ft .fc:not(#x){flex:1;display:flex!important;flex-direction:column;align-items:stretch;gap:0!important}
+.ft .fc:not(#x)>div{display:flex;align-items:center;justify-content:space-between;gap:24px;align-self:stretch;margin:auto 0}
+.ft .fc:not(#x) .mail{margin:0}.ft .fc:not(#x) .cta{margin:0;flex:none}
+.ft .cta .cof:not(#x){width:auto;padding:0 20px}.ft .cta .cof:not(#x) svg{display:none}
+.ft .fc:not(#x) .so{columns:auto!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g)!important;max-width:none;margin:0!important;padding:0}
+.ft .so li{display:flex}.ft .fc:not(#x) .so a{flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0;text-align:left;box-sizing:border-box;height:clamp(150px,25svh,270px);padding:28px;border-radius:var(--rad);background:#1c1c1c;color:#fff;font-weight:500;white-space:nowrap;transition:background .35s}
+.ft .so b{margin-bottom:auto;font-size:clamp(28px,2.1vw,40px);line-height:1;letter-spacing:-.034em;font-weight:500}
+.ft .so .dt{display:block;flex:none;height:1px;opacity:.5;background:radial-gradient(circle,currentColor .5px,transparent .6px) 0 50%/4px 1px;background-repeat:round no-repeat}
+.ft .so .mo{margin-top:20px}.ft .so .mo i{right:0}
+.ft .so:not(:hover):not(:focus-within) li:nth-child(2) a:not(#x){background:var(--ac)}.ft .so a:not(#x):focus-visible{background:var(--ac);outline:3px solid #fff;outline-offset:3px}
+@media(hover:hover){.ft .so li a:not(#x):hover{background:var(--ac)}.ft .so a:hover .mo i{transform:rotate(180deg)}}
+.ft .fc:not(#x) .lg{columns:auto!important;display:flex;justify-content:space-between;gap:24px!important;margin:12px 0 0;padding:0;max-width:none}
+.ft .dsk:not(#x){display:none}
+@media(max-width:820px){.ft:not(#x){min-height:calc(100svh - var(--top));padding:40px var(--pad) 12px}
+.hey canvas{-webkit-mask:linear-gradient(#000 var(--mx,100%),rgb(0 0 0/var(--wk)) var(--mx,100%));mask:linear-gradient(#000 var(--mx,100%),rgb(0 0 0/var(--wk)) var(--mx,100%))}
+.ft .fc:not(#x)>div{flex-direction:column;align-items:flex-start;gap:16px;margin:auto 0;padding:28px 0}
+.ft .cta .cof:not(#x){width:48px;padding:0}.ft .cta .cof:not(#x) svg{display:block}.ft .cta .cof:not(#x) span{display:none}
+.ft .fc:not(#x) .so{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}.ft .fc:not(#x) .so a{height:128px;padding:16px;font-size:var(--sm)}.ft .so b{font-size:24px}.ft .so .mo{margin-top:12px}
+.ft .fc:not(#x) .lg{margin-top:6px}}
+@media(min-width:821px) and (max-width:1180px){.ft .fc:not(#x) .so a{padding:20px}}
+@media(prefers-reduced-motion:reduce){.hey canvas{transition:none}}
+/* 1 Jan 2027 04:29, the user: the menu's links have the size of "Let's talk" and "Menu", and the black ground is as wide as that group */
+@media(min-width:821px){#menu:not(#x){width:calc(var(--mw,202px) + 2*var(--pad))}#menu:not(#x)>div:first-child{padding:72px var(--pad) 20px}#menu:not(#x)>div:first-child :is(a,.insb){min-height:36px;font-size:18px;letter-spacing:-.022em}#menu:not(#x) .insb kbd{font-size:18px;letter-spacing:-.022em}}
+/* 1 Jan 2027 04:30, the user: parallax. Large windows: drift() in js/main.js; phones: tied to the scroll by the browser itself, so it stays smooth */
+@media(max-width:820px) and (prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){@keyframes drift{from{translate:0 36px}to{translate:0 0}}
+.exp .fan,.says .row,.cv ol>li,.sl ul>li,.story article,.nxc,.tog .dys,.tog .dyf{animation:drift linear both;animation-timeline:view();animation-range:entry 0% cover 34%}}}
+/* the bar over the black footer: black ground, white words */
+@media(min-width:821px){body.onft:not(.attop,.mn) :is(#dock,#top):not(#x){color:#fff!important}body.onft:not(.attop,.mn) :is(#dock,#top):not(#x)::before{background:var(--ink)}body.onft:not(.attop,.mn) :is(#dock,#top):not(#x) :is(#snd,#ins,#talk,#burger):is(*,:hover,[aria-pressed]){--pc:#fff!important}body.onft:not(.attop,.mn) :is(#dock,#top):not(#x) #snd canvas{filter:invert(1)}}
+
+/* 1 Jan 2027 04:47, the user: skip the section with the name on the walls (js/main.js, skp): below on the way down, above on the way up */
+#skp{position:fixed;left:50%;bottom:32px;z-index:44;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px 0 20px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:500 18px/1 "Neue Montreal","Helvetica Neue",Arial,sans-serif;cursor:pointer;opacity:0;visibility:hidden;translate:-50% 12px;transition:opacity .35s,translate .5s var(--e),visibility .35s,background .3s}#skp.up{bottom:auto;top:32px;translate:-50% -12px}#skp.on{opacity:1;visibility:visible;translate:-50% 0}#skp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:translate .3s}#skp.up svg{rotate:180deg}@media(hover:hover){#skp:hover svg{translate:0 3px}#skp.up:hover svg{translate:0 -3px}}#skp:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}body:is(.mn,.lock,.phone) #skp{visibility:hidden}
+#skv{position:fixed;inset:0;z-index:42;background:var(--bg,#fff);opacity:0;pointer-events:none;transition:opacity .28s}#skv.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#skp,#skp svg,#skv{transition:none}}
+
+/* 1 Jan 2027 05:37, the user: the points of the audit. Phones: Let's talk and Resume in the hero; the Muzli mark stands as a pill beside "Available worldwide", no longer as a tag at the edge where it touched the words */
+.mzp{display:none}@media(max-width:820px){#mzb:not(#x){display:none}.hero .ttl:not(#x){pointer-events:auto}.hero .ttl .tp:not(#x):not(#y){display:flex;flex-wrap:wrap;gap:8px;width:auto}.mzp{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 12px;box-sizing:border-box;border-radius:99px;background:var(--ink);color:#fff;font-size:15px;line-height:1;font-weight:500;white-space:nowrap;text-decoration:none;position:relative}.mzp::after{content:"";position:absolute;inset:-6px 0}.mzp i{width:17px;aspect-ratio:151/107;background:currentColor;-webkit-mask:url(img/muzli-m.webp) center/contain no-repeat;mask:url(img/muzli-m.webp) center/contain no-repeat}.hero .ttl .lt:not(#x){display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}.hero .lt .pill{width:100%;justify-content:center}}
+/* the service cards like the other cards: name at the top, dotted line and words at the foot, no empty upper half */
+.sl li:not(#x){height:auto;min-height:clamp(260px,19.5vw,340px);grid-template-rows:auto 1fr}.sl li h3{align-self:start}.sl li p:not(#x){align-self:end;min-height:0;padding-top:20px;background:radial-gradient(circle,rgba(14,14,14,.34) .5px,transparent .6px) 0 0/4px 1px;background-repeat:round no-repeat}@media(max-width:820px){.sl li:not(#x){min-height:240px}}
+
+/* 1 Jan 2027 05:38, the user: one link "Books" in the menu, the names open below it */
+#menu .bkb{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}#menu .bkb svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}#menu .bkb path+path{transform-origin:12px 12px;transition:transform .35s var(--e)}#menu .bkb[aria-expanded=true] path+path{transform:scaleY(0)}#bks{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--e)}#bks>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .4s}.bkb[aria-expanded=true]+#bks{grid-template-rows:1fr}.bkb[aria-expanded=true]+#bks>div{visibility:visible}#menu:not(#x)>div:empty{display:none}
+@media(min-width:821px){#menu:not(#x) .bkb{min-height:36px;padding:0;font-size:18px;font-weight:500;line-height:1;letter-spacing:-.022em}#menu:not(#x)>div:first-child #bks a:not(#x){min-height:32px;font-size:15px;letter-spacing:-.01em}@media(hover:hover){#menu>div:first-child:has(:is(a,.insb,.bkb):hover) :is(a,.insb,.bkb):not(:hover){opacity:.5}}}
+@media(max-width:820px){#menu:not(#x) .bkb{min-height:60px;padding:0;font-size:var(--h1);font-weight:500;line-height:1;letter-spacing:-.045em;margin-left:-1px;opacity:0;transform:translateY(28px);transition:opacity .4s,transform .6s var(--e)}.mn #menu:not(#x) .bkb{opacity:1;transform:none;transition-delay:.22s}#menu .bkb svg{width:24px;height:24px}#menu:not(#x)>div:first-child #bks a:not(#x){min-height:44px;font-size:var(--h5);letter-spacing:-.022em;opacity:1;transform:none;transition:none}}
+@media(prefers-reduced-motion:reduce){#menu .bkb,#menu .bkb path,#bks,#bks>div{transition:none!important}}
+@media(max-width:820px){.mzp{order:9}}.sl li p:not(#x):not(#y){min-height:calc(5.8em + 20px)}
+/* 1 Jan 2027 05:45: curved gallery gone, the rows of work are back; above them four prints that the scroll deals into the rows */
+.dk{display:none}
+@media(min-width:821px){.reel.on .dk{display:block;position:relative;height:76vh;min-height:460px;margin-top:24px}.reel.ix+.sec.work:not(#x){padding-top:var(--hg)}.reel.ix.on+.sec.work:not(#x){padding-top:24px}.dk .rp{position:absolute;transform:translate(-50%,-50%);border-radius:var(--rad);overflow:hidden;pointer-events:none}.dk .rp img{display:block;width:100%;height:100%;object-fit:cover;opacity:0}}
+/* 1 Jan 2027 06:07: Home, About: no heading to be seen; the first sentence stands on the picture's top line, a little larger */
+@media(min-width:821px){.abt.hm .wd .ld:not(#x){font-size:min(2.6vw,48px);line-height:1.16;letter-spacing:-.034em;margin-top:-.215em}}@media(max-width:820px){.abt.hm .ld:not(#x){font-size:var(--h2)}}
+.p-about .abt.pg>.wd>p:not(#x),.abt.pg .rs p{max-width:none}.abt.pg .cta{margin-top:32px}.abt.pg .cta .pill:not(#x){margin-top:0}
+/* 1 Jan 2027 06:25: one set of text sizes, line heights and letter spaces on all pages, after Home */
+.abt.hm.hm .ld:not(#x),.cv.cv h3:not(#x),.faq.faq button:not(#x),.sl.sl li h3:not(#x),.csi.csi .big3:not(#x),.guide.guide .st:not(#x){font-size:var(--h3)!important;line-height:1.14!important;letter-spacing:-.034em!important}
+.sec.story.story h2:not(#x),.tome .tm-page.tm-page blockquote:not(#x){font-size:var(--h2)!important;line-height:1!important;letter-spacing:-.038em!important}
+.top1.top1 .big3:not(#x),.top1 .big3 i:not(#x),.txt.txt .h3:not(#x),.guide.guide .head .lead:not(#x){line-height:1.1!important;letter-spacing:-.03em!important}
+.lead.in2 .rs2:not(#x),.tog.tog p:not(#x),.faq.faq p:not(#x),.guide.guide .lab .lead:not(#x),.guide.guide .pl:not(#x){line-height:1.35!important;letter-spacing:-.018em!important}
+.cv.cv li:not(#x),.cv.cv li li:not(#x),.cv.cv .yr:not(#x),.cv.cv .ro:not(#x),.cv.cv .s:not(#x),.txt.txt p:not(#x),.sec.story.story p:not(#x),.guide.guide .lab p:not(.pl):not(.lead):not(.st):not(#x),.tm-page.tm-page p:not(#x){line-height:1.45!important}
+.sl.sl li p:not(#x){font-size:var(--b)!important;line-height:1.45!important}
+.cv.cv>ol>li:first-child:not(#x){border-top:0!important;padding-top:0!important;background-image:none!important}
+@media(max-width:820px){.abt.hm.hm .ld:not(#x){font-size:var(--h2)!important;line-height:1.14!important}.sec.story.story h2:not(#x),.tome .tm-page.tm-page blockquote:not(#x),.sec.story dd:not(#x){line-height:1.1!important}.lead.in2 .rs2:not(#x){line-height:1.45!important;letter-spacing:-.003em!important}}
+.cv.cv>ol>li:first-child:not(#x){box-shadow:none!important}
+@media(min-width:821px){.abt.pg.pg .rs:not(#x){display:block;columns:2;column-gap:var(--g)}.abt.pg.pg .rs p:not(#x){break-inside:avoid;margin:0 0 1.2em}}
+@media(min-width:821px){.abt.pg.pg .rs p:last-child:not(#x){margin:0}}
+@media(min-width:821px){.abt.pg.pg .ph:not(#x),.abt.pg.pg .ph *:not(#x){height:100%!important;aspect-ratio:auto!important}.abt.pg.pg .ph img:not(#x){width:100%;object-fit:cover;object-position:50% 20%}}
+@media(min-width:821px){.abt.pg.pg .rs p:not(#x){break-inside:auto;orphans:3;widows:3}}
+
+/* 1 Jan 2027 06:35: Experience (and Recognition) on About: a reading list in two halves, no lines */
+.xpl.xpl>ol>li:not(#x){box-shadow:none;grid-template-columns:repeat(2,minmax(0,1fr));padding:0}.xpl.xpl>ol>li+li{margin-top:calc(var(--sg)/2)}.xpl .in{position:sticky;top:112px}.xpl.xpl .yr:not(#x){position:static;margin:8px 0 0}.xpl.xpl .ro:not(#x){margin:14px 0 0;color:var(--fg)}.xpl.xpl .ct1{max-width:none;padding-top:.5em}
+.xpl.xpl ul:not(.tl):not(#x){margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px var(--g)}.xpl ul p{margin:0}.xpl .cn{font-weight:600}.xpl .wt{margin:6px 0 10px!important;color:var(--mut)}.xpl ul:not(.tl)>li{text-wrap:pretty}
+.xpl.xpl .tl:not(#x){display:flex;flex-wrap:wrap;gap:8px;margin:48px 0 0}.xpl.xpl .tl li:not(#x){padding:9px 14px;border-radius:12px;background:var(--pl);font-size:var(--sm);font-weight:500;line-height:1.4!important;letter-spacing:-.006em}
+@media(max-width:820px){.xpl.xpl>ol>li:not(#x){grid-template-columns:minmax(0,1fr)}.xpl .in{position:static}.xpl.xpl .ct1{padding-top:28px}.xpl.xpl ul:not(.tl):not(#x){grid-template-columns:minmax(0,1fr);gap:24px}.xpl.xpl .tl:not(#x){margin-top:28px}}
+@media(min-width:821px){.xpl ul:has(.cl)>li:first-child:not(.cl){grid-column:1/-1}}.xpl>h2:not(#x){position:static}
+/* 1 Jan 2027 06:57: less shine on the stone: no warm light beside it */
+#rock .sh>:first-child{display:none}#rock .sh:not(#x)::before{-webkit-mask:none;mask:none}
+
+/* 1 Jan 2027 07:10: Skip is only an option: small words without a ground in the lower right corner, both ways */
+#skp:not(#x){left:auto;right:28px;top:auto;bottom:20px;height:40px;padding:0 4px;gap:6px;border-radius:8px;background:none;color:#fff;mix-blend-mode:difference;font:500 15px/1 "Inter Tight",sans-serif;letter-spacing:-.006em;translate:0 6px}#skp.on:not(#x){opacity:.8;translate:0 0}#skp svg{width:16px;height:16px}@media(hover:hover){#skp.on:not(#x):hover{opacity:1}}#skp.on:not(#x):focus-visible{opacity:1;outline:2px solid #fff;outline-offset:0;box-shadow:none}
+/* arrows under the testimonials, the same as under Experience */
+.says:not(#x){margin-bottom:0}.says .ar2{position:relative;z-index:2;margin-top:-8px}
+
+/* 1 Jan 2027 07:20: the Muzli mark as a tall black ribbon, M at the top, "Nominee" at the foot */
+@media(min-width:821px){#mzb:not(#x){width:44px;height:146px;line-height:44px;padding:16px 0 15px;justify-content:space-between;gap:0;font-size:15px;letter-spacing:0;font-weight:600;transition:background .3s,color .3s,width .5s var(--e),height .5s var(--e)}#mzb:not(#x) .mk{width:27px}body.mzs #mzb:not(#x){width:22px;height:112px;line-height:22px;font-size:12.5px;padding:11px 0 10px;border-radius:0 8px 8px 0}body.mzs #mzb:not(#x) .mk{width:16px}}
+@media(min-width:821px){#mzb:not(#x) .tx{translate:1px 0}}
+
+/* 1 Jan 2027 07:27: Skip as a pill of clear glass, readable on every colour */
+#skp:not(#x){right:24px;bottom:24px;height:44px;padding:0 15px 0 20px;gap:7px;border-radius:99px;color:var(--ink);font-size:16px;mix-blend-mode:normal;background:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.46));-webkit-backdrop-filter:blur(14px) saturate(1.8) brightness(1.08);backdrop-filter:blur(14px) saturate(1.8) brightness(1.08);box-shadow:inset 0 1.5px 1px -.5px rgba(255,255,255,.95),inset 0 -1.5px 1.5px -.5px rgba(255,255,255,.6),inset 0 0 10px rgba(255,255,255,.28),0 6px 22px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.1)}#skp.on:not(#x){opacity:1}#skp.on:not(#x):focus-visible{outline:2px solid var(--ac);outline-offset:3px}@media(hover:hover){#skp.on:not(#x):hover{background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(255,255,255,.66))}}@media(prefers-reduced-transparency:reduce){#skp:not(#x){background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* 1 Jan 2027 07:34: the text under the first sentence on About is ONE column again, a good line long, on the sentence's left line */
+@media(min-width:821px){.abt.pg.pg .rs:not(#x):not(#y){columns:auto;max-width:min(100%,37em)}}
+
+/* 1 Jan 2027 07:39: the text beside the portrait on About: four words, each brings its own text in the same place. Phones read it all, as before */
+.ft4{display:none}
+@media(min-width:821px){.abt.pg.pg .f4:not(#x):not(#y){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:var(--g);max-width:none;columns:auto;align-items:start}.f4 .ft4{display:grid;justify-items:start}.f4 .ft4 button{display:block;padding:5px 0;border:0;background:none;font:inherit;font-size:28px;line-height:1.3;font-weight:500;letter-spacing:-.034em;color:var(--mut);opacity:.6;cursor:pointer;transition:color .3s,opacity .3s}.f4 .ft4 button:hover,.f4 .ft4 button[aria-pressed=true]{color:var(--fg);opacity:1}.f4 .ft4 button:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:6px}.f4 .fp4{display:grid;padding-top:9px}.abt.pg.pg .f4 .fp4 p:not(#x){grid-area:1/1;margin:0;color:var(--fg);opacity:0;visibility:hidden;translate:0 10px;transition:opacity .2s,visibility .2s,translate 0s .2s}.abt.pg.pg .f4 .fp4 p.on:not(#x){opacity:1;visibility:visible;translate:0 0;transition:opacity .45s .12s,translate .6s .12s var(--e),visibility 0s .12s}}
+@media(min-width:821px) and (prefers-reduced-motion:reduce){.abt.pg.pg .f4 .fp4 p:not(#x),.abt.pg.pg .f4 .fp4 p.on:not(#x){translate:none;transition:none}}
+
+/* 1 Jan 2027 07:40, About: Experience on one grid of lines. Name, what it is and what was done share their lines with the neighbour; no odd spaces between lines */
+.abt.pg.pg .f4:not(#x):not(#y){align-items:first baseline}
+@media(max-width:820px){.f4 .fp4{display:contents}}
+.xpl .wt.wt:not(#x){margin:0!important}
+@media(min-width:821px){.xpl.xpl ul:not(.tl):not(#x){row-gap:0;margin-bottom:-40px}.xpl ul:not(.tl)>li:not(#x){grid-row:span 3;padding-bottom:40px}.xpl ul:not(.tl)>.cl:not(#x){display:grid;grid-template-rows:subgrid}}
+/* Recognition: the words at the left, the nominated site itself at the right; head and foot of both on the same lines */
+.xpl.rec .cw{display:flex;flex-direction:column;justify-content:space-between;gap:32px}.xpl.rec .in:not(#x){position:static}.rec .rw p{margin:0 0 24px}.rec .rw .pill:not(#x){margin:0}.rec .shot{display:block;padding:clamp(16px,1.7vw,32px);border-radius:24px;background:var(--pl);overflow:hidden}.rec .shot img{display:block;width:100%;height:auto;border-radius:12px;transition:scale .8s var(--e)}@media(hover:hover){.rec .shot:hover img{scale:1.02}}@media(max-width:820px){.rec .shot{margin-top:28px;border-radius:16px}.rec .shot img{border-radius:8px}}
+/* the first line of the work stands on the line of the company's name */
+@media(min-width:821px){.xpl.xpl:not(.rec) .ct1:not(#x){padding-top:calc(var(--h3)*.952 - 19.7px)}}
+
+/* 1 Jan 2027 07:45, alignment on every page: words that stand side by side share their line */
+h1 *,h2 *,.ld *,.big3 *,.huge *{text-indent:0}
+@media(min-width:821px){.story article>.tg:not(#x),.story article>h2:not(#x){align-self:first baseline}.csi:not(#x),.guide .cred:not(#x){align-items:first baseline}.dyf:not(#x){align-items:center}}
+@media(min-width:821px){.txt article:not(#x){align-items:first baseline}.exp>.hd:not(#x),.tools>.hd:not(#x){align-items:last baseline}.exp>.hd>.hr:not(#x),.tools>.hd>.tabs2:not(#x){align-self:last baseline;margin-top:0}}
+@media(min-width:821px){.exp>.hd>.hr:not(#x),.tools>.hd>.tabs2:not(#x){align-self:flex-end;position:relative;top:calc(18.3px - var(--h1)*.237)}.tools>.hd>.tabs2:not(#x){top:calc(16.3px - var(--h1)*.237)}}
+/* 07:50: in a role the plain lines stand in pairs first, then the named clients in pairs; never one beside the other, so name, what it is and what was done start level, with a little air between them */
+.xpl .cl.cl .wt:not(#x):not(#y){margin:2px 0 8px!important}
+@media(min-width:821px){.xpl ul:has(.cl)>li:first-child:not(.cl):not(#x){grid-column:auto}.xpl ul:not(.tl)>li.cl.c1:not(#x){grid-column-start:1}}
+
+/* 1 Jan 2027 07:58: Recognition is one black plaque, like the ribbon at the edge: who, what, when, and the way to it (the picture of the site inside the site was not understood) */
+.plq{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(72px,9vw,160px);padding:clamp(24px,2.2vw,40px);border-radius:24px;background:var(--ink);color:#fff}.plq>div{display:flex;justify-content:space-between;gap:24px}.plq .mk{display:block;width:clamp(40px,3.4vw,60px);aspect-ratio:151/107;background:#fff;-webkit-mask:url(img/muzli-m.webp) left center/contain no-repeat;mask:url(img/muzli-m.webp) left center/contain no-repeat}.plq p:not(#x){margin:0;color:#fff}.plq .pt{align-items:center}.plq .pb{align-items:flex-end}.plq h3:not(#x){margin:0;font-size:var(--h3);line-height:1.14;letter-spacing:-.034em;font-weight:500;color:#fff}.plq .pb p:not(#x){margin-top:10px;color:#ffffffb3}.plq .pill:not(#x){margin:0;flex:none}
+@media(max-width:820px){.plq{gap:72px;border-radius:16px}.plq .pb{flex-direction:column;align-items:flex-start}}
+.ix .r1:not(#x):not(#y){margin-left:-.0298em}
+.xpl.rec>h2.sr:not(#x):not(#y){position:absolute;margin:0}

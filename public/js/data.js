@@ -33,12 +33,12 @@ export default {
  },
  "hero": {
   "place": "INDIA 25.2138° N, 75.8648° E",
-  "availability": "Available for remote roles worldwide",
+  "availability": "Available worldwide",
   "heroLines": [
-   "UI/UX Designer +",
-   "Product Designer."
+   "Product Designer,",
+   "UI/UX + Front-end."
   ],
-  "facts": [{ "value": "10+", "label": "years of experience" }, { "value": "{projects}", "label": "projects, from logos to full products" }, { "value": "WPBeginner, SeedProd, PowerPack, Max Addons and WordCamp Rajasthan", "label": "brands I have designed for", "wide": true }],
+  "facts": [{ "value": "10+", "label": "years of experience" }, { "value": "{projects}", "label": "projects" }],
   "heroLead": "I enjoy turning complex product ideas into digital experiences that feel simple and useful. I work across UI/UX, design systems, and front-end prototyping, collaborating with startups and product teams worldwide.",
   "workSectionCta": "View all projects",
   "aboutTeaser": {
@@ -72,10 +72,6 @@ export default {
   ],
   "menu": [],
   "footer": [
-   {
-    "name": "DesignIndex",
-    "href": "https://designindex-tools.vercel.app/"
-   },
    {
     "name": "Buy me a coffee",
     "href": "https://buymeacoffee.com/mohitpanchal"
@@ -154,7 +150,7 @@ export default {
   },
   {
    "id": "powerpack-logo",
-   "title": "PowerPack Elements",
+   "title": "PowerPack Logo",
    "category": "Logo Design · Visual Identity",
    "group": "brand-identity",
    "summary": "Brand mark and visual identity for PowerPack Elements.",
@@ -173,7 +169,7 @@ export default {
   },
   {
    "id": "max-addons-logo",
-   "title": "Max Addons",
+   "title": "Max Addons Logo",
    "category": "Logo Design · Brand Identity",
    "group": "brand-identity",
    "summary": "Visual identity and logo system for Max Addons for Bricks.",
@@ -183,12 +179,12 @@ export default {
   },
   {
    "id": "wpfomify-logo",
-   "title": "WPFomify",
+   "title": "WPfomify Logo",
    "category": "Logo Design · Visual Identity",
    "group": "brand-identity",
-   "summary": "Product logo and visual identity for WPFomify social proof plugin.",
+   "summary": "Product logo and visual identity for WPfomify social proof plugin.",
    "img": "wpfomify-logo.webp",
-   "alt": "WPFomify logo and visual identity"
+   "alt": "WPfomify logo and visual identity"
   },
   {
    "id": "smart-docs-logo",
@@ -201,7 +197,7 @@ export default {
   },
   {
    "id": "oxyextended-logo",
-   "title": "OxyExtended",
+   "title": "OxyExtended Logo",
    "category": "Logo Design · Visual Identity",
    "group": "brand-identity",
    "summary": "Logo and visual identity for OxyExtended product suite.",
@@ -219,7 +215,7 @@ export default {
   },
   {
    "id": "oxyextended-website",
-   "title": "OxyExtended",
+   "title": "OxyExtended Website",
    "category": "Product & Website Design",
    "group": "websites",
    "summary": "Marketing site and product UI design for OxyExtended.",
@@ -228,12 +224,12 @@ export default {
   },
   {
    "id": "wpfomify-website",
-   "title": "WPFomify",
+   "title": "WPfomify Website",
    "category": "Product & Website Design",
    "group": "websites",
-   "summary": "Conversion-focused product website for WPFomify.",
+   "summary": "Conversion-focused product website for WPfomify.",
    "img": "wpfomify-website.webp",
-   "alt": "WPFomify website design"
+   "alt": "WPfomify website design"
   },
   {
    "id": "home-space-template",
@@ -661,7 +657,7 @@ export default {
   "portraitAlt": "Portrait of Mohit Panchal",
   "statement": "I care about the space between how something looks and how it actually works.",
   "intro": [
-   "I'm Mohit Panchal, a product and UI/UX designer based in India, working with startups and SaaS teams worldwide. I focus on turning complex product problems into clear interfaces, practical templates, and useful digital experiences.",
+   "I'm Mohit Panchal, a product designer (UI/UX + front-end) based in India, working with startups and SaaS teams worldwide. I focus on turning complex product problems into clear interfaces, practical templates, and useful digital experiences.",
    "I design websites, product interfaces, theme templates, and visual assets for digital products. I work across interface design, responsive layouts, prototyping, and reusable UI patterns for startups and SaaS teams worldwide."
   ],
   "story": [
@@ -686,7 +682,7 @@ export default {
   {
    "id": "independent",
    "company": "Independent",
-   "role": "Independent UI/UX Designer",
+   "role": "Product Designer, UI/UX + Front-end",
    "period": "Nov 2023 – Present",
    "highlights": [
     {

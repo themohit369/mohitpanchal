@@ -1,7 +1,7 @@
 import * as aurora from './aurora.js';
 import { under } from './under.js';
 import { list, listPlay } from './list.js';
-import { talk, talkHtml, talkTabs } from './talk.js';
+import { days, daysHtml } from './days.js';
 import { setup as inspector } from './inspect.js';
 import { glass } from './glass.js';
 import { steady } from './steady.js';
@@ -56,15 +56,23 @@ D.roles.sort((a, b) => when(b) - when(a) || 0);
 /** Two round arrows, back and forward. */
 const arrows = (what) => `<div class="ar2">${[['Previous', 'M10 3L5 8l5 5'], ['Next', 'M6 3l5 5-5 5']].map(([t, p]) => `<button type="button" aria-label="${t} ${what}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${p}"/></svg></button>`).join('')}</div>`;
 /** About page: every job as plain text to read, the newest first (the cards are on the home page) */
-const jobs = () => D.roles.length ? `<section class="sec cv">${H('h2', 'Experience')}<ol>${D.roles.map((r) => `<li><div class="cw"><p class="yr">${esc(r.period)}${running(r) ? lamp(r) : ''}</p></div><div class="ct1"><h3>${esc(r.company)}</h3><p class="ro">${esc(r.role)}</p><ul>${r.highlights.map((h) => `<li>${jobText(h)}</li>`).join('')}</ul>${r.tools ? `<p class="s"><b>Tools</b> ${esc(r.tools)}</p>` : ''}</div></li>`).join('')}</ol></section>` : '';
+/* 1 Jan 2027 05:32, the user: the Muzli nomination is mentioned on the About page, under Experience */
+const MUZLI = 'https://me.muz.li/mohit/mohit-panchal-ui-ux-designer-product-designer-remote-worldwide-2', award = () => `<section class="sec cv xpl rec"><h2 class="sr">Recognition</h2><div class="plq"><div class="pt"><i class="mk" role="img" aria-label="Muzli"></i><p>Dec 2026</p></div><div class="pb"><div><h3>Nominated on Muzli</h3><p>For this portfolio website</p></div>${pill(MUZLI, 'View the nomination', 'white')}</div></div></section>`;
+/* Experience on About, 1 Jan 2027 06:35: company, role and years at the left, the work at the right; a named client stands on its own with what it is and what was done */
+const jobItem = (h) => { const s = h.lead && /^\((.+?)\):?\s*(?:and\s+)?(.*)$/.exec(h.text || ''), cap = (t) => t.charAt(0).toUpperCase() + t.slice(1); return s ? `<li class="cl"><p class="cn">${h.href ? ext(h.href, h.lead) : esc(h.lead)}</p><p class="wt">${esc(s[1])}</p><p>${esc(cap(s[2]))}</p></li>` : `<li>${jobText(h)}</li>`; };
+/* plain lines beside plain lines, then named clients beside named clients, 1 Jan 2027 07:50 */
+const inPairs = (l) => { const c = l.filter((x) => x.startsWith('<li class="cl"')); return [...l.filter((x) => !c.includes(x)), ...c.map((x, i) => i ? x : x.replace('class="cl"', 'class="cl c1"'))]; };
+const jobs = () => D.roles.length ? `<section class="sec cv xpl">${H('h2', 'Experience')}<ol>${D.roles.map((r) => `<li><div class="cw"><div class="in"><h3>${esc(r.company)}</h3><p class="ro">${esc(r.role)}</p><p class="yr">${esc(r.period)}${running(r) ? lamp(r) : ''}</p></div></div><div class="ct1"><ul>${inPairs(r.highlights.map(jobItem)).join('')}</ul>${r.tools ? `<ul class="tl" aria-label="Tools">${r.tools.replace(/\.$/, '').split(/,\s*/).map((t) => `<li>${esc(t.charAt(0).toUpperCase() + t.slice(1))}</li>`).join('')}</ul>` : ''}</div></li>`).join('')}</ol></section>` : '';
 const roles = () => `<section class="sec exp"><div class="hd">${H('h2', 'Experience')}<div class="hr">${pill(RESUME, 'Resume', 'dark bl')}</div></div><div class="fan">${D.roles.map((r, i) => `<a class="xc" href="#about" draggable="false" data-at=".cv h2" data-c="${i && i === D.roles.length - 1 && i % 3 === 0 ? 1 : i % 3}" aria-label="${esc(`${r.role}, ${r.company}, ${r.period}${running(r) ? ', current job' : ''}. Read more`)}"><span class="xi"><span class="yr">${esc(r.period)}${lamp(r)}</span><i class="dt"></i><b class="ro">${esc(r.role)}</b><b class="co">${esc(r.company)}</b><i class="dt"></i><span class="mo">Read more<i></i></span></span></a>`).join('')}</div>${arrows('job')}`;
 /** Proof in numbers: one row, "{projects}" counts itself. */
-const facts = (l) => (l?.length ? `<dl class="nums">${l.map((f) => `<div${f.wide ? ' class="wide"' : ''}><dt>${esc(f.label)}</dt><dd>${esc(f.value.replace('{projects}', D.projects.length))}</dd></div>`).join('')}</dl>` : '');
+const facts = (l) => (l?.length ? `<dl class="nums">${l.map((f) => `<div${f.wide ? ' class="wide"' : ''}><dt>${esc(f.label)}</dt><dd>${f.wide ? f.value.split(/,\s*|\s+and\s+/).map((x, i) => `${i ? '<i class="sr">, </i>' : ''}<span>${esc(x)}</span>`).join('') : esc(f.value.replace('{projects}', D.projects.length))}</dd></div>`).join('')}</dl>` : '');
 /** The end of a case study leads on to the next one. */
-const nextCase = (c) => { const n = D.cases[c.nextSlug]; return n ? `<section class="sec"><a class="nxc" href="#${n.slug}"><span><span class="lb">Next project</span><strong>${esc(n.title)}</strong></span>${pic(n.heroImage.img, n.heroImage.alt)}</a></section>` : ''; };
+/** The first numbers on Home, in the look of the Experience cards (1 Jan 2027, the user). */
+const cards2 = (l) => (l || []).slice(0, 2).map((f, i) => `<a class="nc" href="${i ? '#work' : '#about'}"${i ? '' : ' data-at=".cv h2"'} data-c="${i ? 0 : 2}"><span class="lb1">${esc(f.label)}</span><i class="dt"></i><b class="nr">${esc(f.value.replace('{projects}', D.projects.length))}</b><i class="dt"></i><span class="mo">${i ? 'View all' : 'Read more'}<i></i></span></a>`).join('');
+const nextCase = (c) => { const n = D.cases[c.nextSlug]; return n ? `<section class="sec"><a class="nxc" href="#${n.slug}"><span class="lb">Next project</span><span class="nxr"><strong>${esc(n.title)}</strong><span class="nxp" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 24h33M27 10.500L40.500 24 27 37.500" fill="none" stroke="currentColor" stroke-width="3.2"/></svg><img src="${L(D.projects.find((p) => p.case === n.slug)?.img || n.heroImage.img)}" alt="" loading="lazy" decoding="async"></span></span></a></section>` : ''; };
 /** The invitation above the footer, on every page. */
 const letters = (t) => t.split(' ').map((w) => `<span>${[...w].map((c) => `<i data-c="${esc(c)}">${esc(c)}</i>`).join('')}</span>`).join(' ');
-const together = () => { const t = D.site.together; return t ? `<section class="tog"><div class="yard"><div class="top2"><p>${esc(t.lead)}<span class="hint" aria-live="polite">${esc(t.hint)}</span></p></div><h2 aria-label="${esc(t.title)}"><b aria-hidden="true">${letters(t.title)}</b></h2><div class="two1">${talkHtml(t, esc, AR)}</div></div></section>` : ''; };
+const together = () => { const t = D.site.together; return t ? `<section class="tog"><div class="yard"><div class="hd">${H('h2', t.title)}</div>${daysHtml(t, esc)}</div></section>` : ''; };
 /** A wrong address: 4, a cube to solve and 4. */
 const lostHtml = () => lostPage(pill('#home', 'Back to home'), pill('#work', 'See my work'));
 
@@ -87,27 +95,33 @@ const extra = (x) => { const b = x.button && x.href ? pill(x.href, x.button, 'da
   return `<section class="sec own txt1">${head}<div>${text}${b}</div></section>`; };
 const parts = (page, list) => list.map(([k, html]) => (k && D.show[page]?.[k] === false ? '' : html) + (k ? D.extra.filter((x) => x.page === page && x.after === k).map(extra).join('') : '')).join('');
 
+const SOC = {
+  LinkedIn: '<path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM7.300 10.800v6M7.300 7.200v.010M11.500 16.800v-6M11.500 13.400a2.600 2.600 0 0 1 5.200 0v3.400"/>',
+  Dribbble: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8.560 2.750c4.370 6.030 6.020 9.420 8.030 17.720M19.130 5.090C15.220 9.140 10 10.440 2.250 10.500M21.750 12.840c-6.620-1.410-12.140 1-16.380 6.320"/>',
+  Instagram: '<path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17.200 6.800v.010"/>',
+  GitHub: '<path d="M15 22v-4a4.800 4.800 0 0 0-1-3.500c3 0 6-2 6-5.500.080-1.250-.270-2.480-1-3.500.280-1.150.280-2.350 0-3.500 0 0-1 0-3 1.500-2.640-.500-5.360-.500-8 0C6 2 5 2 5 2c-.300 1.150-.300 2.350 0 3.500A5.403 5.403 0 0 0 4 9c0 3.500 3 5.500 6 5.500-.390.490-.680 1.050-.850 1.650-.170.600-.220 1.230-.150 1.850v4M9 18c-4.510 2-5-2-7-2"/>',
+};
 const PAGES = {
   home: () => parts('home', [['hero', `
-  <section class="hero">
-    <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><h1 class="sr">${esc(D.site.name)}</h1><a class="win" href="#work" aria-label="${esc(D.hero.workSectionCta)}"></a></div>${D.look.reel && D.site.showreel ? REEL : ''}
-    <div class="ttl"><p class="av"><i></i>${esc(D.hero.availability)}</p><p class="big2">${D.hero.heroLines.map(esc).join(' <br>')}</p></div><div class="con"><p>Connect with me</p>${D.links.social.map((l) => ext(l.href, l.name, 'sl')).join('')}</div><p class="pl">${esc(D.hero.place)}</p>
-  </section>
-  `], ['', '<div class="ribbon">'], ['lead', `<section class="sec lead"><div>${H('p', D.hero.heroLead, 'big3')}${D.show.home.numbers === false ? '' : facts(D.hero.facts)}</div></section>`], ['reel', `
-  <section class="reel"><div class="pin"><canvas aria-hidden="true"></canvas><a class="rc" href="#work" aria-label="${esc(D.hero.workSectionCta)}"><h2 class="r1">${esc(D.site.workHeading)}</h2><span class="r2">${D.projects.length} projects</span><span class="rb0"><span>View all <br>projects</span></span></a></div></section>
+  <section class="hero"><div class="hp">
+    <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><h1 class="sr">${esc(D.site.name)}</h1></div><div class="sh">${D.site.showreel ? REEL : ''}</div>
+    <div class="ttl"><div class="tp"><p class="av"><i></i>${esc(D.hero.availability)}</p><a class="mzp" href="${MUZLI}" target="_blank" rel="noopener"><i aria-hidden="true"></i>Muzli Nominated</a></div><p class="big2">${D.hero.heroLines.map(esc).join(' <br>')}</p><div class="lt">${pill('mailto:' + D.links.email, "Let's talk", 'dark')}${pill(RESUME, 'Resume', 'white')}</div></div><div class="con">${D.links.social.map((l) => SOC[l.name] ? `<a class="ic1" href="${esc(l.href)}" target="_blank" rel="noopener" aria-label="${esc(l.name)}" title="${esc(l.name)}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SOC[l.name]}</svg></a>` : ext(l.href, l.name, 'sl')).join('')}</div>
+  </div></section>
+  `], ['', '<div class="ribbon">'], ['lead', `<section class="sec lead in2"><div>${((s) => H('p', s[0], 'big3') + (s[1] ? `<p class="rs2">${esc(s.slice(1).join(' '))}</p>` : '') + `<div class="inr">${D.show.home.numbers === false ? '' : cards2(D.hero.facts)}${D.site.showreel ? '<div class="vs" aria-hidden="true"></div>' : ''}</div>`)(D.hero.heroLead.split(/(?<=\.)\s+/))}</div></section>`], ['reel', `
+  <section class="reel ix"><a class="rc" href="#work" aria-label="${esc(D.hero.workSectionCta)}"><h2 class="r1">${esc(D.site.workHeading)}</h2><span class="r2">${D.projects.length} projects</span></a><div class="dk" aria-hidden="true"><a class="rp" href="#work" tabindex="-1"><img alt="" decoding="async"></a></div></section>
 `], ['work', `<section class="sec work"><div class="tiles all">${evenWork().map(tile).join('')}</div><div class="mid">${pill('#work', D.hero.workSectionCta, 'dark')}</div></section>`], ['', '</div>'], ['fly', `
   <section class="fly${D.look.fly === 'shapes' ? '' : ' path'}"><div class="pin"><canvas></canvas>${phone.matches && D.look.fly !== 'shapes' ? `<video class="imm" muted loop playsinline preload="none" poster="/img/immersive.webp" data-src="/video/immersive.mp4" width="1280" height="720" aria-hidden="true"></video>` : ''}<h2 aria-label="${esc(D.hero.aboutTeaser.heading)}">${flyLines(D.hero.aboutTeaser.heading).map((t) => `<span aria-hidden="true">${t.split(' ').map((w) => `<b>${esc(w)}</b>`).join(' ')}</span>`).join('')}</h2></div></section>
-`], ['about', `<section class="sec abt"><div class="ph">${pic(D.about.portrait, D.about.portraitAlt, 'sq')}</div><div><p class="mid2">${esc(D.hero.aboutTeaser.body)}</p>${pill('#about', D.hero.aboutTeaser.cta, 'dark')}</div></section>
+`], ['about', `<section class="sec abt hm"><div class="ph">${pic(D.about.portrait, D.about.portraitAlt, 'sq')}</div><div class="wd"><h2 class="sr">About me</h2>${((s) => `<p class="ld">${esc(s[0])}</p><div class="rs">${s.slice(1).map((x) => `<p>${esc(x)}</p>`).join('')}</div>`)(D.hero.aboutTeaser.body.split(/(?<=\.)\s+/))}${pill('#about', D.hero.aboutTeaser.cta, 'dark')}</div></section>
 `], ['roles', roles() + '</section>'], ['tools', `<section class="sec tools"><div class="hd">${H('h2', D.site.toolsHeading)}<div class="tabs2" role="group" aria-label="${esc(D.site.toolsHeading)}">${['All', ...D.tools.map((t) => t.name)].map((n, i) => `<button type="button" aria-pressed="${!i}" data-g="${i - 1}">${esc(n)}</button>`).join('')}</div></div>
     <div class="pile" id="pile" style="--n:${D.tools.reduce((n, g) => n + g.tools.length, 0)}"><canvas aria-hidden="true"></canvas><ul>${D.tools.flatMap((g, i) => g.tools.map((t) => `<li data-g="${i}">${esc(t)}</li>`)).join('')}</ul></div></section>
-`], ['quotes', `${D.quotes.length ? `<section class="says"><div class="sec">${H('h2', D.site.quotesHeading)}</div><div class="row" tabindex="0" aria-label="${esc(D.site.quotesHeading)}">${D.quotes.map((q, i) => `<figure data-q="${i}" data-c="${i && i === D.quotes.length - 1 && i % 3 === 0 ? 1 : i % 3}"><b class="pk">${esc(q.name)}</b><i class="dt"></i><blockquote>${esc(q.quote)}</blockquote><figcaption>${face(q)}</figcaption></figure>`).join('')}</div></section>` : ''}`]]),
+`], ['quotes', `${D.quotes.length ? `<section class="says"><div class="sec">${H('h2', D.site.quotesHeading)}</div><div class="row" tabindex="0" aria-label="${esc(D.site.quotesHeading)}">${D.quotes.map((q, i) => `<figure data-q="${i}" data-c="${i && i === D.quotes.length - 1 && i % 3 === 0 ? 1 : i % 3}"><b class="pk">${esc(q.name)}</b><i class="dt"></i><blockquote>${esc(q.quote)}</blockquote><figcaption>${face(q)}</figcaption></figure>`).join('')}</div>${arrows('testimonial')}</section>` : ''}`]]),
 
   404: lostHtml,
   work: () => parts('work', [['top', `<section class="sec top1">${H('h1', 'Work', 'huge')}<p class="big3 i">${esc(D.site.workIntro)}</p></section>`], ['work', `
     <section class="sec work"><div class="tabs2 stick" role="group" aria-label="Filter">${[['', 'All'], ...D.groups.map((g) => [g.id, g.title])].map(([id, t], i) => `<button type="button" aria-pressed="${!i}" data-f="${id}">${esc(t)}<sup>${id ? D.projects.filter((p) => p.group === id).length : D.projects.length}</sup></button>`).join('')}</div><div class="tiles all">${D.projects.map(tile).join('')}</div></section>`]]),
 
   about: () => { const a = D.about; return parts('about', [['top', `<section class="sec top1">${H('h1', a.headline, 'huge')}</section>`], ['story', `
-    <section class="sec abt"><div class="ph">${pic(a.portrait, a.portraitAlt, 'sq')}</div><div>${a.intro.map((t) => `<p class="mid2">${esc(t)}</p>`).join('')}${a.story.map((t) => `<p>${esc(t)}</p>`).join('')}<div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'dark')}${pill(RESUME, 'Resume')}</div></div></section>`], ['say', `<section class="sec say">${H('p', a.statement, 'huge')}</section>`], ['jobs', jobs()], ['services', list(H('h2', 'What I can do for you'), D.services, esc)], ['book', book()], ['faq', faq()]]); },
+    <section class="sec abt hm pg"><div class="ph">${pic(a.portrait, a.portraitAlt, 'sq')}</div><div class="wd">${((s) => `<p class="ld">${esc(s[0])}</p>${((t) => `<div class="rs f4"><div class="ft4" role="group" aria-label="About me, in four parts">${t.map((_, i) => `<button type="button" aria-pressed="${!i}" aria-controls="f4-${i}">${['Focus', 'Craft', 'Experience', 'Curiosity'][i] || ''}</button>`).join('')}</div><div class="fp4">${t.map((x, i) => `<p id="f4-${i}"${i ? '' : ' class="on"'}>${esc(x)}</p>`).join('')}</div></div>`)([s.slice(1).join(' '), ...a.intro.slice(1), ...a.story].filter(Boolean))}`)(a.intro[0].split(/(?<=\.)\s+/)) /* the same sizes and places as the About section of Home, 1 Jan 2027 06:18 */}<div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'dark')}${pill(RESUME, 'Resume')}</div></div></section>`], ['say', `<section class="sec say">${H('p', a.statement, 'huge')}</section>`], ['jobs', jobs()], ['award', award()], ['services', list(H('h2', 'What I can do for you'), D.services, esc)], ['book', book()], ['faq', faq()]]); },
 
   laws: () => '<div class="guide sec" data-guide="laws"></div>', atomic: () => '<div class="guide sec" data-guide="atomic"></div>',
   legal: () => text('Legal notice', D.legal), privacy: () => text('Privacy policy', D.privacy),
@@ -128,9 +142,10 @@ const ART = {
   privacy: LINE('<path d="M110 90h180M110 125h180M110 160h180M110 195h110"/>'),
 };
 const cover = (r) => { const p = D.projects.find((x) => x.case === r), n = r === 'home' ? D.site.heroImage : r === 'about' ? D.about.portrait : r === 'work' ? byId[D.homeWork[0]].img : p?.img; return n ? `<img src="${L(n)}" alt="" loading="lazy" decoding="async">` : ART[r] || ART.privacy; };
+const VERB = { LinkedIn: 'Connect', Dribbble: 'See shots', Instagram: 'Follow', GitHub: 'See code' };
 const foot = (next, label) => `<footer id="foot"><div class="ft"><i class="glow" aria-hidden="true"></i><div class="hey"><h2 class="sr">${esc(D.site.footerHeading)}</h2><canvas aria-hidden="true"></canvas></div>
-  <div class="fc"><div><button class="mail" type="button" style="--len:${D.links.email.length}" aria-label="Copy email address ${D.links.email}">${D.links.email}<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.500 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><em aria-live="polite">Copy</em></span></button><div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'white')}${D.links.contra ? pill(D.links.contra, 'Contra', 'ctr').replace('<span', '<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M8.53257 4.1249C7.3761 5.8885 5.86224 7.39707 4.09025 8.54825C2.83892 9.4038 1.46713 10.0996 0.00488281 10.6031V11.0068H11.0004V0.0055542H10.6134C10.1069 1.47971 9.40224 2.86386 8.53213 4.1249H8.53257ZM12.9974 0.0055542V11.054H23.9942V10.6503C22.5324 10.1468 21.1615 9.45101 19.9089 8.59546C18.1386 7.44428 16.6234 5.93571 15.467 4.17211C14.5876 2.89783 13.8772 1.4978 13.3694 0.0055542H12.9974ZM23.9942 12.946H12.9974V23.9945H13.3694C13.8772 22.5027 14.5872 21.1022 15.467 19.8279C16.6234 18.0643 18.1391 16.5557 19.9089 15.4046C21.1615 14.5486 22.5324 13.8532 23.9942 13.3497V12.946ZM11.0008 23.9945V12.9932H0.00532404V13.3969C1.46713 13.9004 2.83936 14.5962 4.09069 15.4518C5.86224 16.6029 7.3761 18.112 8.53301 19.8751C9.40312 21.1362 10.1073 22.5199 10.6143 23.994H11.0013L11.0008 23.9945Z"/></svg><span') : ''}${coffee ? `<a class="pill white cof" href="${esc(coffee.href)}" target="_blank" rel="noopener" aria-label="${esc(coffee.name)}" title="${esc(coffee.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h13v5.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="currentColor"/><path d="M17 11.6h1.4a2.7 2.7 0 0 1 0 5.4H16.6M8.2 6.8c-1-1.2 1-2 0-3.4M12.8 6.8c-1-1.2 1-2 0-3.4"/></svg></a>` : ''}</div></div>
-  <ul class="so">${D.links.social.map((l) => `<li>${ext(l.href, l.name, '')}</li>`).join('')}</ul><ul class="lg"><li><a href="#legal">Legal notice</a></li><li><a href="#privacy">Privacy policy</a></li></ul></div><p class="dsk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Best viewed on desktop for the full experience.</p></div></footer>`;
+  <div class="fc"><div><button class="mail" type="button" style="--len:${D.links.email.length}" aria-label="Copy email address ${D.links.email}">${D.links.email}<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.500 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><em aria-live="polite">Copy</em></span></button><div class="cta">${pill('mailto:' + D.links.email, "Let's talk", 'white')}${D.links.contra ? pill(D.links.contra, 'Contra', 'ctr').replace('<span', '<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M8.53257 4.1249C7.3761 5.8885 5.86224 7.39707 4.09025 8.54825C2.83892 9.4038 1.46713 10.0996 0.00488281 10.6031V11.0068H11.0004V0.0055542H10.6134C10.1069 1.47971 9.40224 2.86386 8.53213 4.1249H8.53257ZM12.9974 0.0055542V11.054H23.9942V10.6503C22.5324 10.1468 21.1615 9.45101 19.9089 8.59546C18.1386 7.44428 16.6234 5.93571 15.467 4.17211C14.5876 2.89783 13.8772 1.4978 13.3694 0.0055542H12.9974ZM23.9942 12.946H12.9974V23.9945H13.3694C13.8772 22.5027 14.5872 21.1022 15.467 19.8279C16.6234 18.0643 18.1391 16.5557 19.9089 15.4046C21.1615 14.5486 22.5324 13.8532 23.9942 13.3497V12.946ZM11.0008 23.9945V12.9932H0.00532404V13.3969C1.46713 13.9004 2.83936 14.5962 4.09069 15.4518C5.86224 16.6029 7.3761 18.112 8.53301 19.8751C9.40312 21.1362 10.1073 22.5199 10.6143 23.994H11.0013L11.0008 23.9945Z"/></svg><span') : ''}${coffee ? `<a class="pill white cof" href="${esc(coffee.href)}" target="_blank" rel="noopener" aria-label="${esc(coffee.name)}" title="${esc(coffee.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h13v5.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="currentColor"/><path d="M17 11.6h1.4a2.7 2.7 0 0 1 0 5.4H16.6M8.2 6.8c-1-1.2 1-2 0-3.4M12.8 6.8c-1-1.2 1-2 0-3.4"/></svg><span data-t="${esc(coffee.name)}">${esc(coffee.name)}</span></a>` : ''}</div></div>
+  <ul class="so">${D.links.social.map((l) => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener"><b>${esc(l.name)}</b><i class="dt"></i><span class="mo">${VERB[l.name] || 'Open'}<i></i></span></a></li>`).join('')}</ul><ul class="lg"><li><a href="#legal">Legal notice</a></li><li><a href="#privacy">Privacy policy</a></li></ul></div><p class="dsk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Best viewed on desktop for the full experience.</p></div></footer>`;
 
 /* ---------- scroll ---------- */
 let room = null, byWheel = false, cur = 0, goal = 0, vel = 0, maxY = 0, gliding = false, layer, stops = [], here = '', busy = false;
@@ -138,13 +153,20 @@ let room = null, byWheel = false, cur = 0, goal = 0, vel = 0, maxY = 0, gliding 
 let col = 0; const span = (n) => col * n + 24 * (n - 1);
 const grid = () => {
   const W = document.documentElement.clientWidth, big = W > 820, u = big ? Math.floor((W - 32) / 29 / 8) * 8 : 24, r = document.documentElement.style, c = big ? Math.floor((W - 48 - 11 * 24) / 12) : 0, wide = big ? c * 12 + 11 * 24 : Math.floor((W - 24) / u) * u;
-  r.setProperty('--u', u + 'px'); r.setProperty('--pad', Math.floor((W - wide) / 2) + 'px'); if (big) r.setProperty('--c', c + 'px'); col = c; return u;
+  r.setProperty('--u', u + 'px'); r.setProperty('--pad', Math.floor((W - wide) / 2) + 'px'); if (big) r.setProperty('--c', c + 'px'); r.setProperty('--hpad', Math.floor((W - wide) / 2) + 'px'); col = c; return u;
 };
 const ink = document.createElement('canvas').getContext('2d');
+/* the free space left of each letter in Inter Tight 500, in em, read from the font itself: browsers report it differently (Chrome on a Mac is exact, others round) */
+const LSB = {"A":0.0039,"B":0.0586,"C":0.0352,"D":0.0586,"E":0.0586,"F":0.0586,"G":0.0352,"H":0.0586,"I":0.0586,"J":0.0142,"K":0.0586,"L":0.0586,"M":0.0586,"N":0.0586,"O":0.0352,"P":0.0586,"Q":0.0352,"R":0.0586,"S":0.0298,"T":0.0225,"U":0.0586,"V":0.0039,"W":0.002,"X":0.0068,"Y":0.0024,"Z":0.0366,"a":0.0244,"b":0.0508,"c":0.0254,"d":0.0254,"e":0.0254,"f":0.0024,"g":0.0254,"h":0.0508,"i":0.0371,"j":-0.0381,"k":0.0508,"l":0.0508,"m":0.0508,"n":0.0508,"o":0.0254,"p":0.0508,"q":0.0254,"r":0.0508,"s":0.0264,"t":0.0068,"u":0.0508,"v":0.0073,"w":0.0083,"x":0.0156,"y":0.0073,"z":0.0391,"0":0.0352,"1":0.0254,"2":0.0483,"3":0.0459,"4":0.0342,"5":0.0508,"6":0.0352,"7":0.0234,"8":0.0352,"9":0.0352,"&":0.0254};
 const snap = () => {
   const u = grid();
   $$('.hero,.reel,.fly').forEach((e) => { e.style.height = ''; e.style.height = Math.round(e.offsetHeight / u) * u + 'px'; });
-  $$('.top1 .huge,.guide .big,.say .huge,h2[data-w],.big3[data-w],body.phone .fly h2,.tm-page h2').forEach((e) => { const c = getComputedStyle(e); ink.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; e.style.marginLeft = ink.measureText(e.textContent.trim()[0]).actualBoundingBoxLeft + 'px'; });
+  $$('.hero .big2,.top1 .huge,.guide .big,.say .huge,h2[data-w],.big3[data-w],body.phone .fly h2,.tm-page h2,.cv h3,.abt .ld,.ft .mail').forEach((e) => { /* 1 Jan 2027 07:45: measured at 1000px (at the real size the browser rounds to whole pixels), and every line of a long title for itself: the first by its indent, the next ones by the margin */
+    const c = getComputedStyle(e), fs = parseFloat(c.fontSize); ink.font = `${c.fontWeight} 1000px ${c.fontFamily}`; const own = /^"?Inter Tight/.test(c.fontFamily), off = (ch) => own && ch in LSB ? -LSB[ch] * fs : ink.measureText(ch).actualBoundingBoxLeft * fs / 1000;
+    e.style.textIndent = ''; const ws = $$('.w', e); ws.forEach((x) => { x.style.marginLeft = ''; }); const w = document.createTreeWalker(e, 4), q = document.createRange(); let n, f = null, y = 0, s = null;
+    while (!s && (n = w.nextNode())) { if (n.parentElement.closest('.sr')) continue; for (let i = 0; i < n.data.length; i++) { if (/\s/.test(n.data[i])) continue; q.setStart(n, i); q.setEnd(n, i + 1); const r = q.getBoundingClientRect(); if (!r.width) continue; if (!f) { f = n.data[i]; y = r.top + r.height * .6; } else if (r.top > y) { s = n.data[i]; break; } } }
+    if (!f) return; if (ws.length) { e.style.setProperty('margin-left', off(f).toFixed(2) + 'px', 'important'); let last = ws[0].getBoundingClientRect().top; ws.forEach((x) => { const t = x.getBoundingClientRect().top; if (t > last + fs * .5) { last = t; x.style.marginLeft = ((parseFloat(getComputedStyle(x).marginLeft) || 0) + off(x.textContent.trim()[0]) - off(f)).toFixed(2) + 'px'; } }); return; }
+    const m = off(s || f); e.style.setProperty('margin-left', m.toFixed(2) + 'px', 'important'); if (s) e.style.textIndent = (off(f) - m).toFixed(2) + 'px'; });
 };
 /** Phones: big lines fill the width. The type grows until one more pixel would need another line. */
 let fitW = 0; const fit = () => {
@@ -165,20 +187,41 @@ const trim = (list = $$('.row figure')) => list.forEach((f) => {
   if (long && !more) { more = document.createElement('button'); more.type = 'button'; more.className = 'more'; more.textContent = 'Read more'; if (f.ariaHidden === 'true') more.tabIndex = -1; q.after(more); } else if (!long) more?.remove();
 });
 let trimW = 0;
-const measure = () => { grid(); if (trimW !== innerWidth) { trimW = innerWidth; trim(); } fit(); snap(); maxY = document.documentElement.scrollHeight - innerHeight; layer?.measure(); marks.forEach((m) => { m.lay?.(); const r = m.el.getBoundingClientRect(); m.top = r.top + scrollY; m.h = r.height; }); };
+const measure = () => { grid(); if (trimW !== innerWidth) { trimW = innerWidth; trim(); } fit(); snap(); maxY = document.documentElement.scrollHeight - innerHeight; layer?.measure(); marks.forEach((m) => { m.lay?.(); const r = m.el.getBoundingClientRect(); m.top = r.top + scrollY; m.h = r.height; }); driftLay(); };
+/** Parallax: what comes up from the lower edge is a little further away and catches up on its way; from the middle of the window on everything stands exactly on its lines. Cards side by side come one after another. */
+let drifts = [];
+const driftSet = () => { drifts = calm || innerWidth < 821 ? [] : [['.exp .fan'], ['.says .row'], ['.tog .dys'], ['.tog .dyf', 1], ['.cv ol>li'], ['.sl ul>li', 'x'], ['.story article'], ['.faq details'], ['.nxc']].flatMap(([q, k = 0]) => $$(q).map((el) => ({ el, a: 84 + 34 * (k === 'x' ? [...el.parentElement.children].indexOf(el) % 4 : k), v: 0 }))); };
+const driftLay = () => { const y = scrollY; for (const d of drifts) d.top = d.el.getBoundingClientRect().top + y - d.v; };
+const drift = (y) => { const H = innerHeight; for (const d of drifts) { const k = clamp((d.top - y - H * .58) / (H * .42)), v = Math.round(d.a * k * k * 10) / 10; if (v !== d.v) { d.v = v; d.el.style.translate = v ? `0 ${v}px` : ''; } } };
 let mt; const soon = () => { clearTimeout(mt); mt = setTimeout(measure, 60); };
 /* The picture before "Selected work" is bent while it opens. Nobody may come to rest in between:
    the wheel is never held back; only when a scroll runs out inside this stretch it glides on by itself. */
 const LOW = 88; /* phones: the menu bar at the bottom covers this much */
-let rush = 0, halt = 0, dir = 1, still = 0, held = false, wheel = 0, pace = 0, restTo = 0, restEnd = 0 /* until then the page rests at the open book */;
+let rush = 0, halt = 0, dir = 1, still = 0, held = false, wheel = 0, pace = 0, restTo = 0, restUp = 0, restEnd = 0 /* until then the page rests at the open book */;
+/* 31 Dec 23:26, the user: ONE scroll opens the film in the hero to its full size, one back closes it */
+const filmAt = () => { const h = $('.hero .sh') && $('.hero'); if (!h || calm || innerWidth < 821) return null; return [h.offsetTop, h.offsetTop + (h.offsetHeight - innerHeight) * .77]; };
+/* 1 Jan 2027 02:34, the user: the next scroll lays the film down in the introduction, beside the two numbers; from its full size to there */
+let dk = null, dkAt = -1e9, dkKey = '';
+const dockAt = () => {
+  const h = $('.hero .sh') && $('.hero'), s = $('.vs'); if (!h || !s || innerWidth < 821) return null; const k = innerWidth + 'x' + innerHeight, now = performance.now(); if (dk && k === dkKey && now - dkAt < 400) return dk;
+  const r = s.closest('.in2>div').getBoundingClientRect(), H = innerHeight; dkKey = k; dkAt = now; return dk = [h.offsetTop + (h.offsetHeight - H) * .77, Math.round(r.top + scrollY - Math.max(Math.min(72, H - r.height - 24), (H - r.height) / 2))];
+};
 const bend = () => {
+  const f = filmAt(); if (f && scrollY <= f[1] + 2) return f; /* 1 Jan 2027 04:48, the user: the scroll stuck between the film and the two numbers. That way is free now: the film follows the scroll, nothing takes it over or holds it (before: a leap to dockAt() with a rest) */
   const m = marks.find((x) => x.el.matches('.reel')); if (!m || calm) return null; const H = innerHeight;
-  if (innerWidth > 820) { const t = m.top + parseFloat(getComputedStyle(m.el).paddingTop); return [t, t + H * .6]; }
+  if (innerWidth > 820) return null;
   const r = $('.rc', m.el).getBoundingClientRect(), t = r.top + scrollY; return [t + r.height + LOW - H, t + (r.height - H) / 2];
 };
+
 const rushTo = (z, end = 0) => { rush = dir; halt = end; const y = Math.round(dir > 0 ? z[1] : z[0]); if (touch) scrollTo({ top: y, behavior: 'smooth' }); else { cur = scrollY; goal = clamp(y, 0, maxY); gliding = true; } };
+/* 1 Jan 2027 07:07, the user: ONE scroll takes the film from its full size down to its place beside the two numbers, in one smooth move; one scroll back takes it up again. Nothing is held afterwards: only the run-out of the same turn is not counted (at most half a second), a new turn is free at once */
+let lay = null, gest = 0, gestAt = 0, gestV = 0, layG = -1, layEnd = 0, openG = -1, openAt = 0;
+const turn = (d) => { const now = performance.now(), v = Math.abs(d); if (now - wheel > 140 || (now - gestAt > 250 && v > gestV * 1.4 + 10)) { gest++; gestAt = now; gestV = v; } else gestV += (v - gestV) * .35; };
+const layTo = (y1, slow = 1) => { const y0 = scrollY, d = Math.abs(y1 - y0); rush = halt = 0; restTo = restUp = 0; pace = 0; cur = y0; goal = y1; gliding = true; layG = gest; lay = { a: y0, b: y1, t: 0, d: (.6 + .65 * Math.min(1, d / innerHeight)) * slow, add: 0 }; };
+/* the prints above the rows of work: one scroll brings them into the window, the next one deals them out (GL.PageLayer.run) */
+let pileG = -1, pileAt = 0; const pileAtY = () => (calm || touch || innerWidth < 821 || here !== 'home' ? null : layer?.run?.() || null);
 const inside = (z, y) => z && y > z[0] + 2 && y < z[1] - 2;
-['pointerdown', 'touchstart'].forEach((k) => addEventListener(k, () => { held = true; rush = 0; }, { passive: true, capture: true }));
+['pointerdown', 'touchstart'].forEach((k) => addEventListener(k, () => { held = true; rush = 0; if (lay) { lay = null; gliding = false; } }, { passive: true, capture: true }));
 ['pointerup', 'touchend', 'touchcancel'].forEach((k) => addEventListener(k, (e) => { held = !!e.touches?.length; still = 0; }, { passive: true, capture: true }));
 /* a mouse click leaves no focus ring on the menu; the keyboard still shows it */
 addEventListener('click', (e) => { if (e.detail && e.target.closest?.('#logo,#snd,#ins,#links a')) document.activeElement?.blur(); });
@@ -202,19 +245,29 @@ addEventListener('wheel', (e) => {
   /* inside the tunnel section the wheel counts half and no single turn carries far: one goes through it slowly, down as well as up, and at its ends the page scrolls as ever */
   { const r = document.querySelector('.fly.path')?.getBoundingClientRect(); if (r && r.top < innerHeight * .4 && r.bottom > innerHeight * .6) d = Math.max(-110, Math.min(110, d * .5)); }
   e.preventDefault(); if (body.classList.contains('lock')) return;
-  if (d > 0 && performance.now() < restTo) return; if (d < 0) restTo = 0;
-  if (!d) return; wheel = performance.now(); byWheel = true; way = Math.sign(d);
-  if (rush && gliding && Math.sign(d) === rush) { goal = halt ? Math.min(goal + d * .6, halt) : clamp(goal + d * .6, 0, maxY); return; } /* already on its way: the wheel only adds to it */
+  if (d > 0 && performance.now() < restTo) { turn(d); wheel = performance.now(); return; } if (d < 0) restTo = 0;
+  if (!d) return; turn(d); wheel = performance.now(); byWheel = true; way = Math.sign(d);
+  if (lay && gliding && goal === lay.b && Math.sign(d) === Math.sign(lay.b - lay.a)) { if (gest !== layG && lay.t > .5) lay.add += d * .6; return; }
+  if (gest === layG && !lay && wheel - layEnd < 500) return;
+  if (d < 0 && performance.now() < restUp) return; if (d > 0) restUp = 0;
+  { const y = scrollY, one = filmAt(), z = [one].find((q) => q && (d > 0 ? y < q[1] - 14 && y >= q[0] - 14 : y > q[0] + 14 && y <= q[1] + 14)); if (z && !(rush && gliding && Math.sign(d) === rush)) { dir = Math.sign(d); rushTo(z, d > 0 ? Math.round(z[1]) : 0); openG = gest; openAt = wheel; if (d > 0) restTo = performance.now() + 900; /* the run-out of a trackpad does not carry past it */ return; } }
+  if (rush && halt && gliding && Math.abs(halt - cur) < 40) { rush = halt = 0; goal = cur; } /* as good as there: the next turn of the wheel is free at once */
+  { const y = scrollY, z = rush && gliding ? null : dockAt(); if (z && z[1] > z[0] + 60 && (d > 0 ? y >= z[0] - 14 && y < z[1] - 14 : y > z[0] + 14 && y <= z[1] + 14)) { if (d > 0 && gest === openG && wheel - openAt < 1800) return; /* the turn that opened the film does not lay it down, too */ dir = Math.sign(d); layTo(d > 0 ? z[1] : Math.round(z[0])); return; } }
+  if (rush && gliding && Math.sign(d) === rush) { goal = halt ? (d > 0 ? Math.min(goal + d * .6, halt) : Math.max(goal + d * .6, halt)) : clamp(goal + d * .6, 0, maxY); return; } /* already on its way: the wheel only adds to it */
+  { const y = scrollY, z = pileAtY(); if (z) {
+    if (d > 0 && y < z[0] - 14 && (gliding ? goal : y) + d >= z[0]) { rush = halt = 0; if (!gliding) cur = y; goal = z[0]; gliding = true; pileG = gest; pileAt = wheel; return; } /* it comes to rest where all four are seen */
+    if (d > 0 ? y >= z[0] - 14 && y < z[1] - 14 : y > z[0] + 14 && y <= z[1] + 14) { if (d > 0 && gest === pileG && wheel - pileAt < 1100) return; dir = Math.sign(d); layTo(d > 0 ? Math.min(z[1], maxY) : z[0], 1.3); return; }
+  } }
   rush = halt = 0; if (!gliding) cur = goal = scrollY; goal = gate(clamp(goal + d, 0, maxY), d); gliding = true;
 }, { passive: false });
 const clear = () => {}; /* 28 Dec 03:58, user: nothing is cleared away round the corner name any more (it looked like a box behind it); the name inverts over whatever lies under it. Before: under($('.brand'), root) */
 let look = 0; function menuTone(now) {
-  if (now - look < 90) return; look = now; const low = innerHeight - 44; body.classList.toggle('menu-dark', ['.ft', '.pile'].some((q) => { const r = $(q)?.getBoundingClientRect(); return !!r && r.top < low && r.bottom > low; }));
-  { const r = $('.brand').firstElementChild.getBoundingClientRect(); body.classList.toggle('under1', wordsAt(r.left, r.top - 14, r.left + 150, r.top + 58) || (innerWidth < 700 && ['.hero .stage .win', 'video.imm', '.reel .rc'].some((q) => { const p = $(q)?.getBoundingClientRect(); return !!p && p.top < r.top + 48 && p.bottom > r.top; }))); } /* words pass under the corner name: it goes, and comes back on free ground (30 Dec, the user) */
+  if (now - look < 90) return; look = now; const low = innerWidth > 820 ? 44 : innerHeight - 44; { const mb = $('#mzb')?.getBoundingClientRect(); if (mb) body.classList.toggle('mzs', !(($('.hero')?.getBoundingClientRect().bottom ?? 0) > mb.bottom)), body.classList.toggle('mzi', ['.ft', '.pile', '.hero .sh'].some((q) => { const r = $(q)?.getBoundingClientRect(); return !!r && r.top < mb.bottom - 24 && r.bottom > mb.top + 24 && r.left < mb.right - 12; })); } body.classList.toggle('onft', ($('.ft')?.getBoundingClientRect().top ?? 1e6) < 20); body.classList.toggle('menu-dark', ['.ft', '.pile'].some((q) => { const r = $(q)?.getBoundingClientRect(); return !!r && r.top < low && r.bottom > low; }));
+  { const r = $('.brand').firstElementChild.getBoundingClientRect(); body.classList.toggle('under1', wordsAt(r.left, r.top - 14, r.left + 150, r.top + 58) || (innerWidth > 820 && $$('.pic,.says figure,.exp .xc,.sl li,.pile,.tome,.hero .sh').some((e) => { const p = e.getBoundingClientRect(); return p.width && p.left < r.left + 130 && p.right > r.left && p.top < r.top + 44 && p.bottom > r.top - 6; }) /* nor over pictures and cards, 1 Jan 2027 */) || (innerWidth < 700 && ['.hero .sh', 'video.imm', '.reel .rc'].some((q) => { const p = $(q)?.getBoundingClientRect(); return !!p && p.top < r.top + 48 && p.bottom > r.top; }))); } /* words pass under the corner name: it goes, and comes back on free ground (30 Dec, the user) */
   /* phones: near the end of the page the showreel button makes room for the words */
   const f = innerWidth < 821 && out && $('.tog')?.getBoundingClientRect(), away = !!f && f.top < innerHeight - 170; tag1.classList.toggle('away', away); tag1.inert = !out || away;
 }
-if (fine) addEventListener('pointermove', (e) => body.classList.toggle('nb', e.clientY > innerHeight - 110), { passive: true });
+if (fine) addEventListener('pointermove', (e) => body.classList.toggle('nb', e.clientY < 110), { passive: true });
 /* The section one enters through the stone never stays half way: whoever lets go of the scrolling is carried on in the direction of the last scroll, down to the stone at its end or up to the stone at its beginning, and rests there. Whoever scrolls takes over at once; holding the mouse button or a finger on the glass stops it. */
 /* the scroll of the section with the name on the walls: from the stone through the rooms to the stone (js/wall.js); its height, 879lvh, keeps the pace it had with 1060lvh and the last room */
 const stay = (p) => p * END;
@@ -226,25 +279,43 @@ function autoplay(now, dt) {
   if (!m || gliding || held || finger || body.classList.contains('lock') || $('#show').open || (way > 0 ? p < -.07 || p > .9995 : p < .0005 || p > 1.02) || now - Math.max(wheel, handAt) < 600) { rolling = 0; reelAt = y; return; }
   rolling = Math.min(1, rolling + dt * 1.2); reelAt = clamp(reelAt + way * len / FILM * dt * rolling, way > 0 ? 0 : m.top, way > 0 ? m.top + len : maxY); scrollTo(0, reelAt);
 }
+/* 1 Jan 2027 04:47, the user: a way past the section with the name on the walls. One button, only while one is inside: going down it stands below and leads to the next section, going up it stands above and leads to the one before. The page is covered for a moment, the room is a stone again at once */
+const skp = document.createElement('button'), veil1 = document.createElement('div'); skp.id = 'skp'; skp.type = 'button'; skp.innerHTML = '<span>Skip</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>'; veil1.id = 'skv'; veil1.setAttribute('aria-hidden', 'true'); body.append(skp, veil1);
+let skIn = null, skWay = 0, skOn = null, skBusy = false;
+function skipTone(y) {
+  const in1 = !!room && here === 'home' && !skBusy && room.v.s > .03 && room.v.open && y >= room.top - 4 && y <= room.end + 4; skIn = in1 ? skIn || { g: gest, y } : null; /* 1 Jan 2027 07:32: it comes with the second scroll in here, no clock; half a window of way counts as that, too (one long stroke, keys, the bar) */ const on = in1 && (gest > skIn.g || Math.abs(y - skIn.y) > innerHeight * .5), w = dir < 0 ? -1 : 1;
+  if (on !== skOn) { skOn = on; skp.classList.toggle('on', on); }
+  if (w !== skWay) { skWay = w; skp.classList.toggle('up', w < 0); skp.setAttribute('aria-label', w < 0 ? 'Skip up to the section before' : 'Skip down to the next section'); }
+}
+skp.addEventListener('click', async () => {
+  const f = $('.fly'), w = skWay; if (!f || !room || skBusy) return; skBusy = true; sound.click(); const key = document.activeElement === skp; veil1.classList.add('on'); await new Promise((y) => setTimeout(y, calm ? 20 : 280));
+  if (room && f.isConnected) {
+    const n = w > 0 ? f.nextElementSibling : f.previousElementSibling, b = n?.getBoundingClientRect(), v = room.v, h = n && (n.querySelector('.hd') || n), to = Math.round(clamp(!n ? (w > 0 ? room.end : room.top) : w > 0 ? h.getBoundingClientRect().top + scrollY - 120 : b.bottom + scrollY - innerHeight, 0, maxY));
+    v.p = v.s = stay(w > 0 ? 1 : 0); v.open = false; v.force = true; gliding = false; rush = halt = 0; pace = 0; way = dir = w; cur = goal = reelAt = oldY = to; wheel = handAt = performance.now(); scrollTo({ top: to, behavior: 'instant' }); if (key) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+  await new Promise((y) => setTimeout(y, calm ? 20 : 140)); veil1.classList.remove('on'); skBusy = false;
+});
 /* ---------- one loop for everything ---------- */
 let marks = [], old = performance.now(), oldY = 0;
 function frame(now) {
   if ($('#dash')?.open) { old = now; requestAnimationFrame(frame); return; } /* nothing is drawn behind the dashboard */
   const dt = Math.min(.1, (now - old) / 1000) || .016, t = now / 1000; old = now;
   if (gliding && !rush && now - wheel > 90 && Math.abs(goal - cur) < 90) { const z = bend(); if (inside(z, goal)) rushTo(z); }
-  if (gliding) { const v = (goal - cur) * (1 - Math.exp(-dt * (rush ? 3.4 : 6.5))); pace = rush ? pace + (v - pace) * (1 - Math.exp(-dt * 7)) : v; cur += pace; if (Math.abs(goal - cur) < .4) { cur = goal; gliding = false; rush = halt = 0; pace = 0; } scrollTo(0, cur); }
+  if (lay && (!gliding || rush || goal !== lay.b)) lay = null;
+  if (lay) { const l = lay; l.t = Math.min(1, l.t + Math.min(dt, .05) / l.d); cur = l.a + (l.b - l.a) * (.5 - .5 * Math.cos(Math.PI * l.t)); scrollTo(0, cur); if (l.t >= 1) { lay = null; layEnd = now; pace = 0; cur = l.b; goal = clamp(l.b + l.add, 0, maxY); gliding = Math.abs(goal - cur) > 1; } }
+  else if (gliding) { const v = (goal - cur) * (1 - Math.exp(-dt * (rush ? 3.4 : 5.6))); pace += (v - pace) * (1 - Math.exp(-dt * (rush ? 16 : 20))); /* a turn of the wheel starts softly, too */ cur += pace; if (Math.abs(goal - cur) < .4) { cur = goal; gliding = false; rush = halt = 0; pace = 0; } scrollTo(0, cur); }
   autoplay(now, dt);
   /* while the tunnel is open the page stays inside its section, whatever moves it (wheel, keys, scroll bar): at either end it waits the moment the tunnel needs to close into the stone, then it goes on. So the stone is never left behind */
   if (room && room.v.open && !calm && !room.v.far) { const y0 = scrollY; if (oldY >= room.top - 2 && oldY <= room.end + 2 && (y0 < room.top || y0 > room.end)) { const to = clamp(y0, room.top, room.end); cur = to; pace = 0; if (gliding) { if (byWheel) goal = clamp(goal, to - innerHeight * .4, to + innerHeight * .4); } /* a click in the menu still arrives where it leads, only after the stone has closed */ else goal = to; scrollTo(0, to); } }
   const y = scrollY; vel = (y - oldY) * (.0166 / dt);
   if (Math.abs(y - oldY) > .5) { dir = Math.sign(y - oldY); still = 0; } else if (!gliding && !held && !body.classList.contains('lock') && (still += dt) > .12) { still = 0; const z = bend(); if (inside(z, y)) rushTo(z); }
-  oldY = y;
+  oldY = y; drift(y); skipTone(y);
   let depth = 0;
   for (const m of marks) { const p = (y - m.top + innerHeight) / (m.h + innerHeight); if (p > -.2 && p < 1.2) { const v = m.fn(clamp((y - m.top) / Math.max(1, m.h - innerHeight)), y - m.top, m); if (m.fly) depth = v; } }
   if (GL.ready) { GL.tick(dt, t); layer?.update(dt, vel); }
-  clear(); menuTone(now); tag(dt); aurora.draw(dt, t);
+  clear(); menuTone(now); tag(dt); heroStep(dt); aurora.draw(dt, t);
   sound.scroll(Math.abs(vel), depth); wave(t, dt);
-  body.classList.toggle('deep', depth > .01); body.classList.toggle('dn', y > 500 && vel > 1 ? true : vel < -1 || y < 200 ? false : body.classList.contains('dn'));
+  body.classList.toggle('deep', depth > .01); body.classList.toggle('attop', y < 8 && here === 'home'); body.classList.toggle('dn', y > 500 && vel > 1 ? true : vel < -1 || y < 200 ? false : body.classList.contains('dn'));
   requestAnimationFrame(frame);
 }
 const sc = $('#snd canvas').getContext('2d'); let amp = 0;
@@ -281,11 +352,11 @@ async function mount(route, y = 0) {
   const g = $('[data-guide]'); if (g) { const m = await import('../lib/guides.js'); unguide = m.mount(g, g.dataset.guide); await new Promise((r) => setTimeout(r, 60)); const off = steady(g), gone = unguide; unguide = () => { off(); gone?.(); }; }
   if (GL.ready) {
     if (!calm) { const keep = new Set(); $$('img[data-gl]').forEach((i) => { keep.add(i.getAttribute('src')); layer.add(i, i.getAttribute('src')); }); GL.freeTex(keep); }
-    const st = $('#stage'); if (st) heroName = new GL.Liquid($('canvas', st), $('.hero'), D.site.name, { urls: D.homeWork.slice(0, 6).map((id) => L(byId[id].img)), win: $('.win', st), low: innerWidth < 700 ? 168 : 188, paper: hexNum(D.look.bg) });
-    if ($('.hey')) new GL.Liquid($('.hey canvas'), $('.ft'), D.site.footerHeading, { color: 0xffffff, paper: hexNum(D.look.ink), like: D.site.name });
+    const st = $('#stage'); if (st) { heroName = new GL.Liquid($('canvas', st), st, D.site.name, { win: $('.hero .sh'), up: true, like: nameSize, paper: hexNum(D.look.bg) }); heroFilm(); }
+    if ($('.hey')) greet(new GL.Liquid($('.hey canvas'), $('.ft'), D.site.footerHeading, { color: 0xffffff, paper: hexNum(D.look.ink), like: nameSize, words: true }));
     const pl = $('#pile'); if (pl) GL.physics().then(() => { if (!pl.isConnected) return; const p = new GL.Pile($('canvas', pl), pl, D.tools); pl.classList.add('gl'); press('.tools [data-g]', (b) => p.choose(+b.dataset.g)); });
   } else { document.documentElement.classList.add('flat'); press('.tools button', (b) => $$('#pile li').forEach((l) => { l.hidden = +b.dataset.g >= 0 && l.dataset.g !== b.dataset.g; })); }
-  scenes(); extras();
+  scenes(); extras(); driftSet();
   seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   $$('[data-w],.tile,.says figure,.story article,.txt article').forEach((e) => seen.observe(e));
   $$('[data-w]').forEach((h) => $$('.w>span', h).forEach((w, i) => { w.style.transitionDelay = Math.min(i * 28, 700) + 'ms'; }));
@@ -298,21 +369,13 @@ const press = (sel, fn) => $$(sel).filter((b) => b.tagName === 'BUTTON').forEach
 function scenes() {
   const reel = $('.reel');
   if (reel) {
-    glass($('.rb0', reel), $('.rc', reel)); const card = $('.rc', reel), v = GL.ready ? new GL.Reel($('canvas', reel), D.homeWork.map((id) => L(byId[id].img))) : null;
-    let q = 0; marks.push({ el: reel, fn: (p, y, m) => {
-      const lead = innerWidth < 821 ? 0 : parseFloat(getComputedStyle(reel).paddingTop); y -= lead; p = clamp(y / Math.max(1, m.h - lead - innerHeight));
-      const small = innerWidth < 821, B = v?.canvas.getBoundingClientRect(), R = small ? card.getBoundingClientRect() : null, vh = innerHeight;
-      const want = small ? 1 /* phones: always at its full width, never the small picture first (30 Dec, the user) */ : clamp(y / (vh * .56)); q = calm || small ? 1 : q + (want - q) * .14; if (q > .998) q = 1;
-      if (v && B.width) {
-        const pad = small ? R.left - B.left : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')), w = small ? R.width : B.width, h = small ? R.height : B.height, sw = small ? w * .56 : span(6), sh = sw * .75, top = small ? R.top - B.top : 0;
-        v.shape(q, [B.width - pad - sw / 2, top + h * (small ? .62 : .44), sw, sh], [B.width / 2, top + h / 2, w, h], small ? 16 : 0); v.canvas.style.clipPath = small && q === 1 ? `inset(${top}px ${pad}px ${B.height - top - h}px round 16px)` : '';
-      }
-      if (innerWidth < 821) { const r = card.getBoundingClientRect(); card.style.setProperty('--k', clamp((innerHeight * .62 - r.top - r.height / 2) / (innerHeight * .14))); return; } /* phones: a normal picture, the words come in as it reaches the middle */
-      const k = clamp(p / .69), e = k * k * (3 - 2 * k), W = document.documentElement.clientWidth, H = innerHeight, pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')), w0 = span(6) / W, h0 = w0 * W * .75 / H;
-      card.style.width = W * (w0 + (1 - w0) * e) + 'px'; card.style.height = H * (h0 + (1 - h0) * e) + 'px'; card.style.borderRadius = 28 * (1 - e) + 'px';
-      card.style.transform = `translate(${(1 - e) * (W * (1 - w0) / 2 - pad)}px,${(1 - e) * -H * .06}px)`;
-      card.style.setProperty('--k', clamp((p - .64) / .1));
-    } });
+    /* 1 Jan 2027 05:45: the first four projects lie here as loose prints; the scroll deals them into their places in the rows below (GL.PageLayer.deal). Without WebGL, on touch screens and phones there are only the rows */
+    const dk = $('.dk', reel), box = $('.rp', dk), im = $('img', box), pl = (layer?.planes || []).filter((p) => p.img.closest('.sec.work')).slice(0, 4), go = pl.length === 4 && !touch; reel.classList.toggle('on', go);
+    if (go) {
+      pl.forEach((p, i) => { p.dk = i; }); layer.deck = dk; marks.push({ el: reel, fn: () => {} });
+      dk.addEventListener('pointermove', () => { dk.style.cursor = layer.hot ? 'pointer' : ''; });
+      dk.addEventListener('click', (e) => { const p = layer.hot, q = p?.at, b = dk.getBoundingClientRect(); if (e.target !== dk || !q) return; const a = p.img.closest('a'); box.setAttribute('href', a.getAttribute('href')); box.dataset.id = a.dataset.id; im.src = p.url; Object.assign(box.style, { width: p.w * q.s + 'px', height: p.hh * q.s + 'px', left: q.x - b.left + 'px', top: q.y - b.top + 'px' }); requestAnimationFrame(() => box.click()); });
+    }
   }
   /* services */
  $$('.sl').forEach((l) => listPlay(l, () => sound.tick()));
@@ -346,12 +409,7 @@ function extras() {
   $$('.sr0').forEach(badge);
   const yard = $('.yard');
   if (yard) {
-    const ls = $$('h2 i', yard), run = untalk = talk(yard, D.site.together, { calm, sound, copy, email: D.links.email });
-    marks.push({ el: yard, fn: () => {
-      run(); if (calm) return 0;
-      const r = yard.getBoundingClientRect(), k = clamp((innerHeight - r.top) / Math.min(innerHeight * .9, r.height));
-      ls.forEach((l, i) => { const p = clamp(k * 2.4 - .45 - i * .035), q = 1 - (1 - p) ** 3; l.style.transform = p < 1 ? `translateY(${(1 - q) * 130}%) rotate(${(1 - q) * 14}deg)` : ''; }); return 0;
-    } });
+    untalk = days(yard, D.site.together, { calm, sound, email: D.links.email }); /* 1 Jan 2027 02:15, the user: this heading stands still and comes in like every other one */
   }
   const lost = $('.fz'); if (lost && GL.ready) new Roll(lost); else if (lost) { lost.querySelector('.fz-h').textContent = 'This page does not exist.'; lost.querySelector('.fz-i').remove(); }
   const fan = $('.fan');
@@ -422,6 +480,7 @@ function extras() {
     row.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (fine) tip.style.transform = `translate(${e.clientX}px,${e.clientY}px) translate(-50%,-50%) scale(var(--z))`; if (d === null) return; v = d - e.clientX; d = e.clientX; pos += v; });
     const end = () => { if (d === null) return; d = null; row.classList.remove('dg'); }; row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
     if (fine) { row.addEventListener('pointerenter', () => { tip.textContent = 'Drag'; tip.classList.add('on'); }); row.addEventListener('pointerleave', () => tip.classList.remove('on')); }
+    $$('.says .ar2 button').forEach((b, i) => b.addEventListener('click', () => { sound.click(); v = 0; to += (i ? 1 : -1) * (own[1].offsetLeft - own[0].offsetLeft); }));
     row.addEventListener('keydown', (e) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) { e.preventDefault(); to += s * (own[1].offsetLeft - own[0].offsetLeft); } });
   }
   $$('img').forEach((i) => i.complete || i.addEventListener('load', soon, { once: true }));
@@ -434,9 +493,10 @@ const run = (ms, fn) => new Promise((done) => { const s = performance.now(); con
 const io = (k) => (k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 let water1 = null; const sheetInk = () => (getComputedStyle($('#wipe path')).fill.match(/[\d.]+/g) || [245, 242, 234]).slice(0, 3).map(Number);
 /** The water opens in rings and the page comes up under it: after a page change and, the same way, after the loader. */
-const surface = (w) => { root.animate([{ transform: 'translateY(44px)' }, { transform: 'none' }], { duration: 1300, easing: EASE }); return run(1250, (k) => w.clear(1 - (1 - k) ** 1.9)); };
+const surface = (w) => { root.animate([{ transform: 'translateY(90px)' }, { transform: 'none' }], { duration: 1500, easing: EASE }); return run(1250, (k) => w.clear(1 - (1 - k) ** 1.9)); };
+let queued = null; /* a click during a page change is not lost: it follows right after */
 async function travel(route, from, push = true, at = '') { /* at: the place on the new page to open at */
-  const y = push ? at || 0 : history.state?.y || 0; if (busy || route === here && push) { if (route === here && !busy) go(0); return; } busy = true; menu(false); body.classList.add('lock');
+  const y = push ? at || 0 : history.state?.y || 0; if (busy) { queued = [route, push, at]; return; } if (route === here && push) { go(0); return; } busy = true; menu(false); body.classList.add('lock');
   clearTimeout(kt); if (push) { history.replaceState({ y: Math.round(scrollY) }, ''); history.pushState({}, '', pathOf(route)); } sound.whoosh(true);
   if (from?.getBoundingClientRect().width > 40 && D.cases[route] && !calm) await zoom(route, from);
   else if (calm) await mount(route, y);
@@ -444,12 +504,13 @@ async function travel(route, from, push = true, at = '') { /* at: the place on t
     /* the next page's name in a sheet of water: it rises, the name comes up soft and gets clear, and the water opens in rings on the new page */
     const p = $('p', wipe); p.innerHTML = nameOf(route).split(' ').map((w) => `<span>${esc(w)}</span>`).join(''); water1 ||= veil(wipe); water1.start(sheetInk()); wipe.className = 'on';
     p.animate([{ opacity: 0, filter: 'blur(12px)', transform: 'translateY(36px) scale(1.05)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 800, delay: 380, easing: EASE, fill: 'both' });
-    root.animate([{ transform: 'none' }, { transform: 'translateY(-60px)' }], { duration: 950, easing: 'cubic-bezier(.6,0,.4,1)' });
-    await run(950, (k) => water1.rise(io(k))); await mount(route, y); await run(420, () => water1.still()); sound.whoosh(false);
+    root.animate([{ transform: 'none' }, { transform: 'translateY(-60px)' }], { duration: 860, easing: 'cubic-bezier(.65,0,.35,1)' });
+    await run(860, (k) => water1.rise(io(k))); await mount(route, y); await run(300, () => water1.still()); sound.whoosh(false);
     p.animate([{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(12px)', transform: 'scale(1.07)' }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
     await run(220, () => water1.still()); await surface(water1); wipe.className = '';
   }
   body.classList.remove('lock'); busy = false; measure();
+  if (queued) { const [r, p, a] = queued; queued = null; if (r !== here) travel(r, null, p, a); }
 }
 /** The clicked picture travels in one single move from its card to its place on the case study, while the old page fades out behind it and the new one in.
     Only transform and opacity move, so it stays smooth while the new page is being built. */
@@ -461,11 +522,11 @@ async function zoom(route, img) {
   await mount(route); const h = $('.pic.full img'), p = layer?.planes.find((q) => q.img === h), t = h.getBoundingClientRect(); if (p) p.hold = true; else h.style.opacity = 0;
   Object.assign(el.style, { left: t.left + 'px', top: t.top + 'px', width: t.width + 'px', height: t.height + 'px' });
   if ((h.currentSrc || h.src) !== src) { hero.alt = ''; el.append(hero); hero.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 120, easing: 'ease-in-out', fill: 'both' }); }
-  const o = { duration: 1050, easing: ease, fill: 'both' }, k = r.width / t.width;
+  const o = { duration: 1050, easing: ease, fill: 'both' }, k = r.width / t.width; if (img.dataset.gl !== undefined || img.closest('.rp')) el.firstElementChild.animate([{ transform: 'scale(1.087)' }, { transform: 'none' }], o); /* in its frame the picture was a little larger (parallax) */
   const move = el.animate([{ transform: `translate(${r.left - t.left}px,${r.top - t.top}px) scale(${k})` }, { transform: 'none' }], o); if (Math.abs(r.height / k - t.height) > 1) el.animate([{ height: r.height / k + 'px' }, { height: t.height + 'px' }], o); /* another shape: cropped on the way, never stretched */
   el.animate([{ borderRadius: 24 / k + 'px' }, { borderRadius: getComputedStyle(h.parentElement).borderRadius }], o);
   veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 200, easing: 'ease-in-out', fill: 'both' }).finished.then(() => veil.remove()); sound.whoosh(false);
-  await move.finished; if (p) { p.hold = false; p.o = 1; layer.lastY = -1; } else h.style.opacity = '';
+  await move.finished; if (p) { p.hold = false; p.o = 1; p.z = 0; layer.lastY = -1; } else h.style.opacity = '';
   await wait(120); await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished; el.remove();
 }
 let skip = false;
@@ -553,10 +614,48 @@ async function stop() {
 film.addEventListener('cancel', (e) => { e.preventDefault(); stop(); }); film.addEventListener('click', (e) => { if (e.target.closest('.pill')) stop(); });
 
 /* ---------- menu, clicks, sounds ---------- */
-$('#menu').innerHTML = `<div>${[...['home', 'work', 'about'].map((r) => `<a href="#${r}" data-r="${r}">${NAMES[r]}<i></i></a>`), `<a href="mailto:${D.links.email}">Contact<i></i></a>`].join('')}</div><div class="mt"><button type="button">Let's talk<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9h8M8 12.500h5"/></svg></button></div><div>${['laws', 'atomic', 'versions'].map((r) => `<a href="#${r}" data-r="${r}">${NAMES[r]}<i></i></a>`).join('')}${[...D.links.menu, ...D.links.footer].filter((l, i, a) => l !== coffee && a.findIndex((x) => x.href === l.href) === i).map((l) => ext(l.href, l.name, '')).join('')}</div>`;
+/* ---------- the hero: its name becomes the corner name, its film grows (31 Dec 22:17, the user) ---------- */
+const mixn = (a, b, t) => a + (b - a) * t, soft1 = (t) => t * t * (3 - 2 * t); let hs = '';
+let hp2 = -1, hp1 = -1, brOn = false; const brClear = () => { if (brOn) { brOn = false; body.classList.remove('morph'); $('.brand').style.cssText = ''; } };
+/** The greeting in the footer goes through five languages, twice, and rests on the first; it starts again when the footer comes back into view. */
+let greeting = 0;
+function greet(l) {
+  clearInterval(greeting); const all = [D.site.footerHeading, 'Say Namaste!', 'Say Hola!', 'Say Bonjour!', 'Say Ciao!']; let n = 0, was = false; if (GL.calm || !/^Say \S+$/.test(all[0])) return;
+  greeting = setInterval(() => { const seen = l.seen && !document.hidden && l.age > 1.8; if (seen && !was && n >= all.length * 2) n = 0; was = seen; if (seen && n < all.length * 2) l.say(all[++n % all.length]); }, 1200); /* twice as fast, 1 Jan 2027 05:47 */
+}
+function nameSize() { const w = document.documentElement.clientWidth; return w < 821 ? w * .25 : Math.min(innerHeight * .25, w * .14); }
+function heroStep(dt) {
+  const h = $('.hero'), sh = h && $('.sh', h); if (!sh) { hp1 = hp2 = -1; brClear(); if (hs) { hs = ''; body.classList.remove('big1'); } return; }
+  const W = document.documentElement.clientWidth, H = innerHeight, n = heroName, big = W > 820, y = scrollY - h.offsetTop; if (!n?.size) return;
+  const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hpad')) || 24, cv = n.canvas, nh = cv.parentElement.offsetHeight, film1 = $('.sr0', sh), all = [$('.ttl', h), $('.con', h)];
+  const p1 = clamp((y / (h.offsetHeight - H) - .015) / .74); hp1 = hp1 < 0 || calm || !big ? p1 : hp1 + (p1 - hp1) * (1 - Math.exp(-Math.min(dt, .05) * 6.5)); if (Math.abs(p1 - hp1) < .0004) hp1 = p1;
+  const dz = big && $('.vs') ? dockAt() : null, q1 = dz ? clamp((scrollY - dz[0]) / Math.max(1, dz[1] - dz[0])) : 0; hp2 = hp2 < 0 || calm ? q1 : hp2 + (q1 - hp2) * (1 - Math.exp(-Math.min(dt, .05) * (lay ? 34 : 9))); if (Math.abs(q1 - hp2) < .0006) hp2 = q1;
+  const q = hp2, p = hp1, key = [q > 0 && q < 1 ? scrollY.toFixed(1) : '', q.toFixed(5), dz?.[1], W, H, big ? p.toFixed(5) : Math.round(y * 2), n.size, nh].join(); if (key === hs) { if (big && n.done && n.frame) n.keep(); return; } hs = key; brClear();
+  if (!big) { for (const c of $$('.in2>div>*,.nc,.vs')) c.style.opacity = ''; sh.style.cssText = film1.style.transform = ''; for (const c of all) c.style.cssText = ''; cv.style.opacity = ''; body.classList.toggle('big1', y + parseFloat(getComputedStyle($('.brand')).height) < cv.parentElement.offsetTop + n.base); n.frame = null; return; }
+  /* the film: six columns at the top right, under the words of the header; it grows to the left and down. It has its full size from the start and is only shown smaller: no new layout in any frame */
+  const e = soft1(p), T1 = 88, w1 = W - pad * 2, h1 = H - T1 - pad, w0 = (w1 - 24) / 2, h0 = Math.min(w0 * 9 / 16, H - T1 - pad - 236), vs = q > 0 && $('.vs').getBoundingClientRect(), hr = vs && sh.parentElement.getBoundingClientRect(), e2 = mixn(q, soft1(q), .4), at = (a, b) => (vs ? mixn(a, b, e2) : a), w = at(mixn(w0, w1, e), vs.width), hh = at(mixn(h0, h1, e), vs.height), x = at(W - pad - mixn(w0, w1, e), vs.left) - (vs ? hr.left : 0), ty = at(T1, vs.top + Math.min(0, scrollY - (dz?.[1] ?? 0))) /* straight to the place it will have in the window, never below its edge */ - (vs ? hr.top : 0), s = w / w1, he = Math.max(h1, w1 * 9 / 16), cut = Math.max(0, (he - hh / s) / 2);
+  Object.assign(sh.style, { left: 0, top: 0, width: w1 + 'px', height: he + 'px', aspectRatio: 'auto', transformOrigin: '0 0', transform: `translate(${x}px,${ty - cut * s}px) scale(${s})`, clipPath: `inset(${cut}px 0 round ${at(24, 18) / s}px)` }); film1.style.transform = `scale(${1 / s})`;
+  if (dz) { const f = soft1(clamp((q - .8) / .2)); for (const c of $$('.in2>div>*,.nc')) if (!c.matches('.vs')) c.style.opacity = c.querySelector('.vs') ? '' : f; $('.vs').style.opacity = 0; } /* the words come as the film clears their place */
+  const o = 1 - soft1(clamp(p / .42)); h.style.setProperty('--nh', nh - 12 + 'px'); cv.style.opacity = o; cv.style.visibility = o ? '' : 'hidden'; for (const c of all) { c.style.opacity = o; c.style.visibility = o ? '' : 'hidden'; } body.classList.toggle('big1', o > .4);
+  n.frame = [x, ty, w, hh, [0, pad + Math.max(...n.set.map((q) => q.w)), nh]];
+  if (n.done) n.keep();
+}
+/** The silent film in the hero starts after the page is open, plays only while it is seen, and a click anywhere on it opens the whole reel with sound. */
+function heroFilm() {
+  const sh = $('.hero .sh'); if (!sh) return; sh.addEventListener('click', () => $('.sr0', sh)?.click()); if (calm) return;
+  const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto' }); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; const reel0 = '/video/reel-' + (innerWidth < 821 ? 'm' : 'd'); v.src = reel0 + (v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') === 'probably' ? 'h' : '') + '.mp4'; /* the smaller file where the device can play it */ v.addEventListener('error', () => { if (v.src.endsWith('h.mp4')) { v.src = reel0 + '.mp4'; v.play().catch(() => {}); } }); v.style.opacity = 0; v.addEventListener('playing', () => { v.style.opacity = 1; }, { once: true });
+  setTimeout(() => { if (!sh.isConnected) return; sh.prepend(v); const io = new IntersectionObserver(([e]) => { if (!sh.isConnected) return io.disconnect(); e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }); io.observe(sh); }, 900);
+}
+
+document.body.insertAdjacentHTML('beforeend', `<aside aria-label="Award"><a id="mzb" href="https://me.muz.li/mohit/mohit-panchal-ui-ux-designer-product-designer-remote-worldwide-2" target="_blank" rel="noopener" aria-label="Muzli Nominee, opens in a new tab"><i class="mk" aria-hidden="true"></i><span class="tx">Nominee</span></a></aside>`); /* 1 Jan 2027: the Muzli nomination, at the left edge */
+/* 1 Jan 2027 05:38, the user: ONE link "Books", the names of the books inside it. The third one, Design Systems Explained, comes here as soon as it has a page */
+const BOOKS = [['atomic', 'Atoms to Pages'], ['laws', 'Laws of UX']];
+$('#menu').innerHTML = `<div>${[...['home', 'work', 'about'].map((r) => `<a href="#${r}" data-r="${r}">${NAMES[r]}<i></i></a>`), `<button class="bkb" type="button" aria-expanded="false" aria-controls="bks">Books<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><div id="bks" inert><div>${BOOKS.map(([r, n]) => `<a href="#${r}" data-r="${r}">${esc(n)}</a>`).join('')}</div></div>`, `<a href="mailto:${D.links.email}">Contact<i></i></a>`].join('')}<button class="insb" type="button">Inspect<kbd>G</kbd></button></div><div class="mt"><button type="button">Let's talk<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9h8M8 12.500h5"/></svg></button></div><div><a href="#versions" data-r="versions">${NAMES.versions}<i></i></a>${[...D.links.menu, ...D.links.footer].filter((l, i, a) => l !== coffee && a.findIndex((x) => x.href === l.href) === i).map((l) => ext(l.href, l.name, '')).join('')}</div><div class="mi">${D.links.social.map((l) => SOC[l.name] ? `<a href="${esc(l.href)}" target="_blank" rel="noopener" aria-label="${esc(l.name)}"><svg viewBox="0 0 24 24" aria-hidden="true">${SOC[l.name]}</svg></a>` : '').join('')}</div>`;
+$('#menu .insb').addEventListener('click', () => { menu(false); $('#ins')?.click(); });
+$('#menu .bkb').addEventListener('click', (e) => { const b = e.currentTarget, o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); $('#bks').inert = !o; sound.click(); });
 $('#menu .mt button').addEventListener('click', () => { menu(false); $('#talk').click(); });
 const burger = $('#burger'), nav = $('#menu');
-function menu(o) { if (body.classList.contains('mn') === o) return; body.classList.toggle('mn', o); burger.setAttribute('aria-expanded', o); nav.inert = !o; const s = $('span', burger); s.textContent = s.dataset.t = o ? 'Close' : 'Menu'; }
+function menu(o) { if (body.classList.contains('mn') === o) return; body.classList.toggle('mn', o); burger.setAttribute('aria-expanded', o); nav.inert = !o; if (o) nav.style.setProperty('--mw', Math.round(burger.getBoundingClientRect().right - $('#snd').getBoundingClientRect().left) + 'px'); const s = $('span', burger); s.textContent = s.dataset.t = o ? 'Close' : 'Menu'; }
 /** Puts text on the clipboard; the second way is for frames where the browser keeps the first one locked. */
 const copy = async (t) => {
   try { await navigator.clipboard.writeText(t); return true; } catch { /* try the older way */ }
@@ -580,10 +679,13 @@ const wake = (e) => { if (e.target.closest?.('#snd')) return; if (!sound.on || s
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#menu,#burger,#ins')) menu(false); const a = e.target.closest('a'); if (e.target.closest('a,button') && !e.target.closest('#burger') || e.target.closest('#burger')) sound.click();
-  if (!a || !(a.dataset.go || a.hash) || a.target || e.metaKey || e.ctrlKey || e.shiftKey || a.protocol === 'mailto:') return; e.preventDefault(); const r = a.dataset.go || a.hash.slice(1), im = $('.tile img', a.parentElement) && $('img', a);
-  if (a.dataset.v) older(a.dataset.v); else if (a.classList.contains('tile') && !D.cases[r]) preview(byId[a.dataset.id], im); else if (valid(r)) travel(r, im, true, a.dataset.at);
+  if (!a || !(a.dataset.go || a.hash) || a.target || e.metaKey || e.ctrlKey || e.shiftKey || a.protocol === 'mailto:') return; e.preventDefault(); const r = a.dataset.go || a.hash.slice(1), row = a.closest('.ix') && a.dataset.id && $('.ix .rp img'), im = row || $('.tile img', a.parentElement) && $('img', a);
+  if (row) row.src = L(byId[a.dataset.id].img); if (a.dataset.v) older(a.dataset.v); else if (a.dataset.id && !D.cases[r]) preview(byId[a.dataset.id], im); else if (valid(r)) travel(r, im, true, a.dataset.at);
 });
 if (fine && !calm && D.look.trail) aurora.start(); body.classList.toggle('noln', !D.look.lines);
+/* 1 Jan 2027 07:39: the four words on About, each brings its own text; nothing moves but the text itself */
+{ const pick4 = (b, loud) => { if (!b || b.getAttribute('aria-pressed') === 'true') return; const q = b.closest('.f4'); $$('.ft4 button', q).forEach((x, i) => { const on = x === b; x.setAttribute('aria-pressed', on); $$('.fp4 p', q)[i].classList.toggle('on', on); }); if (loud) sound.click(); };
+  document.addEventListener('click', (e) => pick4(e.target.closest?.('.ft4 button'), 1)); if (fine) document.addEventListener('pointerover', (e) => pick4(e.target.closest?.('.ft4 button'))); }
 if (fine) document.addEventListener('pointerover', (e) => { const h = e.target.closest?.('a,button,.says figure,.abt .pic'); if (h && !h.contains(e.relatedTarget)) sound.tick(); });
 let rw = innerWidth; addEventListener('resize', () => { if (touch && innerWidth === rw) return; rw = innerWidth; soon(); }); new ResizeObserver(soon).observe(root);
 

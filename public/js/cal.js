@@ -30,7 +30,7 @@ export function picker(t, { calm, sound, change, next }) {
   });
   document.body.append(box);
   return {
-    get on() { return on; }, remove() { box.remove(); },
+    get on() { return on; }, set(d) { on = at = d; }, remove() { box.remove(); },
     open(el, note) {
       chip = el; at = on; view = new Date(on.getFullYear(), on.getMonth(), 1); $('p').textContent = note; draw(); box.showModal(); window.__hold?.(true); box.addEventListener('close', () => window.__hold?.(false), { once: true }); sound.click(); const r = el.getBoundingClientRect(), c = box.firstElementChild;
       if (innerWidth > 820) { const w = c.offsetWidth, h = c.offsetHeight, y = r.bottom + 12 + h < innerHeight - 12 ? r.bottom + 12 : Math.max(12, r.top - h - 12); c.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left)) + 'px'; c.style.top = y + 'px'; } else c.style.left = c.style.top = '';

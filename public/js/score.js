@@ -1,10 +1,10 @@
-/* The music of the site: one piece of our own (29 Dec, the user: no piano, something with a fusion feel): tanpura, tabla, bansuri, sitar and santoor over a warm bass, 90 to the minute, B minor, G, D, A.
-   audio/site.mp3 is its quiet form and runs in the background. In the section with the name on the walls four fuller forms of the same bars take over, one for each place.
-   All of them run on one clock, so they melt into each other in time. Written and rendered by us with the free FluidR3 instruments (MIT licence), tabla and tanpura made in numbers; each file has .2 s of the round before and after it, so it joins without a gap. */
-const BAR = 60 / 90 * 4, STEP = BAR / 16, PRE = .2, LEN = { site: 12 * BAR, s2: 8 * BAR, s3: 8 * BAR, s4: 8 * BAR, s5: 8 * BAR }, PLACES = ['s2', 's3', 's4', 's5'];
+/* The music of the site (1 Jan 2027 03:45, the user: the old one gives a headache, relaxing and soothing instead): soft pads, a low bass and a few round notes in D major; no drums, no drone, nothing sharp.
+   audio/site.mp3 is its quiet form, 64 s, and runs in the background. In the section with the name on the walls four slightly fuller forms take over, one for each place.
+   All of them run on one clock, so they melt into each other in time. Made in numbers by us (lusion-trial/sound/calm/calm.py); each file has .2 s of the round before and after it, so it joins without a gap. */
+const BAR = 60 / 90 * 4, STEP = BAR / 16, PRE = .2, LEN = { site: 24 * BAR, s2: 8 * BAR, s3: 8 * BAR, s4: 8 * BAR, s5: 8 * BAR }, PLACES = ['s2', 's3', 's4', 's5'];
 /* 28 Dec 23:39: in the section the music was far too loud. Each place now lies a little below the background music, and the four are equally loud (their recordings are not). */
-const SOFT = [.30, .23, .18, .14];
-const CH = [[59, 62, 66, 69, 71], [59, 62, 67, 71, 74], [62, 66, 69, 74, 78], [61, 64, 69, 73, 76]] /* the notes of the bar that sounds now */;
+const SOFT = [.30, .30, .30, .30];
+const CH = [[57, 62, 66, 69, 73], [59, 62, 66, 69, 74], [55, 59, 62, 66, 71], [57, 62, 64, 69, 71]] /* the notes of the two bars that sound now */;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), semi = (n) => 2 ** (n / 12);
 export function music(ctx, out, rev) {
   const now = () => ctx.currentTime, G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }, bufs = {}, asked = {}, on = {};
@@ -18,7 +18,7 @@ export function music(ctx, out, rev) {
     if (Math.abs(p.v - v) > .002) { p.v = v; p.g.gain.setTargetAtTime(v, now(), tc); }
   };
   const one = (n, at, v, rate = 1, pan = 0) => { if (!bufs[n]) { load(n); return; } const s = ctx.createBufferSource(), p = ctx.createStereoPanner(); s.buffer = bufs[n]; s.playbackRate.value = rate; p.pan.value = clamp(pan, -1, 1); s.connect(G(v, p)); p.connect(fx); s.start(Math.max(at, now())); };
-  const chord = () => CH[zero < 0 ? 0 : Math.floor(Math.max(0, now() - zero) / BAR) % 4], next = () => (zero < 0 ? now() : zero + Math.ceil((now() - zero) / STEP) * STEP);
+  const chord = () => CH[zero < 0 ? 0 : Math.floor(Math.max(0, now() - zero) / (2 * BAR)) % 4], next = () => (zero < 0 ? now() : zero + Math.ceil((now() - zero) / STEP) * STEP);
   const harp = (at, note, v, pan) => one('harp', at, v, semi(note - 74), pan), bell = (at, note, v, pan) => one('bell', at, v, semi(note - 86), pan);
   /* a small wooden clack for the strips that turn over */
   const wood = (() => { const R = ctx.sampleRate, n = Math.round(R * .07), b = ctx.createBuffer(1, n, R), d = b.getChannelData(0); let a = 0, c = 0; for (let i = 0; i < n; i++) { const t = i / R, y = (Math.random() * 2 - 1) * Math.exp(-t * 900) + 2 * .98 * Math.cos(Math.PI * 2 * 1150 / R) * a - .9604 * c; c = a; a = y; d[i] = y * .3 * Math.exp(-t * 45); } bufs.wood = b; return 1; })();

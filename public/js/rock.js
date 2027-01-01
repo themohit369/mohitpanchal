@@ -1,9 +1,5 @@
-/* A quiet shard of clear ice that keeps the visitor company from the top of a page to its end. It has no colour of its own: what you see is the page behind it, bent.
-   It drifts to where the page is empty, and can be pushed, grabbed, thrown and tapped.
-   Left alone it turns clear like ice until it cannot be seen, and is seen again when somebody moves; no ripples, no glow, no tricks.
-   It vanishes when the immersive section takes the screen and comes back by magic after it. In the footer the ice itself takes the shape of an arrow that points up: the way back to the top.
-   The shape is baked once; every pixel then follows a ray through the ice onto a picture of the page (pane.js); red, green and blue leave it a little apart. */
-import { words } from './near.js';
+/* A quiet shard of clear ice that keeps the visitor company from the top of a page to its end. It has no colour of its own.
+   The shape is baked once; every pixel then follows a ray through the ice onto a picture of what lies behind it (pane.js); red, green and blue leave it a little apart. */
 import { T, View, calm, touch, gfx } from './gl.js';
 import { Pane } from './pane.js';
 import { sound } from './sound.js';
@@ -20,7 +16,6 @@ export const planes = [...[.50, .60, .47, .56, .52, .62].map((d, i) => { const a
   [.55, 1, .15, .98], [-.75, .8, .3, .86], [.1, .75, -.8, .90], [-.35, -1, .5, .96], [.8, -.75, .1, .88], [-.3, -.7, -.8, .86]].map(([x, y, z, d]) => { const l = Math.hypot(x, y, z); return new T.Vector4(x / l, y / l, z / l, d); }), CUTS = planes.length;
 /* the arrow of the footer: one arm of it, a hewn bar that starts at the elbow; the other arm is its mirror image. All cuts look away from the elbow, so the same map of distances can hold it */
 const ARM = [.743, -.669], tip = [.669, .743], ARROW = [[0, 1, 0, .275], [.05, -1, .04, .255], [1, .16, .05, 1.10], [.05, .03, 1, .235], [.04, -.05, -1, .225], [.03, 1, .9, .322], [0, 1, -1, .305], [.04, -1, 1, .305], [0, -1, -.9, .290], [1, .1, 1, .885], [1, 0, -1.1, .90], [1, -.9, .1, .90]].map(([u, v, z, d]) => { const x = u * ARM[0] + v * tip[0], y = u * ARM[1] + v * tip[1], l = Math.hypot(x, y, z); return new T.Vector4(x / l, y / l, z / l, d); });
-const PASS = clamp(innerHeight / 455, 1.5, 2); // how big it is while it crosses the name
 export const SPAN = 1.7; // how much of the page around the stone is drawn, in stone sizes
 
 /* the shape is worked out at the start, into a small map: for every direction from the middle how far out the ice reaches and how its surface lies there.
@@ -92,11 +87,11 @@ void main() {
   vec3 wr = normalize(W * reflect(r, n)), wn = normalize(W * n); float light = box(wr, vec3(-.45, .75, .5), .16) + box(wr, vec3(.9, .1, .35), .05) * .6, sun = dot(wn, normalize(vec3(-.45, .72, .53)));
   /* broken places are dull: they scatter, so they show their own relief and only a haze of the page */
   col = mix(col, textureLod(page, clamp((e.xy * .805 + off) / pane + .5, .01, .99), 5.5).rgb * mix(.46, .87, smoothstep(-.35, .95, sun)) + (1. - day) * vec3(.10, .11, .14) * (1. + sun), ra * .62);
-  col = mix(col, mix(around, vec3(1.), .55 * day + .16) * (.72 + .28 * smoothstep(-.6, .5, wr.y)), f * .75) + light * mix(.30, .16, day) * (1. - .75 * ra);
+  col = mix(col, mix(around, vec3(1.), .55 * day + .16) * (.72 + .28 * smoothstep(-.6, .5, wr.y)), f * .75) + light * mix(.30, .16, day) * mix(.4, 1., lit) * (1. - .75 * ra);
   /* sides that turn away go to a cool grey, and the edges catch a thin line of light */
   float side = smoothstep(.52, .98, 1. + dot(r, normalize(k1.xyz))); col = mix(col, mix(vec3(.50, .54, .62), vec3(.43, .455, .475), day), side * mix(.55, .58, day));
-  { float d1 = -9., d2 = -9.; bool ar = lit > .5; vec3 qa = ar ? vec3(abs(q0.x), q0.yz) : q0; for (int i = 0; i < ${CUTS}; i++) { vec4 c4 = ar ? bow[i] : cut[i]; float d = dot(qa, c4.xyz) - c4.w; if (d > d1) { d2 = d1; d1 = d; } else d2 = max(d2, d); } float g = exp(-(d1 - d2) * 62.) * abs(lit * 2. - 1.); col += g * (.10 + .55 * smoothstep(.35, .95, sun)) * mix(.45, .55, day); col *= 1. - g * .22 * smoothstep(.1, -.6, sun); }
-  col += (1. - day) * vec3(.055, .065, .085); { float g = ra * box(wr, vec3(-.3, .7, .6), .55); col += g * .12; }
+  { float d1 = -9., d2 = -9.; bool ar = lit > .5; vec3 qa = ar ? vec3(abs(q0.x), q0.yz) : q0; for (int i = 0; i < ${CUTS}; i++) { vec4 c4 = ar ? bow[i] : cut[i]; float d = dot(qa, c4.xyz) - c4.w; if (d > d1) { d2 = d1; d1 = d; } else d2 = max(d2, d); } float g = exp(-(d1 - d2) * 62.) * abs(lit * 2. - 1.); col += g * (.10 + .55 * smoothstep(.35, .95, sun)) * mix(.45, .55, day) * mix(.45, 1., lit); col *= 1. - g * .22 * smoothstep(.1, -.6, sun); }
+  col += (1. - day) * vec3(.055, .065, .085); { float g = ra * box(wr, vec3(-.3, .7, .6), .55); col += g * .12 * lit; }
   float al = 1.;
   /* on the dark ground of the footer a cool light from above and behind brings the arrow out */
   { float v = 1. - max(dot(-normalize(W * r), wn), 0.); col += lit * (1. - day) * (vec3(.62, .74, 1.) * (.10 + .55 * v * v) * smoothstep(-.7, .9, wn.y - wn.x * .3) + vec3(1., .97, .92) * pow(max(dot(wr, normalize(vec3(-.3, .8, .5))), 0.), 5.) * .42 + vec3(.05, .06, .08)); }
@@ -106,146 +101,127 @@ void main() {
   gl_FragColor = vec4(clamp(col, 0., 1.) * a * al, a * al);
 }` });
 
+/* ---------- how it behaves: written anew on 1 Jan 2027, 06:15 ----------
+   One stone, always there. It lies BEHIND the page, so words, pictures and cards simply pass over it, and nothing ever has to fade in or out.
+   roam    it floats in the window; a scroll carries it a little, and when the page rests it glides to the largest empty place
+   inside  the section one enters through the stone: it stands in the middle, in front of the page, and hands over to that section (stage.veil)
+   leave   the footer is near: it rises out of the window over the upper edge
+   foot    it falls in from above, in front of the black ground, and the ice becomes the arrow; upwards the same way back */
+const BOXES = '.plq,#view img,#view video,#view button,.pill,.tile,.ph,.sh,.dk,.nc,.vs,.says figure,.exp .fan,.exp .xc,.sl li,#pile,.tome,.cal,.dys,.dyf,#dock,#top,.brand,#mzb';
+
 export class Rock extends View {
   static OWN = { aa: true };
   constructor() {
     const el = document.createElement('button'); el.id = 'rock'; el.type = 'button'; el.tabIndex = -1; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i class="sh"><b></b></i><canvas></canvas>'; document.body.prepend(el);
-    super(el.lastChild, 24); this.shade = el.firstChild; this.glint = this.shade.firstChild; this.el = el; this.dpr = Math.min(devicePixelRatio || 1, 1.6);
-    this.pane = new Pane(touch ? 256 : 640); this.map = new T.CanvasTexture(this.pane.c); this.map.minFilter = T.LinearMipmapLinearFilter; this.map.generateMipmaps = true; this.mat = material(); this.make(); this.mat.uniforms.page.value = this.map; this.mesh = new T.Mesh(net(), this.mat); this.scene.add(this.mesh); this.camera.position.z = 1.32 / Math.tan(12 * Math.PI / 180);
-    Object.assign(this, { x: innerWidth * .52, y: -200, vx: 0, vy: 0, to: 0, gone: 0, spot: null, wait: 0, av: new T.Vector3(.3, .4, .1), turn: new T.Quaternion(), face: new T.Quaternion(), dq: new T.Quaternion(), ax: new T.Vector3(), ax2: new T.Vector3(), free: -9, passed: true /* 30 Dec: it no longer crosses the big name */, seed: 3, sy: 0, big: 1, hot: 0, tm: 0, grip: null, ptr: null, look: 0 }); this.water = null; this.still = 0; this.grow = 1; this.wire(); this.idle();
+    super(el.lastChild, 24); this.el = el; this.shade = el.firstChild; this.glint = this.shade.firstChild; this.dpr = Math.min(devicePixelRatio || 1, 1.6);
+    this.pane = new Pane(touch ? 256 : 640); this.map = new T.CanvasTexture(this.pane.c); this.map.minFilter = T.LinearMipmapLinearFilter; this.map.generateMipmaps = true; this.mat = material(); this.mat.uniforms.page.value = this.map; this.mesh = new T.Mesh(net(), this.mat); this.scene.add(this.mesh); this.camera.position.z = 1.32 / Math.tan(12 * Math.PI / 180);
+    Object.assign(this, { mode: 'roam', x: innerWidth * .7, y: -400, vx: 0, vy: 0, spot: null, size: 1, want: 1, rest: 0, calmed: false, sy: scrollY, av: new T.Vector3(.3, .5, .1), turn: new T.Quaternion(), dq: new T.Quaternion(), ax: new T.Vector3(), grip: null, ptr: null, over1: false, bow: 0, burn: 0, hot: 0, pop: 0, at0: null, tm: 0, due: 0 });
+    this.front(false); this.make(); this.wire();
   }
   dispose() { /* it outlives the pages */ }
   warm() { return [[this.scene, this.camera]]; }
   /** The stone is made while the page loads: shaders first, beside the page, then a few stripes in every frame. The arrow waits. */
   async make() {
     while (document.querySelector('#load')) await new Promise((y) => setTimeout(y, 60)); /* never beside the loader */
-    const R = this.glx, u = this.mat.uniforms, frame1 = () => new Promise((y) => { setTimeout(y, 0); requestAnimationFrame(y); }), ready1 = (b) => { R.setRenderTarget(b.o); const p = R.compileAsync(b.s, flat).catch(() => {}); R.setRenderTarget(null); return p; };
+    const R = this.glx, u = this.mat.uniforms, ready1 = (b) => { R.setRenderTarget(b.o); const p = R.compileAsync(b.s, flat).catch(() => {}); R.setRenderTarget(null); return p; };
     const a = bake(false), v = veil(R); await Promise.all([ready1(a), ready1(v)]); while (!stripe(R, a)) await new Promise(requestAnimationFrame); v.run(); [u.skin.value, u.core.value] = a.o.textures; u.veins.value = v.o.texture; this.made = true; this.force = true;
     await new Promise((y) => setTimeout(y, 2500)); const b = bake(true); await ready1(b); while (!stripe(R, b)) await new Promise((y) => setTimeout(y, 60)); [u.skin2.value, u.core2.value] = b.o.textures; this.bent = true;
   }
   get seen() { return !document.body.classList.contains('nohf'); } set seen(v) { /* always at work, also just outside the window */ }
-  route(name) { this.home = name === 'home'; this.page = name; this.near = null; this.pass = null; this.crowd = false; this.fit1 = 1; this.seed = [...name].reduce((s, c) => s + c.charCodeAt(0), 0) % 19; this.sy = 0; this.spot = null; stage.name = null; this.slip = 0; }
-  resize() { this.mat.uniforms.px.value = 2.64 / this.h; }
-  /* How long nobody has moved (seconds in this.still). */
-  idle() {
-    const wake = (e) => { if (e.type === 'pointermove') { const p = this.at1; this.at1 = [e.clientX, e.clientY]; if (!p || Math.hypot(p[0] - e.clientX, p[1] - e.clientY) < 2) return; } this.still = 0; };
-    ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((n) => addEventListener(n, wake, { passive: true, capture: true }));
-  }
-  /** The thing to click below this point; a tap on the stone goes through to it. */
-  under(x, y) { const e = document.elementsFromPoint(x, y).find((n) => !this.el.contains(n)); return e?.closest?.('a,button,input,textarea,select,[role=button],.fan,.row') ? e : null; }
-  /** Is this point on the stone itself? Measured along its long axis as it lies now, so every side of it answers alike, with a margin that makes it easy to catch. */
-  onStone(x, y) { const S = this.w0 || 236, k = S * this.big * (this.zoom || 1), a = this.ax2.set(0, 1, 0).applyQuaternion(this.turn), ux = a.x * k * .23, uy = -a.y * k * .23, dx = x - this.x, dy = y - this.y, l = ux * ux + uy * uy, q = l ? clamp((dx * ux + dy * uy) / l, -1, 1) : 0; return Math.hypot(dx - ux * q, dy - uy * q) < k * .25 + (touch ? 16 : 30); }
+  route() { stage.name = null; this.spot = null; this.calmed = false; this.rest = 0; this.sy = scrollY; }
+  resize() { this.mat.uniforms.px.value = 2.64 / this.h; this.spot = null; this.calmed = false; }
+  front(on) { if (on === this.isFront) return; this.isFront = on; this.el.classList.toggle('low', !on); this.at0 = null; }
+
+  /* ---------- the hand ---------- */
+  onStone(x, y) { const k = this.S * this.size, a = this.ax.set(0, 1, 0).applyQuaternion(this.turn), ux = a.x * k * .23, uy = -a.y * k * .23, dx = x - this.x, dy = y - this.y, l = ux * ux + uy * uy, q = l ? clamp((dx * ux + dy * uy) / l, -1, 1) : 0; return Math.hypot(dx - ux * q, dy - uy * q) < k * .25 + (touch ? 12 : 14); }
   wire() {
-    const el = this.el; let last = 0;
+    const el = this.el, busy = (e) => e.target.closest?.('a,button,input,textarea,select,[role=button],#dock,#top,.fan,.row,.tile,.dk,.dys,#pile,dialog,#menu') && !el.contains(e.target), free = (e) => (this.mode === 'box' ? !!e.target.closest?.('#pile') : this.mode === 'roam' && !busy(e)) && this.onStone(e.clientX, e.clientY);
     addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' && !this.grip) return; const now = performance.now(), p = this.ptr, dt = Math.max(8, now - last) / 1000; last = now; this.ptr = [e.clientX, e.clientY];
-      const g = this.grip; if (g) { if (g.id !== e.pointerId) return; const vx = (e.clientX - p[0]) / dt, vy = (e.clientY - p[1]) / dt; g.vx = mix(g.vx, vx, .5); g.vy = mix(g.vy, vy, .5); g.at = now; g.far += Math.hypot(e.clientX - p[0], e.clientY - p[1]); return; }
-      if (this.away || this.dive) { el.style.pointerEvents = 'none'; this.on = false; return; } { const c = e.target.closest?.('.tile'); this.over1 = c; this.cover = this.low1 && !!c; } const on = !this.cover && this.onStone(e.clientX, e.clientY), was = this.on; this.on = on;
-      if (!on) { if (was) el.style.pointerEvents = 'none'; return; } el.style.pointerEvents = 'auto';
-      if (p && !this.to) { /* the passing mouse only turns it a little; it must not run away from the hand */ const vx = clamp((e.clientX - p[0]) / dt, -900, 900), vy = clamp((e.clientY - p[1]) / dt, -900, 900); this.av.x += vy * .0003; this.av.y += vx * .0003; }
+      const g = this.grip, now = performance.now(); if (e.pointerType === 'mouse' || g) this.ptr = [e.clientX, e.clientY];
+      if (g) { if (g.id !== e.pointerId) return; const dt = Math.max(8, now - g.at) / 1000; g.vx = mix(g.vx, (e.clientX - g.x) / dt, .4); g.vy = mix(g.vy, (e.clientY - g.y) / dt, .4); g.far += Math.hypot(e.clientX - g.x, e.clientY - g.y); g.x = e.clientX; g.y = e.clientY; g.at = now; return; }
+      if (e.pointerType !== 'mouse') return; const on = free(e); if (on !== this.over1) { this.over1 = on; document.documentElement.classList.toggle('hold', on); }
     }, { passive: true });
-    const down = (e) => { if (e.button || this.grip) return; el.setPointerCapture(e.pointerId); this.ptr = [e.clientX, e.clientY]; last = performance.now(); this.grip = { id: e.pointerId, dx: this.x - e.clientX, dy: this.y - e.clientY, vx: 0, vy: 0, far: 0, at: last }; }; el.addEventListener('pointerdown', down);
-    addEventListener('pointerdown', (e) => { /* behind the pictures the page lies over it: what sticks out can still be taken */ if (this.low1 && !this.away && !this.dive && !el.contains(e.target) && !e.target.closest?.('a,button,input,textarea,select,[role=button],#dock') && this.onStone(e.clientX, e.clientY)) { e.preventDefault(); down(e); } });
+    addEventListener('pointerdown', (e) => { if (e.button || this.grip || !free(e)) return; this.ptr = [e.clientX, e.clientY]; this.grip = { id: e.pointerId, dx: this.x - e.clientX, dy: this.y - e.clientY, x: e.clientX, y: e.clientY, vx: 0, vy: 0, far: 0, at: performance.now() }; document.documentElement.classList.add('hold'); });
+    addEventListener('mousedown', (e) => { if (this.grip) e.preventDefault(); }); /* no words get marked while the stone is in the hand */
     const up = (e) => {
-      const g = this.grip; if (!g || g.id !== e.pointerId) return; this.grip = null; this.moved = g.far > 8; if (this.to || !this.moved) return; const live = performance.now() - g.at < 90;
-      if (live) { this.vx = clamp(g.vx, -2600, 2600); this.vy = clamp(g.vy, -2600, 2600); this.av.x += this.vy * .0022; this.av.y += this.vx * .0022; } this.free = this.tm + (live ? 1.5 : .4); this.thrown = this.tm + 8; /* after a throw it stays to be seen: it glides to its next place and does not vanish on the way */ if (e.pointerType !== 'mouse') this.ptr = null;
-    };
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => el.addEventListener(n, up));
-    el.addEventListener('click', (e) => {
-      if (this.moved && e.detail) { this.moved = false; return; } if (this.clear > .4) return; if (this.to) { window.__scrollTo(0); return; } const below = e.detail && this.under(e.clientX, e.clientY); if (below) { below.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, detail: 1, clientX: e.clientX, clientY: e.clientY, metaKey: e.metaKey, ctrlKey: e.ctrlKey })); return; }
-      this.av.set((Math.random() - .5) * 6, 4, (Math.random() - .5) * 3); this.vx += (Math.random() - .5) * 360; this.vy -= 220; this.free = this.tm + .5; this.pop = 1; sound.note(Math.floor(Math.random() * 8));
-    });
+      const g = this.grip; if (!g || e.pointerId !== undefined && g.id !== e.pointerId) return; this.grip = null; document.documentElement.classList.remove('hold'); this.over1 = false; this.spot = null; this.calmed = false; this.rest = -1.2;
+      if (g.far < 8) { this.av.set((Math.random() - .5) * 6, 4, (Math.random() - .5) * 3); this.vy -= 160; this.pop = 1; sound.note(Math.floor(Math.random() * 8)); return; }
+      if (performance.now() - g.at < 90) { this.vx = clamp(g.vx, -1800, 1800); this.vy = clamp(g.vy, -1800, 1800); this.av.x += this.vy * .002; this.av.y += this.vx * .002; }
+    }; ['pointerup', 'pointercancel', 'blur'].forEach((n) => addEventListener(n, up));
+    el.addEventListener('click', () => { if (this.mode === 'foot') window.__scrollTo(0); }); el.addEventListener('pointerenter', () => { this.over1 = true; }); el.addEventListener('pointerleave', () => { this.over1 = false; });
   }
-  /** Looks for an empty place: words count most, pictures less, white ground nothing. Chance says where to look first. */
-  /* the middle of the widest wordless stretch under a picture */
-  gapIn(c, q, low) { const l = [], r = document.createRange(), w = document.createTreeWalker(c, 4); for (let n; (n = w.nextNode());) { if (!n.data.trim()) continue; r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (b.width && b.top >= low - 2) l.push([b.left, b.right]); } l.sort((a, b) => a[0] - b[0]); let end = q.left, best = 0, at = q.left + q.width * .6; for (const [a, b] of [...l, [q.right, q.right]]) { if (a - end > best) { best = a - end; at = (a + end) / 2; } end = Math.max(end, b); } return at; }
-  search(W, H, S) {
-    const small = W < 821, top = Math.max(H * .15, S * .46), m = S * (small ? .44 : .5), s = scrollY / H, wx = mix(m, W - m, soft(.3, .7, noise(s * .7 + 3, this.seed))), wy = mix(H * .18, H * .74, noise(s * .9 + 9, this.seed + 5)), full = [], q = this.range ||= document.createRange();
-    for (const o of this.pane.list) { if (!o.e.isConnected || !o.kind) continue; let a = 1; for (const s of o.fade) a *= +s.opacity; if (a < .15 && o.kind === 2) continue; if (o.kind === 2) { q.selectNodeContents(o.n); for (const r of q.getClientRects()) if (r.bottom > 0 && r.top < H) full.push([r.left, r.top, r.right, r.bottom, 3.2]); } else { const r = o.e.getBoundingClientRect(); if (r.bottom > 0 && r.top < H && !(o.e.tagName === 'CANVAS' && r.width > W * .9)) full.push([r.left, r.top, r.right, r.bottom, 1]); } }
-    for (const e of document.querySelectorAll('.reel .rc')) { const r = e.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) full.push([r.left, r.top, r.right, r.bottom, 2, 1]); } /* the picture that grows lives in a canvas as wide as the page */
-    for (const e of document.querySelectorAll('.says figure,.role')) { const r = e.getBoundingClientRect(); if (r.bottom > 0 && r.top < H && r.right > 0 && r.left < W) full.push([r.left, r.top, r.right, r.bottom, 1]); } /* whole cards: their words move */
-    for (const e of document.querySelectorAll('#dock,#sr1.on,.brand,.hero .sr0')) { const r = e.getBoundingClientRect(); full.push([r.left, r.top, r.right, r.bottom, 3]); } if (this.home && stage.name) { const n = stage.name; full.push([n[0], n[1] - scrollY, n[2], n[3] - scrollY, 3.2]); if (n[4]) full.push([n[4], n[5] - scrollY, n[6], n[7] - scrollY, 2.4]); }
-    const pile = document.querySelector('#pile'); if (pile) { const r = pile.getBoundingClientRect(); full.push([r.left, r.top + r.height * .35, r.right, r.bottom, 1.6]); }
-    const a = S * .33, b = S * .42, cost = (x, y) => { let c = Math.hypot((x - wx) / W, (y - wy) / H) * .22; for (const f of full) { const w = Math.min(x + a, f[2]) - Math.max(x - a, f[0]), h = Math.min(y + b, f[3]) - Math.max(y - b, f[1]); if (w > 0 && h > 0) c += (w * h / (4 * a * b) + .12) * f[4]; } let far = Math.min(x, W - x, y, H - y); for (const f of full) far = Math.min(far, Math.hypot(Math.max(f[0] - x, 0, x - f[2]), Math.max(f[1] - y, 0, y - f[3]))); for (const f of full) if (f[5]) c += .6 * clamp(1 - Math.hypot(Math.max(f[0] - x, 0, x - f[2]), Math.max(f[1] - y, 0, y - f[3])) / (S * 1.7)); return c - clamp(far / (S * 1.5)) * 1.1 + (this.shun ? Math.max(0, .9 - Math.hypot(x - this.shun[0], y - this.shun[1]) / (S * 1.6)) : 0); }; /* the middle of the largest empty place wins */
-    let best = this.spot ? cost(...this.spot) - .06 : 1e9, at = this.spot; for (let i = 0; i < 11; i++) for (let j = 0; j < 8; j++) { const x = mix(m, W - m, i / 10), y = mix(top, H - S * .5, j / 7), c = cost(x, y); if (c < best) { best = c; at = [x, y]; } }
-    /* it never lies on words or pictures: where the page is full it takes the widest gap and gets smaller, and where there is no gap at all it stays away */
-    const clear = (x, y) => { let d = 1e4; for (const f of full) d = Math.min(d, Math.hypot(Math.max(f[0] - x, 0, x - f[2]), Math.max(f[1] - y, 0, y - f[3]))); return d / (S * .5); };
-    let k = clear(...at); if (k < 1 && !small) { let top1 = this.spot ? clear(...this.spot) * 1.12 : k; if (this.spot && top1 > k) { at = this.spot; } for (let i = 0; i < 25; i++) for (let j = 0; j < 13; j++) { const x = mix(S * .3, W - S * .3, i / 24), y = mix(S * .3, H - S * .3, j / 12), c = clear(x, y); if (c > top1) { top1 = c; at = [x, y]; } } k = clear(...at); }
-    /* the way there leads over words: then it does not travel, it dissolves here and comes out there */
-    if (!small && !this.hop && !this.gone && !this.low1 && !this.pass && !this.grip && !this.to && !this.slip && this.quiet > .22) { const go1 = Math.hypot(at[0] - this.x, at[1] - this.y); if (go1 > S * .3) { let over = false; for (let i = 0; i <= 8 && !over; i++) over = clear(mix(this.x, at[0], i / 8), mix(this.y, at[1], i / 8)) < .42; this.hop = over && !(this.tm < this.thrown); } }
-    this.crowd = !small && k < (this.crowd ? .56 : .48); this.fit1 = clamp(k, .5, 1); this.spot = at;
-    /* the more room there is, the bigger it gets and the wider it roams */
-    let room = Math.min(at[0], W - at[0], at[1], H - at[1]); for (const f of full) room = Math.min(room, Math.hypot(Math.max(f[0] - at[0], 0, at[0] - f[2]), Math.max(f[1] - at[1], 0, at[1] - f[3]))); this.room = clamp((room / S - .42) / .75);
+
+  /* ---------- where there is room ---------- */
+  /** Looked for once, when the page has come to rest: the middle of the largest empty place, rather a near one than a far one. */
+  search(W, H, again = false) {
+    const S = this.S, full = [], put = (r) => { if (r.width > 1 && r.height > 1 && r.right > 0 && r.left < W && r.bottom > 0 && r.top < H) full.push([r.left, r.top, r.right, r.bottom]); };
+    for (const e of document.querySelectorAll(BOXES)) if (!this.el.contains(e)) put(e.getBoundingClientRect());
+    const q = document.createRange(), w = document.createTreeWalker(document.body, 4, (n) => (n.data.trim() && n.parentElement.closest('#view,.tog,.ft') && !n.parentElement.closest('.fly,script,style,[hidden],.sr') ? 1 : 2));
+    for (let n; (n = w.nextNode());) { q.selectNodeContents(n); const b = q.getBoundingClientRect(); if (!b.width || b.bottom < 0 || b.top > H) continue; for (const r of q.getClientRects()) put(r); }
+    if (stage.name) { const n = stage.name; full.push([n[0], n[1] - scrollY, n[2], n[3] - scrollY]); } const hey = document.querySelector('.ft')?.getBoundingClientRect(); if (hey) put(hey);
+    const cap = S * .62, room = (x, y) => { let d = Math.min(x + S * .1, W - x + S * .1, y + S * .1, H - y + S * .1); for (const f of full) { d = Math.min(d, Math.hypot(Math.max(f[0] - x, 0, x - f[2]), Math.max(f[1] - y, 0, y - f[3]))); if (d <= 0) return 0; } return Math.min(d, cap); };
+    let best = -1e9, at = [W * .62, H * .5], d1 = 0; for (let i = 0; i <= 32; i++) for (let j = 0; j <= 18; j++) { const x = W * (.05 + .9 * i / 32), y = H * (.08 + .84 * j / 18), d = room(x, y), c = d - Math.hypot(x - this.x, y - this.y) * .05; if (c > best) { best = c; at = [x, y]; d1 = d; } }
+    if (again && this.spot) { const d = room(...this.spot); if (d > d1 * .7) { at = this.spot; d1 = d; } }
+    this.spot = at; this.want = clamp(d1 / (S * .54), .5, 1);
   }
-  /** Among the projects: the strip with the title under the hovered picture, else under the one nearest to the middle of the window. */
-  gap(W, H, S) {
-    let best = 1e9, at = null, e = null; const was = this.near, grid1 = document.querySelector('.sec.work .tiles'); this.band = grid1 ? parseFloat(getComputedStyle(grid1).rowGap) || 0 : 0; for (const c of document.querySelectorAll('.sec.work .tile')) { const q = c.getBoundingClientRect(); if (!q.width || q.bottom < 90 || q.top > H - 60) continue; const n = (c.querySelector('.cp') || c.querySelector('strong')).getBoundingClientRect(), low = c.querySelector('.pic')?.getBoundingClientRect().bottom ?? n.top, y = low + (n.bottom - low + this.band) / 2; if (y < 110 || y > H - 120) continue; const d = (c === this.over1 ? -1e6 : 0) + Math.abs(y - H * .5) + (c === was ? -60 : 0) + Math.abs(q.left + q.width / 2 - this.x) * .15; if (d < best) { best = d; at = [this.gapIn(c, q, low), y]; e = c; } }
-    if (!at) return false; this.near = e; this.spot = at; this.room = 0; return true;
-  }
-  /** How bright the ground under the stone is: spots of light only show on a bright one. */
-  ground() { let v = 1; for (const o of this.pane.list) if (!o.kind && o.e.isConnected) { const r = o.e.getBoundingClientRect(); if (r.left < this.x && r.right > this.x && r.top < this.y + 60 && r.bottom > this.y + 60) { const c = o.s.backgroundColor.match(/[\d.]+/g); if (c && !(+c[3] < .5)) v = (+c[0] * .3 + +c[1] * .59 + +c[2] * .11) / 255; } } this.bright = soft(.6, .95, v); }
+
+  /* ---------- every frame ---------- */
   update(dt, t) {
-    if (!this.made) { this.el.style.visibility = 'hidden'; return false; }
-    this.rest = (this.rest || 0) + dt; if (!this.force && this.rest < .0125) return false; dt = Math.min(this.rest, .1); this.rest = 0; /* sixty pictures a second, also on a quicker screen */
-    /* a slow machine gets fewer pixels, not fewer frames (gfx in gl.js) */
-    if (gfx.k !== this.kk) { this.kk = gfx.k; this.dpr = Math.max(.8, Math.min(devicePixelRatio || 1, 1.6) * gfx.k); this.fine = 0; this.sharp = 0; this.fit(); }
-    dt = Math.min(dt, .05); this.tm = t; const el = this.el, S = this.w0 = el.offsetWidth, W = document.documentElement.clientWidth, H = innerHeight, small = W < 821, y = scrollY, ds = y - this.sy; this.sy = y; if (!document.body.classList.contains('go')) return;
-    const go = (v) => 1 - Math.exp(-v * dt), Z = this.zoom = mix(this.zoom || 1, this.to ? this.low || 1 : this.pass ? PASS : this.low1 ? (this.over1 && this.near === this.over1 ? .84 : .66) : 1.05 * (this.fit1 || 1), go(this.fit1 < 1 ? 3.2 : 1.6)), hey = document.querySelector('.hey')?.getBoundingClientRect(), end = !!hey && hey.top < H * (this.to ? .88 : .80) && y > 40, g = this.grip; this.R = S * .36 * Z;
-    if (end !== !!this.to) { this.to = +end; el.tabIndex = end ? 0 : -1; if (end) { el.removeAttribute('aria-hidden'); el.setAttribute('aria-label', 'Back to top'); } else { el.setAttribute('aria-hidden', 'true'); el.removeAttribute('aria-label'); if (document.activeElement === el) el.blur(); } el.classList.toggle('end', end); }
-    this.still += dt; if (g || document.body.matches('.mn,.insp') || document.querySelector('.cal.on,#dash,dialog[open]') || document.activeElement?.matches?.('input,textarea,select,[contenteditable]')) this.still = 0;
-    /* the immersive section has the screen to itself: the stone goes at once and comes back, by magic, at a new place when it is over */
-    /* it never lies over words: where they come under it, it dissolves, and it comes back at an empty place (30 Dec, the user) */
-    if (t - (this.asked ?? -9) > .1 || t < this.asked) { this.asked = t; const [x, q] = this.away && this.gone >= 1 && this.spot ? this.spot : [this.x, this.y], a = S * Z * .34 + 8, b = S * Z * .44 + 8, e = clamp(ds * 6, -90, 90), hit = (r) => !!r && r.right > x - a && r.left < x + a && r.bottom > q - b && r.top < q + b, pile = document.querySelector('#pile')?.getBoundingClientRect(); this.worded = !small && !end && !this.dove && !g && !(t < this.free) && (words(x - a, q - b + Math.min(e, 0), x + a, q + b + Math.max(e, 0)) || [...document.querySelectorAll('.says figure,.role')].some((c) => hit(c.getBoundingClientRect())) || !!pile && hit({ left: pile.left, right: pile.right, top: pile.top + pile.height * .35, bottom: pile.bottom })); }
-    const fly = document.querySelector('.fly')?.getBoundingClientRect(), full = document.querySelector('.reel .rc')?.getBoundingClientRect(), tl = document.querySelector('.sec.work .tiles')?.getBoundingClientRect(), row1 = document.querySelector('.says .row')?.getBoundingClientRect(), moving = !!row1 && row1.top < H * .62 && row1.bottom > H * .38, busy = (!!this.crowd || moving) && !(t < this.thrown) && !end && !g && !this.pass && !this.low1 && !(tl && tl.top < H * .7 && tl.bottom > H * .3), dp = fly ? -fly.top / (fly.height - H) : 9, dive = this.dive = !!fly && stage.path && !end && fly.top < H * .4 && dp < 1.04 /* it lies in the middle until the section has gone */, away0 = (!dive && !end && !g && this.worded || !dive && busy || !!fly && !stage.path && fly.top < H * .4 && fly.bottom > H * .8 || !dive && !!full && full.bottom > H * .45 && full.top < H * .55 && Math.max(full.left, W - full.right) < S * (this.away ? 1.15 : 1) && Math.max(full.top, H - full.bottom) < S * (this.away ? 1.0 : .85)), U = this.mat.uniforms, held1 = this.turned && t - this.turned < .6 && t >= this.turned && !dive, away = held1 ? !!this.away : away0; /* it never changes its mind twice within a moment: that would flicker */ if (dive) this.still = 0; if (away !== !!this.away) { this.away = away; this.turned = t; if (away) { this.slip = 0; this.grip = null; this.on = false; this.shy = !!this.worded; el.style.pointerEvents = 'none'; } else { if (this.shy && this.spot) this.goal = [...this.spot]; else this.spot = null; this.back = true; } }
-    /* "Inside the stone" (path.js): it goes to the middle of the window and waits there; the section takes its place, lets the visitor in, and hands it back at the end */
-    if (dive !== !!this.dove) { this.dove = dive; if (dive) { this.slip = 0; this.grip = null; this.on = this.crowd = this.hop = false; this.pass = null; this.fit1 = 1; el.style.pointerEvents = 'none'; } else { this.spot = null; this.wait = 0; this.goal = [this.x, this.y]; } }
-    { const v = dive ? stage.veil || 0 : 0; if (v !== this.veiled) { this.veiled = v; el.style.opacity = v ? 1 - v : ''; } }
-    this.quiet = Math.abs(ds) > .5 ? 0 : (this.quiet || 0) + dt; if (this.hop && (g || end || this.low1 || this.pass || away)) this.hop = false; if (this.hop && this.gone >= 1 && this.spot) { this.hop = false; [this.x, this.y] = this.spot; this.goal = [...this.spot]; this.vx = this.vy = 0; }
-    this.gone = calm ? +away : clamp(this.gone + (away || this.hop ? dt / .38 : -dt / (dive ? .35 : 1.1))); el.style.visibility = away && this.gone >= 1 ? 'hidden' : ''; if ((busy || this.worded) && !dive && this.gone >= 1 && t > this.wait) { this.wait = t + .3; this.pane.far = Math.max(W, H); if (!(this.low1 && this.gap(W, H, S))) this.search(W, H, S); }
-    if (away && this.gone >= 1) return this.stood ? false : (this.stood = true, U.gone.value = 1, undefined);
-    /* among the work pictures it goes behind them and only looks out between them; it changes sides before it touches the first one */
-    { const w = document.querySelector('.sec.work .tiles')?.getBoundingClientRect(), m = this.R * (this.low1 ? 2.05 : 1.7) /* leaves later than it came, so that it never flickers at the edge */, low = !!w && !end && w.top < this.y + m && w.bottom > this.y - m; if (low !== !!this.low1) { this.low1 = low; el.classList.toggle('low', low); this.pane.bare = low; this.cover = false; if (this.at0) this.at0[2] = -9; } document.documentElement.classList.toggle('hold', low && !touch && (!!g || !!this.on)); }
-    /* where to be */
-    let gx, gy, K = 4.2, D = 3.9; const free = !g && t < this.free && !end && !dive; /* a thrown stone, too, goes to the middle at once when the tunnel section begins */
-    if (dive) { gx = W / 2; gy = H / 2; K = 16; D = 7.6; this.spot = null; if (dp > .5 && this.veiled >= 1) { this.x = gx; this.y = gy; this.vx = this.vy = 0; } }
-    else if (end) { const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')), at = hey.top + hey.height * (small ? .3 : .45), links = document.querySelector('.fc .lg')?.getBoundingClientRect(); gx = W - pad - S * .36 - (small ? 14 : clamp(W * .07, 48, 140)); gy = at < S * .62 && links ? (small ? links.top + links.height / 2 : Math.max(S * .5, links.top - S * .5)) : Math.min(at, H - S * .5 - (small ? 84 : 20)); this.low = !small && links ? clamp((links.top - gy) / (S * .5), .62, 1) : 1; K = 30; D = 9; gy += Math.sin(t * .8) * S * .025 - this.hot * S * .06; }
-    else { if (t > this.wait || !this.spot) { this.wait = t + (this.low1 ? .12 : Math.abs(ds) < .5 ? .6 : .3); this.pane.far = Math.max(W, H); if (!(this.low1 && this.gap(W, H, S))) this.search(W, H, S); this.ground(); } [gx, gy] = this.spot; { /* never a straight line and never the same way twice; a new place is approached with a slow start */
-        const c = this.goal ||= [gx, gy], k = go(2.3), w = S * (this.low1 || this.pass ? .03 : (this.fit1 < 1 ? .02 : .08) + (this.room || 0) * .30); if (Math.hypot(this.x - c[0], this.y - c[1]) > W * .6) { c[0] = this.x; c[1] = this.y; } c[0] += (gx - c[0]) * k; c[1] += (gy - c[1]) * k; gx = c[0] + (Math.sin(t * .37) + .45 * Math.sin(t * .83 + 2)) * w; gy = c[1] + (Math.sin(t * .51 + 1) + .4 * Math.sin(t * 1.07 + 4)) * w * .8; } }
-    /* once a visit it crosses the big name, slowly and large, so that the letters can be seen bending in it; a grab or a scroll ends that */
-    if (this.pass) { const n = stage.name, u = clamp((t - this.pass) / 9), e = u * u * (3 - 2 * u); if (u >= 1 || y > 60 || g || end || away || !this.home || !n) { this.pass = null; this.spot = null; this.wait = 0; this.goal = [this.x, this.y]; } else { const m = S * PASS * .30, to = (n[4] ? Math.min(n[2], n[4]) : n[2]) - m; gx = mix(n[0] + m * 1.1, Math.max(to, n[0] + m * 1.2), e); gy = (n[1] + n[3]) / 2 - y - S * .08 + Math.sin(u * Math.PI * 1.6 + .4) * S * .13; K = 7; D = 5.2; } }
-    if (this.on && !g && !end && !touch && !this.pass) { gx = this.x; gy = this.y; K = 0; D = 14; } /* the mouse is on it: it waits to be taken */
-    if (!this.here && this.home && !calm && y < 40 && !this.passed) { if (stage.name && t > (this.hold ||= t + 1.3)) { this.passed = true; this.pass = t; const n = stage.name; gx = n[0] + S * PASS * .33; gy = (n[1] + n[3]) / 2 - S * .03; this.zoom = PASS; this.gone = 1; } else if (t < (this.late ||= t + 4)) { el.style.visibility = 'hidden'; return false; } }
-    { const k = this.pass ? 1.6 : 1; if (k !== (this.sharp || 1) && (k > 1 || Z < 1.2)) { this.sharp = k; this.pane.size(k > 1 ? 1024 : touch ? 256 : 640); this.map.dispose(); this.fine ||= this.dpr; this.dpr = k > 1 ? Math.min(devicePixelRatio || 1, 1.6) * gfx.k * k : this.fine; this.fit(); } }
-    if (!this.here || this.back) { this.here = true; this.x = gx; this.y = gy; this.vx = 0; this.vy = -60; if (this.back) this.av.set(1, 7, .5); this.back = false; }
-    const held = g && !this.to, n = Math.max(1, Math.ceil(dt * 120)), h1 = dt / n, was0 = this.vx, was1 = this.vy; if (held) { gx = this.ptr[0] + g.dx; gy = this.ptr[1] + g.dy; K = 420; D = 34; } /* in the hand it hangs on a stiff spring, so it has weight */
-    if (!end && !held && !dive && ds) { const pull = clamp(ds, -160, 160); this.vy -= pull * 1.05; this.av.x += pull * .0028; this.av.y += pull * .0008; } /* the page takes it along and makes it roll */
-    if (free) { K = 0; D = .8; } for (let i = 0; i < n; i++) { this.vx += ((gx - this.x) * K - this.vx * D) * h1; this.vy += ((gy - this.y) * K - this.vy * D) * h1; this.x += this.vx * h1; this.y += this.vy * h1; }
-    if (held) { /* held off its middle it swings round the hand, and it tips over in the way it is moved */
-      const fx = (this.vx - was0) / dt, fy = (this.vy - was1) / dt, m = 1 / (this.R * this.R + 1), q = go(9); this.av.z += clamp((-g.dx * fy + g.dy * fx) * m * -.9, -60, 60) * dt; this.av.x += (clamp(this.vy * .0032, -5, 5) - this.av.x) * q; this.av.y += (clamp(this.vx * .0032, -5, 5) - this.av.y) * q; }
-    if (free) { const m = this.R; for (const [p, v, a] of [['x', 'vx', W], ['y', 'vy', H]]) { if (this[p] < m && this[v] < 0 || this[p] > a - m && this[v] > 0) { sound.knock(clamp(Math.abs(this[v]) / 1800), 1.2); const o = v === 'vx' ? 'vy' : 'vx', side = this[p] < m ? 1 : -1; this[p] = clamp(this[p], m, a - m); this[v] *= -.62; /* a heavy knock: it loses speed, and rubbing along the wall sets it turning */ this.av.z += clamp(this[o] * side * (v === 'vx' ? .004 : -.004), -5, 5); this[o] *= .86; this.av.multiplyScalar(.8); } } }
-    if (!g && !end) { const fast = Math.max(700, Math.hypot(this.vx, this.vy)); this.vx += clamp(stage.hit[0], -900, 900); this.vy += clamp(stage.hit[1], -900, 900); this.av.z -= clamp(stage.hit[0] * .004, -2, 2); const now = Math.hypot(this.vx, this.vy); if (now > fast) { this.vx *= fast / now; this.vy *= fast / now; } } stage.hit[0] = stage.hit[1] = 0;
-    if (calm && !held) { this.x = gx; this.y = gy; }
-    this.hot += ((this.on && !g ? 1 : 0) - this.hot) * go(9); this.pop = Math.max(0, (this.pop || 0) - dt * 2.2);
-    /* left alone for a while it turns clear, and it stays away as long as nobody moves; then it comes back the same way at another empty place */
-    if (Math.abs(ds) > 1 || this.on || g || end || away || dive || this.gone || free || calm || this.low1 || this.pass) this.slip = 0; else if (!this.slip && this.still > 8.5) this.slip = 1e-4;
-    if (this.slip) { this.slip += dt; if (this.still < .2) { if (this.clear >= 1) { this.shun = [this.x, this.y]; this.spot = null; this.search(W, H, S); this.shun = null; [this.x, this.y] = this.spot; this.goal = [...this.spot]; this.wait = t + 5; this.vx = this.vy = 0; } this.slip = 0; } }
-    this.clear = clamp((this.clear || 0) + (this.slip ? dt / 1.8 : -dt / (dive ? .35 : 1.3))); const seen1 = Math.max(this.gone, this.clear); this.mesh.visible = seen1 < 1;
-    this.big = (1 - .06 * soft(0, 1, seen1)) * (1 + Math.sin(this.pop * Math.PI) * .05);
-    /* turning: a heavy thing keeps its swing for long and comes down to a calm roll whose axis wanders */
-    const rest = go(held ? .2 : .85); this.av.x += (.07 + .05 * Math.sin(t * .23) - this.av.x) * rest; this.av.y += (.20 + .06 * Math.sin(t * .31 + 2) - this.av.y) * rest; this.av.z += (.05 * Math.sin(t * .19 + 4) - this.av.z) * rest; const l = Math.min(this.av.length(), 14);
-    if (l && !calm) this.turn.premultiply(this.dq.setFromAxisAngle(this.ax.copy(this.av).normalize(), l * dt)).normalize(); if (end) this.turn.slerp(this.dq.setFromAxisAngle(this.ax.set(.1, 1, .08).normalize(), Math.sin(t * .5) * mix(.42, .10, this.hot)), go(mix(2.2, 6, this.hot))); this.mesh.quaternion.copy(this.turn); this.mesh.scale.setScalar(this.big * (1 - .30 * (this.lit || 0))); /* the arrow smaller than the stone, 28 Dec; was 1 + .12 */
-    /* the lamp, only in the footer: it comes up softly and then burns without the least trembling; under the mouse a little brighter. The halo in the style sheet is only touched when it changes: making it anew in every frame flickers */
-    { const up = end && this.lit > .9; this.burn = clamp((this.burn || 0) + (up ? dt / 1.4 : this.still < .5 ? -dt / .4 : -dt / .7)); const k = this.lampK = Math.round((calm ? +(this.burn > 0) : ((b) => (b < .10 ? b * 5 : b < .17 ? .12 : b < .26 ? .75 : b < .33 ? .25 : soft(.33, .85, b)))(this.burn) /* it comes on like a tube: two short blinks, then it burns steadily */) * (.92 + .08 * this.hot) * 100) / 100; U.lamp.value = k; if (k !== this.lampS) { this.lampS = k; el.style.setProperty('--lamp', k); el.classList.toggle('lamp', k > 0); } if (k > 0 || stage.lamp) { stage.lamp = k > 0 ? { x: this.x, y: this.y, k } : null; const f = document.querySelector('.ft .glow'); if (f && end) { const q = f.parentElement.getBoundingClientRect(); f.style.transform = `translate3d(${(this.x - q.left).toFixed(1)}px,${(this.y - q.top).toFixed(1)}px,0)`; f.style.opacity = k; } } }
-    stage.stone = { x: this.x, y: this.y, unit: S * Z * this.big / 2.64, q: this.mesh.quaternion, on: !end, grip: !!g, seen: 1 - seen1 /* the tunnel opens only out of a stone that can be seen */, t };
-    U.gone.value = seen1; this.bow = clamp((this.bow || 0) + (end && this.bent ? dt : -dt) / (calm ? .01 : 1.15)); U.lit.value = this.lit = soft(0, 1, this.bow); /* the ice melts from the stone into the arrow and back */ this.mesh.position.y = .27 * this.lit * this.big;
-    if (!touch && !g && this.ptr && !away && !dive) { const on = !this.cover && this.onStone(...this.ptr); if (on !== this.on) { this.on = on; el.style.pointerEvents = on ? 'auto' : 'none'; } }
-    el.style.transform = `translate3d(${(this.x - S / 2).toFixed(2)}px,${(this.y - S / 2).toFixed(2)}px,0) scale(${Z.toFixed(4)})`;
-    /* its shadow lies soft and wide on the page, and the light that went through the ice falls as a bright spot into it; both wander as it turns */
-    { const a = this.ax2.set(0, 1, 0).applyQuaternion(this.turn), r = Math.atan2(-a.x, a.y), sway = Math.sin(r * 2) * .5, gone = 1 - soft(0, 1, seen1), day = this.day = mix(this.day ?? 1, this.bright ?? 1, go(4)); this.shade.style.transform = `translate3d(${(S * (.05 + sway * .07)).toFixed(1)}px,${(S * (.15 - .04 * Math.abs(a.z))).toFixed(1)}px,0) rotate(${(-.62 + sway * .35).toFixed(3)}rad) scale(${(.96 + .06 * Math.abs(a.z)).toFixed(3)},${(1 - .10 * Math.abs(a.z)).toFixed(3)})`; this.shade.style.opacity = (gone * (1 - this.lit) * (1 - (this.lampK || 0) * .8)).toFixed(3); this.glint.style.opacity = (day * (.8 + .2 * Math.sin(r * 3 + a.z * 4))).toFixed(3); }
-    const calm1 = !held && !seen1 && Math.abs(ds) < .5; this.pane.wait = calm1 ? .9 : .3; this.stood = false; /* sixty pictures a second are smooth; screens that run at 120 need no more while it drifts */ if (dive && this.veiled >= 1) return false; if (!this.force && calm1 && !this.pop && !this.gone && dt < .0115 && (this.odd = !this.odd)) return false;
-    { /* the picture of the page is made anew only when the page or the stone has moved far enough; what lives on the page (video, 3D) is caught five times a second */
-      const p = this.at0 ||= [0, 0, -9, 0, 1], un = S * Z / 2.64; if (this.force || Math.abs(y - p[3]) > .5 || Math.hypot(this.x - p[0], this.y - p[1]) > S * .10 || t - p[2] > (calm1 ? .2 : .1) || Math.abs(Z / p[4] - 1) > .03) { p[0] = this.x; p[1] = this.y; p[2] = t; p[3] = y; p[4] = Z; this.pane.draw(this.x, this.y, S * Z * SPAN, t); this.map.needsUpdate = true; }
-      U.off.value.set((this.x - p[0]) / un, (p[1] - this.y) / un); }
-    if (touch && t - this.look > .15 && !g) { this.look = t; const r = this.R * .6; el.style.pointerEvents = this.to || ![[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => this.under(this.x + a, this.y + b)) ? 'auto' : 'none'; }
+    const el = this.el; if (!this.made || !document.body.classList.contains('go')) { el.style.visibility = 'hidden'; return false; } el.style.visibility = '';
+    if (gfx.k !== this.kk) { this.kk = gfx.k; this.dpr = Math.max(.8, Math.min(devicePixelRatio || 1, 1.6) * gfx.k); this.fit(); } /* a slow machine gets fewer pixels, not fewer frames */
+    dt = Math.min(dt, .05); this.tm = t; const U = this.mat.uniforms, S = this.S = el.offsetWidth, W = document.documentElement.clientWidth, H = innerHeight, small = W < 821, y = scrollY, ds = y - this.sy, go = (v) => 1 - Math.exp(-v * dt); this.sy = y; const out = -S * .75;
+    const hey = document.querySelector('.hey')?.getBoundingClientRect(), fly = stage.path ? document.querySelector('.fly')?.getBoundingClientRect() : null, near = !!hey && hey.top < H * 1.3, foot = !!hey && hey.top < H * (small ? .84 : .52) && (y > 40 || document.documentElement.scrollHeight <= H + 40);
+    const inside = !!fly && !near && fly.top < H * .4 && fly.bottom > H * .30;
+    /* 1 Jan 2027 07:11, the user: behind the black box of the tools it was not seen and yet pushed them. There it is now in front: it goes out above, falls into the box and lies among the tools, which it really touches */
+    const box = small ? null : document.querySelector('#pile')?.getBoundingClientRect(), g0 = this.grip, inBox = !!box && box.height > S && (this.mode === 'box' ? box.top < H * .62 && box.bottom > H * .30 : box.top < H * .48 && box.bottom > H * .42);
+    /* which of the five it is */
+    const was = this.mode; let m = was;
+    if (was === 'foot') { if (!foot) m = 'leave'; } else if (inside) m = 'inside'; else if (near) { m = 'leave'; if (foot && (calm || this.y <= out * .9 && this.bow <= 0)) m = 'foot'; } else if (was === 'inside') { if (!inside) m = 'roam'; } else if (was === 'leave') { const up = calm || this.y <= out * .9; m = inBox ? (up ? 'box' : 'leave') : this.isFront && !up ? 'leave' : 'roam'; } else if (was === 'box') { if (!inBox && !g0) m = 'leave'; } else if (inBox && !g0) m = 'leave';
+    if (Math.abs(ds) > H * 3 && m !== 'foot') { this.x = W * .7; this.y = out; this.vx = this.vy = 0; this.spot = null; } /* the page has leapt: it comes in from above */
+    if (m !== was) {
+      this.mode = m; this.grip = null; this.spot = null; this.calmed = false; this.rest = 0; this.over1 = false; document.documentElement.classList.remove('hold'); const f = m === 'foot';
+      if (m === 'box') { this.x = box.left + box.width * .5; this.y = calm ? box.bottom - S : out; this.vx = 0; this.vy = 260; this.av.set(1.6, 1.2, -.6); this.fell = t; } if (f) { this.x = NaN; this.av.set(2.6, 1.4, -.5); this.fell = t; } el.classList.toggle('end', f); el.tabIndex = f ? 0 : -1; el.style.pointerEvents = f ? 'auto' : 'none';
+      if (f) { el.removeAttribute('aria-hidden'); el.setAttribute('aria-label', 'Back to top'); } else { el.setAttribute('aria-hidden', 'true'); el.removeAttribute('aria-label'); if (document.activeElement === el) el.blur(); }
+    }
+    /* in front of the page only inside the section and in the footer; it changes sides where nobody sees it */
+    if (m === 'inside' || m === 'foot' || m === 'box') this.front(true); else if (m === 'roam' || this.y < out * .9) this.front(false);
+    const g = this.grip; let gx = this.x, gy = this.y, K = 5, D = 4.5, Z = 1.05, settled = 0;
+    if (m === 'roam') {
+      if (Math.abs(ds) > .5) { this.rest = Math.min(this.rest, 0); this.calmed = false; } else this.rest += dt;
+      if (!this.calmed && this.rest > (this.spot ? .3 : .05) && !g) { this.calmed = true; this.looks = 0; this.due = t + 1; this.search(W, H); } else if (this.calmed && !g && this.looks < 3 && t > this.due) { this.looks++; this.due = t + 1; this.search(W, H, true); } /* headings and cards still come in for a moment: it looks again, and moves only when its place has been taken */
+      if (this.spot) { gx = this.spot[0] + (Math.sin(t * .37) + .45 * Math.sin(t * .83 + 2)) * S * .045; gy = this.spot[1] + (Math.sin(t * .51 + 1) + .4 * Math.sin(t * 1.07 + 4)) * S * .04; Z *= this.want; } else { K = 0; D = 2; }
+    } else if (m === 'inside') { /* in the middle; when the section has gone by, it lies in the gap under it and goes up with the page */
+      const next = document.querySelector('.fly')?.nextElementSibling, gap = next ? parseFloat(getComputedStyle(next).paddingTop) || 0 : 0; gx = W / 2; gy = Math.min(H / 2, fly.bottom + gap * .5); K = 26; D = 10; const v = stage.veil || 0; if (v >= 1) { this.x = gx; this.y = gy; this.vx = this.vy = 0; }
+    } else if (m === 'box') { const a = t - this.fell, far = Math.max(0, box.width / 2 - S * .8); gx = box.left + box.width / 2 + Math.sin(Math.max(0, a - 2.5) * .24) * far * .8; gy = Math.min(box.bottom - S * (.60 + .10 * Math.sin(a * .5)), H - S * .4); K = 7; D = 4.2; if (ds) this.y -= ds;
+    } else if (m === 'leave') { gy = out * 1.25; K = 5; D = 3.6; } else {
+      const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')), at = hey.top + hey.height * (small ? .3 : .45), links = document.querySelector(small ? '.fc .lg' : '.ft .cta')?.getBoundingClientRect(), left = Math.max(0, document.documentElement.scrollHeight - H - y);
+      gx = W - pad - S * .36 - (small ? 14 : clamp(W * .02, 16, 40)); gy = at < S * .62 && links ? (small ? links.top + links.height / 2 : Math.max(S * .5, links.top - S * .5)) : Math.min(at, H - S * .5 - (small ? 84 : 20)); if (!small) gy = Math.min(gy, Math.max(S * .5, at - left * .5)); Z = !small && links ? clamp((links.top - gy) / (S * .5), .62, 1) : 1;
+      if (this.x !== this.x) { this.x = gx + S * .10; this.y = calm ? gy : out; this.vx = 0; this.vy = 120; } gy += Math.sin(t * .8) * S * .02 - this.hot * S * .05; const k = soft(.5, 2.2, t - this.fell); K = mix(9, 30, k); D = mix(5, 9, k); settled = Math.hypot(this.x - gx, this.y - gy) < S * .45 && (at < H * .7 || left < 8) ? 1 : 0;
+    }
+    /* moving: one spring, small steps; in the hand a stiff one */
+    if (g) { gx = this.ptr[0] + g.dx; gy = this.ptr[1] + g.dy; K = 320; D = 30; }
+    if (!g && (m === 'roam' || m === 'leave') && ds) { const c = clamp(ds, -90, 90); this.y -= c * (m === 'leave' ? .5 : .16); this.av.x += c * .0022; this.av.y += c * .0008; } /* the page takes it along a little and makes it roll */
+    { const h = stage.hit; if ((m === 'roam' || m === 'box') && !g) { const w = m === 'box' ? .35 : 1; this.vx += clamp(h[0] * w, -500, 500); this.vy += clamp(h[1] * w, -500, 500); } h[0] = h[1] = 0; }
+    const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { this.vx += ((gx - this.x) * K - this.vx * D) * h; this.vy += ((gy - this.y) * K - this.vy * D) * h; this.x += this.vx * h; this.y += this.vy * h; }
+    if (calm && !g) { this.x = gx; this.y = gy; } if (m === 'roam' && !this.spot) { this.x = clamp(this.x, S * .2, W - S * .2); this.y = clamp(this.y, out, H - S * .2); }
+    this.size += (Z - this.size) * go(m === 'roam' ? 1.8 : 4);
+    /* turning: a heavy thing that keeps its swing and comes down to a calm roll */
+    this.hot += ((this.over1 && !g ? 1 : 0) - this.hot) * go(7); this.pop = Math.max(0, this.pop - dt * 2.2); const r = go(g ? 2 : .85); if (g) { this.av.x += clamp(this.vy * .003, -4, 4) * r; this.av.y += clamp(this.vx * .003, -4, 4) * r; }
+    this.av.x += (.07 + .05 * Math.sin(t * .23) - this.av.x) * r; this.av.y += (.20 + .06 * Math.sin(t * .31 + 2) - this.av.y) * r; this.av.z += (.05 * Math.sin(t * .19 + 4) - this.av.z) * r; const l = Math.min(this.av.length(), 12); if (l && !calm) this.turn.premultiply(this.dq.setFromAxisAngle(this.ax.copy(this.av).normalize(), l * dt)).normalize();
+    /* the ice becomes the arrow, and the arrow lights up */
+    const f = m === 'foot'; if (f) this.turn.slerp(this.dq.setFromAxisAngle(this.ax.set(.1, 1, .08).normalize(), Math.sin(t * .5) * mix(.42, .10, this.hot)), go(mix(2.2, 6, this.hot)));
+    if (f && settled) this.turned = true; if (!f) this.turned = false; this.bow = calm ? +(f && !!this.bent) : clamp(this.bow + (f && this.turned && this.bent ? dt / 1.3 : m === 'leave' ? -dt / .7 : f ? 0 : -dt / .5)); const lit = U.lit.value = soft(0, 1, this.bow);
+    this.burn = clamp(this.burn + (f && lit > .9 ? dt / 1.4 : -dt / .4)); const lamp = Math.round(soft(0, .8, this.burn) * (.92 + .08 * this.hot) * 100) / 100; U.lamp.value = lamp; if (lamp !== this.lamp) { this.lamp = lamp; el.style.setProperty('--lamp', lamp); el.classList.toggle('lamp', lamp > 0); }
+    if (lamp > 0 || stage.lamp) { stage.lamp = lamp > 0 ? { x: this.x, y: this.y, k: lamp } : null; const q = document.querySelector('.ft .glow'); if (q) { const b = q.parentElement.getBoundingClientRect(); q.style.transform = `translate3d(${(this.x - b.left).toFixed(1)}px,${(this.y - b.top).toFixed(1)}px,0)`; q.style.opacity = lamp; } }
+    /* to the screen */
+    const big = this.size * (1 + Math.sin(this.pop * Math.PI) * .05) * (1 - .30 * lit), veil1 = m === 'inside' ? stage.veil || 0 : 0; this.mesh.quaternion.copy(this.turn); this.mesh.scale.setScalar(big / this.size); this.mesh.position.y = .27 * lit;
+    stage.stone = { x: this.x, y: this.y, unit: S * this.size / 2.64, q: this.mesh.quaternion, on: m !== 'foot', front: this.isFront, over: this.over1, grip: !!g, seen: 1, t };
+    if (veil1 !== this.veiled) { this.veiled = veil1; el.style.opacity = veil1 ? 1 - veil1 : ''; } el.style.transform = `translate3d(${(this.x - S / 2).toFixed(2)}px,${(this.y - S / 2).toFixed(2)}px,0) scale(${this.size.toFixed(4)})`;
+    if (veil1 >= 1 || this.y < out * .98 && !this.force) return false;
+    { const a = this.ax.set(0, 1, 0).applyQuaternion(this.turn), w = Math.atan2(-a.x, a.y), sway = Math.sin(w * 2) * .5; this.shade.style.transform = `translate3d(${(S * (.05 + sway * .07)).toFixed(1)}px,${(S * (.15 - .04 * Math.abs(a.z))).toFixed(1)}px,0) rotate(${(-.62 + sway * .35).toFixed(3)}rad) scale(${(.96 + .06 * Math.abs(a.z)).toFixed(3)},${(1 - .10 * Math.abs(a.z)).toFixed(3)})`; this.shade.style.opacity = ((1 - lit) * (1 - lamp * .8)).toFixed(3); } /* no warm light beside it: 1 Jan 2027 06:57 */
+    /* what it bends: behind the page there is only the ground, one even colour, drawn once; in front of it the page itself */
+    const p = this.at0, un = S * this.size / 2.64;
+    if (!this.isFront) { if (!p) { this.at0 = [0, 0, 0, 0, 1]; const c = this.pane.g, b = getComputedStyle(document.body).backgroundColor; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = /,\s*0\)$/.test(b) ? '#fff' : b; c.fillRect(0, 0, this.pane.c.width, this.pane.c.height); this.map.needsUpdate = true; } U.off.value.set(0, 0); }
+    else { if (!p || Math.abs(y - p[3]) > .5 || Math.hypot(this.x - p[0], this.y - p[1]) > S * .10 || t - p[2] > .2 || Math.abs(this.size / p[4] - 1) > .03) { this.at0 = [this.x, this.y, t, y, this.size]; this.pane.wait = .5; this.pane.far = S * 1.5; this.pane.draw(this.x, this.y, S * this.size * SPAN, t); this.map.needsUpdate = true; } const o = this.at0; U.off.value.set((this.x - o[0]) / un, (o[1] - this.y) / un); }
   }
 }

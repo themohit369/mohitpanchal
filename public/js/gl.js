@@ -108,7 +108,7 @@ class Hard {
   }
   /** H: how high the picture is in units of its world. */
   move(H, dt, t) {
-    const s = stage.stone, b = this.b, r = this.c.getBoundingClientRect(), u = this.u = r.height / H, near = s && s.on && t - s.t < .3 && s.x > r.left - 200 && s.x < r.right + 200 && s.y > r.top - 200 && s.y < r.bottom + 200; if (!near) { b.position.set(0, 90, 0); b.velocity.setZero(); this.out = true; return; }
+    const s = stage.stone, b = this.b, r = this.c.getBoundingClientRect(), u = this.u = r.height / H, near = s && s.on && s.front && t - s.t < .3 && s.x > r.left - 200 && s.x < r.right + 200 && s.y > r.top - 200 && s.y < r.bottom + 200; if (!near) { b.position.set(0, 90, 0); b.velocity.setZero(); this.out = true; return; }
     const x = (s.x - r.left - r.width / 2) / u, y = (r.top + r.height / 2 - s.y) / u, k = s.unit / u; if (Math.abs(k - (this.k || 0)) > .01) { this.k = k; b.shapes.forEach((q, i) => { q.radius = q.own[1] * k; q.updateBoundingSphereRadius(); b.shapeOffsets[i].set(0, q.own[0] * k, 0); }); b.updateBoundingRadius(); b.aabbNeedsUpdate = true; }
     if (this.out || Math.hypot(x - b.position.x, y - b.position.y) > 9) { this.out = false; b.position.set(x, y, 0); b.velocity.setZero(); } else { const q = 1 / Math.max(dt, .008); b.velocity.set(clamp((x - b.position.x) * q, -60, 60), clamp((y - b.position.y) * q, -60, 60), 0); } b.position.z = 0; b.quaternion.set(s.q.x, s.q.y, s.q.z, s.q.w); b.aabbNeedsUpdate = true;
   }
@@ -125,7 +125,7 @@ export class Pile extends View {
     this.walls[0].quaternion.setFromEuler(-Math.PI / 2, 0, 0); this.walls[1].quaternion.setFromEuler(0, Math.PI / 2, 0); this.walls[2].quaternion.setFromEuler(0, -Math.PI / 2, 0);
     this.ball = new C.Body({ type: C.Body.KINEMATIC, mass: 0 }); this.ball.addShape(new C.Sphere(.55)); this.ball.position.set(0, 90, 0); this.world.addBody(this.ball);
     this.track(host);
-    host.addEventListener('pointerdown', () => { const p = this.at(); this.held = this.items.find((o) => { const l = o.b.pointToLocalFrame(new C.Vec3(p.x, p.y, 0)); return Math.abs(l.x) < o.w / 2 && Math.abs(l.y) < .55; }); if (this.held) { sound.click(); if (touch) this.held.b.velocity.y += 9; } });
+    host.addEventListener('pointerdown', () => { if (stage.stone?.over) return; const p = this.at(); this.held = this.items.find((o) => { const l = o.b.pointToLocalFrame(new C.Vec3(p.x, p.y, 0)); return Math.abs(l.x) < o.w / 2 && Math.abs(l.y) < .55; }); if (this.held) { sound.click(); if (touch) this.held.b.velocity.y += 9; } });
     this.up = () => { this.held = null; }; addEventListener('pointerup', this.up); host.addEventListener('pointercancel', this.up);
   }
   build() {
@@ -191,8 +191,8 @@ const ROUND = `float rr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(m
  */
 const QUAD = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export class Liquid extends View {
-  constructor(canvas, host, text, { color = COL.ink, paper = 0xffffff, urls = null, win = null, low = 0, like = null } = {}) {
-    super(canvas); this.dpr = Math.min(devicePixelRatio || 1, 2); this.host = host; this.text = text; this.win = win; this.low = low; this.like = like; this.urls = urls; this.n = 0; this.pt = 0; this.age = -1; this.shown = 0; this.marks = [];
+  constructor(canvas, host, text, { color = COL.ink, paper = 0xffffff, urls = null, win = null, low = 0, like = null, up = false, words = null } = {}) {
+    super(canvas); this.words = words; this.dpr = Math.min(devicePixelRatio || 1, 2); this.host = host; this.text = text; this.win = win; this.up = up; this.low = low; this.like = like; this.urls = urls; this.n = 0; this.pt = 0; this.age = -1; this.shown = 0; this.marks = [];
     this.camera = new T.OrthographicCamera(-1, 1, 1, -1, -1, 1); this.sheet = document.createElement('canvas'); this.map = new T.CanvasTexture(this.sheet); this.map.minFilter = T.LinearMipmapLinearFilter; this.map.colorSpace = T.NoColorSpace;
     this.flow = new T.DataTexture(new Uint16Array(4), 1, 1, T.RGBAFormat, T.HalfFloatType); this.flow.minFilter = this.flow.magFilter = T.LinearFilter; this.spot = new T.Vector2(); this.near = 0; this.last = null;
     const raw = (c) => new T.Color(c).convertLinearToSRGB(), v = (value) => ({ value });
@@ -231,20 +231,21 @@ export class Liquid extends View {
   }
   /** Draws the words so that their ink runs exactly from the first to the last column line. */
   resize() {
-    const { w, h } = this, c = this.sheet, x = c.getContext('2d'), css = getComputedStyle(document.documentElement), pad = parseFloat(css.getPropertyValue('--pad')) || 24, u = parseFloat(css.getPropertyValue('--u')) || 24, two = w < 700, lines = [this.text], font = (s) => `500 ${s}px ${HEAD},"Helvetica Neue",Arial,sans-serif`;
+    const { w, h } = this, c = this.sheet, x = c.getContext('2d'), css = getComputedStyle(document.documentElement), pad = parseFloat(css.getPropertyValue('--pad')) || 24, u = parseFloat(css.getPropertyValue('--u')) || 24, two = w < 700, lines = this.up || this.words && two ? this.text.split(' ') : [this.text], font = (s) => `500 ${s}px ${HEAD},"Helvetica Neue",Arial,sans-serif`;
     c.width = this.canvas.width; c.height = this.canvas.height; x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = font(100);
-    const lay = (l) => { const at = [...l].map((_, i) => x.measureText(l.slice(0, i + 1)).width - x.measureText(l[i]).width - i * 5.5), last = x.measureText(l[l.length - 1]), first = -x.measureText(l[0]).actualBoundingBoxLeft; return { l, at, first, wide: at[at.length - 1] + last.actualBoundingBoxRight - first }; }, set = lines.map(lay), fit = (list) => 100 * (w - pad * 2) / Math.max(...list.map((s) => s.wide));
+    const lay = (l) => { const at = [...l].map((_, i) => x.measureText(l.slice(0, i + 1)).width - x.measureText(l[i]).width - i * 5.5 - (l.slice(0, i + 1).split('it').length - 1) * 1.1 /* i and t touch, no hairline between them, 1 Jan 2027 */), last = x.measureText(l[l.length - 1]), first = -x.measureText(l[0]).actualBoundingBoxLeft; return { l, at, first, wide: at[at.length - 1] + last.actualBoundingBoxRight - first }; }, set = lines.map(lay), fit = (list) => 100 * (w - pad * 2) / Math.max(...list.map((s) => s.wide));
     /* `like`: as large as the name on the home page (a text to measure, or a function that gives the size) */
     const same = typeof this.like === 'function' ? this.like(w, pad) : this.like ? Math.min(fit([this.like].map(lay)), two ? 1e4 : innerHeight * .36) : 0;
-    const size = Math.min(fit(set), same || (this.win ? (two ? 1e4 : h * .36) : h * .98)), LH = size * (/[gjpqy]/.test(lines[0]) ? .98 : .88), cap = size * .73, tail = /[gjpqy]/.test(lines[lines.length - 1]) ? size * .21 : 0;
-    const pic = two && this.win ? Math.round((w - pad * 2) * .75) : 0, above = 78, base = pic ? above + pic + 24 + cap + (lines.length - 1) * LH : this.win ? h - this.low : (h + cap + (lines.length - 1) * LH - tail) / 2; x.font = font(size); this.marks = []; this.set = [];
+    const size = Math.min(fit(set), same || (this.up ? 1e4 : this.win ? (two ? 1e4 : h * .36) : h * .98)), Z = this.words && same || size, LH = Z * (this.up ? .77 : lines.length > 1 && this.words ? 1 /* the foot of the y stays clear of the line below, 1 Jan 2027 */ : /[gjpqy]/.test(lines[0]) ? .98 : .88), cap = Z * .73, tail = this.words || /[gjpqy]/.test(lines[lines.length - 1]) ? Z * .21 : 0;
+    const pic = two && this.win && !this.up ? Math.round((w - pad * 2) * .75) : 0, above = 78, head = this.up ? Math.max(6, Math.ceil(Z * .045)) : 0 /* room for the dot of the i */, base = this.up ? head + cap + (lines.length - 1) * LH : pic ? above + pic + 24 + cap + (lines.length - 1) * LH : this.win ? h - this.low : (h + cap + (lines.length - 1) * LH - tail) / 2; x.font = font(size); this.marks = []; this.set = [];
     set.forEach((s, n) => { const y = base - (lines.length - 1 - n) * LH; this.set.push({ x: pad, y: y - cap, w: s.wide * size / 100, h: cap }); [...s.l].forEach((ch, i) => { const X = pad + (s.at[i] - s.first) * size / 100; x.fillText(ch, X, y); if (ch !== ' ') this.marks.push([X, y - cap / 2]); }); });
-    if (same) { this.size = size; this.canvas.parentElement.style.height = Math.round(cap + (lines.length - 1) * LH + tail + (two ? 32 : 56)) + 'px'; }
+    if (this.words) this.canvas.style.setProperty('--mx', (two ? 0 : pad + (set[0].at[4] - set[0].first) * size / 100 - size * .02) + 'px');
+    if (same) { this.size = size; this.canvas.parentElement.style.height = Math.round(cap + (lines.length - 1) * LH + tail + (this.up ? head + 6 : two ? 32 : 56)) + 'px'; }
     this.map.dispose(); this.map.needsUpdate = true; this.cap = cap; const U = this.mat.uniforms; U.size.value.set(w, h); this.unit = U.unit.value = size / .216;
     this.cols = Math.max(2, Math.round(72 * w / this.unit)); this.rows = Math.max(2, Math.round(72 * h / this.unit)); this.pull = new Float32Array(this.cols * this.rows * 2); this.speed = new Float32Array(this.cols * this.rows * 2);
     this.flow.dispose(); Object.assign(this.flow.image, { data: new Uint16Array(this.cols * this.rows * 4), width: this.cols, height: this.rows }); this.flow.needsUpdate = true;
     
-    if (pic) { /* phones: the corner name, the picture under it (`above`), then the name, then the text */
+    if (this.up) { this.size = size; this.base = base; } else if (pic) { /* phones: the corner name, the picture under it (`above`), then the name, then the text */
       Object.assign(this.win.style, { left: pad + 'px', top: above + 'px', width: w - pad * 2 + 'px', height: pic + 'px' }); U.box.value.set(pad, above, w - pad * 2, pic); const st = this.host.style; this.seat(pad, above, w - pad * 2, pic); st.setProperty('--nb', base + 'px'); st.setProperty('--hh', base + 160 + 'px');
     } else if (this.win) {
       const top = base - cap - (lines.length - 1) * LH, room = top - u - (two ? 124 : 76), cw = (w - pad * 2 + 24) / 12, wide = (n) => cw * n - 24, most = [6, 5, 4, 3].find((n) => wide(n) * .69 <= room) || 3, /* whole columns: as many as the height allows, at most 8% of the picture's height may be cut */ W = two ? Math.min(w - pad * 2, room / .75) : wide(most), H = two ? W * .75 : Math.min(W * .75, Math.max(room, W * .69)), X = w - pad - W, Y = top - (two ? 24 : u) - H;
@@ -252,8 +253,14 @@ export class Liquid extends View {
     }
   }
   enter() { this.age = this.shown = 0; }
+  /** Another greeting: the word fades, the new one comes up in the same place and swings a little, as if the surface had been touched. "Say" stays. */
+  say(text) {
+    const el = this.canvas; el.classList.add('off');
+    setTimeout(() => { if (!el.isConnected) return; this.text = text; this.resize(); this.force = true; el.classList.remove('off'); if (!this.speed) return;
+      const two = this.w < 700, from = parseFloat(el.style.getPropertyValue('--mx')); for (let r = 0; r < this.rows; r++) for (let c = 0; c < this.cols; c++) { const x = (c + .5) * this.w / this.cols, y = (r + .5) * this.h / this.rows; if ((two ? y : x) > from + this.unit * .03) this.speed[(r * this.cols + c) * 2 + 1] = Math.sin(x / this.unit * 9) * this.unit * .22; } this.rest = false; }, 150);
+  }
   /** Tells the stone which place in the hero to keep free. */
-  keep() { const c = this.canvas.getBoundingClientRect(), B = this.mat.uniforms.box.value, s = this.set, l = s[s.length - 1]; if (l) stage.name = [c.left + s[0].x, c.top + scrollY + s[0].y - 8, c.left + Math.max(...s.map((v) => v.x + v.w)), c.top + scrollY + l.y + l.h * 1.3, c.left + B.x, c.top + scrollY + B.y, c.left + B.x + B.z, c.top + scrollY + B.y + B.w]; }
+  keep() { const f = this.frame, c = (f ? this.canvas.parentElement : this.canvas).getBoundingClientRect(), b = this.mat.uniforms.box.value, B = f ? { x: f[0] - c.left, y: f[1] - this.canvas.parentElement.offsetTop, z: f[2], w: f[3] } : b, s = this.set, l = s[s.length - 1], N = f && f[4]; if (l) stage.name = [c.left + s[0].x, c.top + scrollY + (N ? N[0] : s[0].y - 8), c.left + (N ? N[1] : Math.max(...s.map((v) => v.x + v.w))), c.top + scrollY + (N ? N[2] : l.y + l.h * 1.3), c.left + B.x, c.top + scrollY + B.y, c.left + B.x + B.z, c.top + scrollY + B.y + B.w]; }
   /** Tells the page where the picture sits, for what is placed on it. */
   seat(...v) { ['--wx', '--wy', '--ww', '--wh'].forEach((k, i) => this.host.style.setProperty(k, v[i] + 'px')); }
   /** Moves the surface on by one frame: every point sits on a soft spring and tugs at its neighbours. */
@@ -305,29 +312,30 @@ export class PageLayer {
     this.camera.aspect = w / h; this.camera.position.z = h / 2 / Math.tan(20 * Math.PI / 180); this.camera.updateProjectionMatrix(); dirty = true;
   }
   clear() {
-    this.planes.forEach((p) => { this.scene.remove(p.mesh); p.mesh.material.dispose(); }); this.planes = [];
+    this.planes.forEach((p) => { this.scene.remove(p.mesh); p.mesh.material.dispose(); }); this.planes = []; this.deck = this.dk = this.hot = null;
     if (this.line) { this.scene.remove(this.line); this.line.geometry.dispose(); this.line.material.dispose(); this.line = null; }
     dirty = true;
   }
   add(img, url) {
     const map = touch ? null : tex(url), mat = new T.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { map: { value: map }, size: { value: new T.Vector2(1, 1) }, vel: { value: 0 }, k: { value: 0 }, cy: { value: 0 }, m: { value: new T.Vector2(.5, .5) }, h: { value: 0 }, o: { value: 0 }, rad: { value: 24 }, ar: { value: 4 / 3 } },
+      transparent: true, depthWrite: false, uniforms: { map: { value: map }, size: { value: new T.Vector2(1, 1) }, vel: { value: 0 }, k: { value: 0 }, cy: { value: 0 }, m: { value: new T.Vector2(.5, .5) }, h: { value: 0 }, o: { value: 0 }, rad: { value: 24 }, ar: { value: 4 / 3 }, par: { value: 0 }, pz: { value: 0 } },
       vertexShader: `uniform float vel,o,k,cy;uniform vec2 size;varying vec2 u;void main(){u=uv;vec3 p=position;float c=sin(uv.x*3.14159);p.y+=c*vel*-.14/size.y*300.*.35;p.x*=1.-(1.-o)*.12;float n=1.-o;p.y-=n*n*.35;vec4 w=modelMatrix*vec4(p,1.);if(k>1e-6){float a=clamp((w.y-cy)*k,-1.57,1.57);w.y=cy+sin(a)/k;w.z+=(cos(a)-1.)/k;}w.z-=n*220.*sin(uv.y*3.14159);gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader: `uniform sampler2D map;uniform vec2 size,m;uniform float h,o,vel,rad,ar;varying vec2 u;${ROUND}
+      fragmentShader: `uniform sampler2D map;uniform vec2 size,m;uniform float h,o,vel,rad,ar,par,pz;varying vec2 u;${ROUND}
         void main(){vec2 q=u;float a=size.x/size.y;vec2 d=(u-m)*vec2(a,1.);float r=length(d);float b=smoothstep(.55,0.,r)*h;
-        q-=d/vec2(a,1.)*b*.34;q=(q-.5)*(1.-.05*h-.1*(1.-o))+.5;
+        q-=d/vec2(a,1.)*b*.34;q=(q-.5)*(1.-.05*h-.1*(1.-o)-.08*pz)+.5;q.y-=par*.04*pz; /* parallax: the picture lags a little behind its frame */
         vec2 cv=a>ar?vec2(1.,ar/a):vec2(a/ar,1.);q=(q-.5)*cv+.5;
         float s=(b*.012+abs(vel)*.004);vec2 dir=normalize(d+1e-4)*s;
         vec3 c=vec3(texture2D(map,q+dir).r,texture2D(map,q).g,texture2D(map,q-dir).b);
         float e=rr((u-.5)*size,size*.5,rad);float al=(1.-smoothstep(-.8,.8,e))*smoothstep(0.,.35,o);gl_FragColor=vec4(c,al);}`,
     });
     const mesh = new T.Mesh(this.geo, mat); mesh.frustumCulled = false; mesh.visible = false; this.scene.add(mesh);
-    const p = { img, url, cap: img.closest('.tile')?.querySelector('.cp'), mesh, map, u: mat.uniforms, h: 0, o: 0 }; this.planes.push(p);
+    const p = { img, url, cap: img.closest('.tile')?.querySelector('.cp'), mesh, map, u: mat.uniforms, h: 0, o: 0, z: 1 }; this.planes.push(p);
   }
   /** Reads where every picture sits on the page; called after layout changes, not every frame. */
   measure() {
     const y = scrollY;
     for (const p of this.planes) { const r = p.img.getBoundingClientRect(); p.x = r.left; p.y = r.top + y; p.w = r.width; p.hh = r.height; p.u.size.value.set(r.width, r.height); if (p.cap) { p.cap.style.transform = ''; const c = p.cap.getBoundingClientRect(); p.cx = c.left + c.width / 2; p.cy = c.top + y + c.height / 2; } p.u.rad.value = this.w < 821 ? 16 : 24; p.mesh.scale.set(r.width, r.height, 1); }
+    if (this.deck) { const r = this.deck.getBoundingClientRect(); this.dk = r.width ? { x: r.left + r.width / 2, y: r.top + y + r.height / 2, w: r.width, h: r.height } : null; }
     if (this.path) this.drawPath(); dirty = true;
   }
   drawPath() {
@@ -359,18 +367,32 @@ export class PageLayer {
     const cy = p.u.cy.value, w = this.h / 2 - (p.cy - y), a = clamp((w - cy) * k, -1.5, 1.5), f = this.camera.position.z, s = f / (f - (Math.cos(a) - 1) / k), x = p.cx - this.w / 2;
     p.cap.style.transform = `translate(${(x * (s - 1)).toFixed(1)}px,${(w - (cy + Math.sin(a) / k) * s).toFixed(1)}px) scale(${s.toFixed(4)},${(s * Math.cos(a)).toFixed(4)})`;
   }
+  /** The four prints above the rows: one pile, a loose spread, then each into its own place; all of it follows the scroll, nothing holds the page. Gives the middle on the screen, the size and the turn. */
+  /** From where to where the page runs while the prints are dealt: the whole pile in the window; the first row in the window, all four in their places. 1 Jan 2027 07:09, the user: in one scroll, so that one sees it, and no picture hidden behind another */
+  run() {
+    const d = this.dk, r = d && this.planes.find((p) => p.dk === 0); if (!r) return null; const H = this.see, a = Math.round(d.y + d.h / 2 - H + 8), b = Math.round(r.y - Math.max(24, Math.min(104, (H - r.hh - 64) / 2))); return b > a + 120 ? [a, b] : null;
+  }
+  deal(p, y) {
+    const d = this.dk, z = this.run(), H = this.see, i = p.dk, low = i > 1, soft = (k) => { k = clamp(k); return k * k * (3 - 2 * k); }, cx = p.x + p.w / 2, cy = p.y + p.hh / 2; if (!z) return null;
+    const u = clamp((y - z[0]) / (z[1] - z[0])); if (u >= 1) return null;
+    const k = clamp(low ? u / .84 : (u - .1) / .9), e = lerp(k, soft(k), .6), ex = e; /* the two of the second row go first and make room */
+    const open = soft((H * 1.02 - (d.y - d.h / 2 - y)) / (H * .62)), s0 = Math.min(d.h * .58 / p.hh, d.w * .40 / p.w), far = d.w / 2 - p.w * s0 * .5;
+    const x0 = d.x + [-1, .34, -.34, 1][i] * far * open, y0 = d.y + [-.17, -.15, .15, .17][i] * d.h * open, r0 = [-3, 2, 3, -2.5][i] * (.35 + .65 * open) * Math.PI / 180;
+    return { x: lerp(x0, cx, ex), y: lerp(y0, cy, e) - y, s: lerp(s0, 1, e), r: r0 * (1 - ex), e };
+  }
   update(dt, vel) {
+    if (this.dk) { this.hot = null; const y = scrollY; for (const p of this.planes) { if (p.dk === undefined) continue; const q = p.at = this.deal(p, y); const v = p.dk < 2 && this.planes.find((o) => o.dk === p.dk + 2)?.at; p.mesh.renderOrder = 9 - p.dk; if (p.cap) p.cap.style.opacity = q || v ? Math.min(q ? clamp((q.e - .8) / .2) : 1, v ? clamp((v.y - v.s * p.hh / 2 - (p.cy - y) - 14) / 50) : 1) : ''; if (!q) continue; const a = this.m.x - q.x, b = this.m.y - q.y, c = Math.cos(q.r), n = Math.sin(q.r); q.mx = (a * c + b * n) / (p.w * q.s) + .5; q.my = .5 - (b * c - a * n) / (p.hh * q.s); if (!this.hot && q.mx > 0 && q.mx < 1 && q.my > 0 && q.my < 1) this.hot = p; } }
     const real = scrollY, y = touch ? clamp(real - this.mg, 0, Math.max(0, document.getElementById('view').offsetHeight - this.h)) : real, on = []; this.vel = lerp(this.vel, clamp(vel / (touch ? 30 : 60), -1, 1) * (touch ? .9 : .6), 1 - Math.exp(-dt * 9)); if (Math.abs(this.vel) < .001) this.vel = 0;
     const to = .5 * (1 - Math.exp(-Math.max(0, Math.abs(vel) - 2) / (touch ? 18 : 28))); this.turn = lerp(this.turn, to, 1 - Math.exp(-dt * (to > this.turn ? 5 : 3.6))); if (this.turn < .002 && to < .002) this.turn = 0;
     const round = this.turn / (this.see * .6), mid = this.h / 2 - (real - y) - this.see / 2 + this.vel * this.see * .05, far = 80 + this.turn * this.see * .7;
     let busy = dirty || Math.abs(this.vel) > 0 || this.turn > 0 || y !== this.lastY;
     for (const p of this.planes) {
-      const t = p.y - y; if (touch && !this.keep(p, p.y - real)) { if (p.cap) p.cap.style.transform = ''; continue; } p.mesh.visible = t < this.h + far && t + p.hh > -far && !!p.map.ok; p.u.k.value = p.cap || p.img.closest('.abt') ? round : round * .5; p.u.cy.value = mid; if (p.hold) { p.mesh.visible = false; p.img.style.opacity = '0'; continue; } /* its picture is still on the way here */ if (p.cap) this.onDrum(p, y); if (!p.mesh.visible) continue; on.push(p);
-      const im = p.map.image; p.u.ar.value = im.width / im.height; const mx = (this.m.x - p.x) / p.w, my = 1 - (this.m.y - t) / p.hh, over = !touch && mx > 0 && mx < 1 && my > 0 && my < 1 && !document.body.classList.contains('lock');
-      if (p.y - real < this.see * .92) p.o = Math.min(1, p.o + dt * 1.1); const o = 1 - (1 - p.o) ** 4, h = p.h; p.h = lerp(p.h, over ? 1 : 0, 1 - Math.exp(-dt * 6)); if (p.h < .002) p.h = 0;
+      const q = this.dk && p.at, t = q ? q.y - p.hh / 2 : p.y - y; if (touch && !this.keep(p, p.y - real)) { if (p.cap) p.cap.style.transform = ''; continue; } p.mesh.visible = t < this.h + far && t + p.hh > -far && !!p.map.ok; p.u.k.value = p.cap || p.img.closest('.abt') ? round : round * .5; p.u.cy.value = mid; if (p.hold) { p.mesh.visible = false; p.img.style.opacity = '0'; continue; } /* its picture is still on the way here */ if (p.cap) this.onDrum(p, y); if (!p.mesh.visible) continue; on.push(p);
+      const im = p.map.image; p.u.ar.value = im.width / im.height; const mx = q ? q.mx : (this.m.x - p.x) / p.w, my = q ? q.my : 1 - (this.m.y - t) / p.hh, over = !touch && (!q || this.hot === p) && mx > 0 && mx < 1 && my > 0 && my < 1 && !document.body.classList.contains('lock');
+      if ((q ? t : p.y - real) < this.see * .92) p.o = Math.min(1, p.o + dt * 1.1); const o = 1 - (1 - p.o) ** 4, h = p.h; p.h = lerp(p.h, over ? 1 : 0, 1 - Math.exp(-dt * 6)); if (p.h < .002) p.h = 0;
       if (over) p.u.m.value.lerp(_m.set(mx, my), 1 - Math.exp(-dt * 9));
       if (over || p.h !== h || p.o < 1) busy = true;
-      p.u.h.value = p.h; p.u.o.value = o; p.u.vel.value = this.vel; p.mesh.position.set(p.x + p.w / 2 - this.w / 2, this.h / 2 - t - p.hh / 2, 0);
+      if (p.z < 1) { p.z = Math.min(1, p.z + dt * .9); busy = true; } p.u.pz.value = p.cap ? 0 /* the rows of work scroll as before, 1 Jan 2027 05:45 */ : p.z * p.z * (3 - 2 * p.z); p.u.par.value = clamp((t + p.hh / 2 - this.see / 2) / ((this.see + p.hh) / 2), -1, 1); p.u.h.value = p.h; p.u.o.value = o; p.u.vel.value = this.vel; p.mesh.position.set((q ? q.x : p.x + p.w / 2) - this.w / 2, this.h / 2 - t - p.hh / 2, 0); if (p.dk !== undefined) { const s = q ? q.s * (1 + .03 * p.h * (1 - q.e)) : 1; p.mesh.scale.set(p.w * s, p.hh * s, 1); p.mesh.rotation.z = q ? -q.r * (1 - p.h * .8) : 0; }
       if (p.img.style.opacity !== '0') p.img.style.opacity = '0';
     }
     let line = false;
@@ -385,10 +407,11 @@ export class PageLayer {
 }
 const _m = new T.Vector2();
 
+
 /** The big picture that grows with the scroll and melts from one project to the next. */
 export class Reel extends View {
-  constructor(canvas, urls) {
-    super(canvas); this.urls = urls; this.n = 0; this.t = 0; this.camera = new T.OrthographicCamera(-.5, .5, .5, -.5, -1, 1);
+  constructor(canvas, urls, list = null) {
+    super(canvas); this.list = list /* { hold, on(i), still }: pictures of a list of names, 1 Jan 2027 */; this.next = null; this.stay = false; this.urls = urls; this.n = 0; this.t = 0; this.camera = new T.OrthographicCamera(-.5, .5, .5, -.5, -1, 1);
     this.mat = new T.ShaderMaterial({ uniforms: { a: { value: tex(urls[0]) }, b: { value: tex(urls[1]) }, k: { value: 0 }, asp: { value: 1 }, z: { value: 0 }, mode: { value: 0 }, q: { value: 0 }, A0: { value: new T.Vector4(0, 0, 1, 1) }, B0: { value: new T.Vector4(0, 0, 1, 1) }, px: { value: new T.Vector2(1, 1) }, rad: { value: 0 } }, transparent: true,
       vertexShader: `uniform float q;uniform vec4 A0,B0;varying vec2 u;void main(){u=uv;float d=uv.x*.62+(1.-uv.y)*.38,D=1.15,e=clamp(q*(1.+D)-D*d,0.,1.);e=e*e*e*(e*(e*6.-15.)+10.);vec2 p=mix(A0.xy+(uv-.5)*A0.zw,B0.xy+(uv-.5)*B0.zw,e);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,0.,1.);}`,
       fragmentShader: `uniform sampler2D a,b;uniform float k,asp,z,mode,rad;uniform vec2 px;varying vec2 u;${ROUND}float cut(){float e=rr((u-.5)*px,px*.5,rad),w=max(fwidth(e),.01);return rad<.5?1.:1.-smoothstep(-w,w,e);}
@@ -397,7 +420,7 @@ export class Reel extends View {
         void main(){float f=n(u*vec2(asp,1.)*.55);float e=smoothstep(0.,1.,k*1.6-(u.y*.35+f*.12+.1));vec2 d=vec2(f,1.)*.22;
         vec3 A=texture2D(a,cover(u+d*e*.6,1.-z*.06-e*.12)).rgb;vec2 qb=cover(u-d*(1.-e)*.6,1.);float s=.02*(1.-e);vec3 B=vec3(texture2D(b,qb+s).r,texture2D(b,qb).g,texture2D(b,qb-s).b);
         if(mode>.5){float r=length((u-.5)*vec2(asp,1.)),R=length(vec2(asp,1.))*.5+.02;float a1=smoothstep(0.,.62,k)*R*1.02,a2=smoothstep(.3,1.,k)*R*1.02,w=.0025;A=texture2D(a,cover(u,1.-z*.06)).rgb;B=texture2D(b,cover(u,1.18-.18*smoothstep(.3,1.,k))).rgb;vec3 c=mix(A,vec3(.125,.294,1.),1.-smoothstep(a1-w,a1+w,r));c=mix(c,B,k>.3?1.-smoothstep(a2-w,a2+w,r):0.);gl_FragColor=vec4(c,cut());return;}gl_FragColor=vec4(mix(A,B,e),cut());}` });
-    this.scene.add(new T.Mesh(new T.PlaneGeometry(1, 1, 48, 36), this.mat));
+    this.scene.add(new T.Mesh(new T.PlaneGeometry(1, 1, 48, 36), this.mat)); if (list) { this.n = list.from; this.mat.uniforms.a.value = tex(urls[this.n]); }
   }
   /** Between two rectangles of the canvas (centre x, y, width, height in px): 0 is the first, 1 the second; in between the picture bends. */
   shape(q, a, b, end) {
@@ -415,6 +438,7 @@ export class Reel extends View {
     s.add(g); this.ws = s; this.wg = g; this.wc = new T.PerspectiveCamera(38, 1, .1, 60); this.wc.position.z = 11;
   }
   update(dt) {
+    if (this.list) return this.turn(dt);
     const u = this.mat.uniforms, hold = 1.05, melt = 1, N = this.urls.length; this.t += dt;
     if (this.onWall) {
       const k = this.t / 2.6; this.wg.position.set(2.6 - k * 5.2, -.5 + k, -k * 1.6); this.wc.aspect = this.w / this.h; this.wc.updateProjectionMatrix();
@@ -427,6 +451,18 @@ export class Reel extends View {
       this.t = 0; this.n++; u.a.value = tex(this.urls[this.n % N]); u.b.value = tex(this.urls[(this.n + 1) % N]); u.k.value = 0; u.z.value = 0;
       if (this.n % 3 === 0 && this.open) { if (!this.ws) { this.wall(); this.flat = this.scene; this.fc = this.camera; } this.onWall = true; this.scene = this.ws; this.camera = this.wc; }
     }
+  }
+  /** The picture of name i, now; it stays until `stay` is false again. */
+  pick(i) { this.stay = true; this.want = i; }
+  turn(dt) {
+    const u = this.mat.uniforms, { hold, on, still } = this.list, melt = .9, N = this.urls.length; u.mode.value = 0; this.t += dt;
+    if (this.next === null) {
+      const to = this.want ?? (this.stay || still || this.t < hold ? this.n : (this.n + 1) % N); this.want = null;
+      if (to === this.n) { u.z.value = 0; return; } const m = tex(this.urls[to]); if (!m.ok) { this.want = to; if (!this.stay) this.want = null; return; }
+      this.next = to; this.t = 0; u.b.value = m; on(to);
+    }
+    const k = still ? 1 : clamp(this.t / melt); u.k.value = k ** 1.4;
+    if (k >= 1) { this.n = this.next; this.next = null; this.t = 0; u.a.value = u.b.value; u.k.value = 0; }
   }
   dispose() { if (this.ws) { this.wg.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); this.scene = this.flat; } super.dispose(); }
 }
