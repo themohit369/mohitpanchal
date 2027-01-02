@@ -745,7 +745,7 @@ html:has(dialog.cal[open]){overflow:hidden}dialog.cal{touch-action:none;overscro
 @media(max-width:820px){.ft{min-height:calc(100svh - var(--top));padding-bottom:28px}}
 
 /* 1 Jan 2027 01:39, the user: the whole site as on 31 Dec, 21:50, but the first screen (with its bar at the top) as it was on 1 Jan, 01:34. These are its rules, taken from lusion-trial/kept-1-jan-0137 */
-@font-face{font-family:"Neue Montreal";src:url(fonts/neue-montreal-400.woff2) format("woff2");font-weight:100 449;font-display:swap}@font-face{font-family:"Neue Montreal";src:url(fonts/neue-montreal-500.woff2) format("woff2");font-weight:450 900;font-display:swap}
+
 .hero .con a,.hero .con p{color:var(--ink)}
 .hero:not(#x){display:block;overflow:visible;padding:0!important;height:calc(100svh + 100vh);min-height:0!important}
 .hero .hp{position:sticky;top:0;height:100svh;overflow:clip}
@@ -1435,10 +1435,31 @@ body.infly:not(.mn) .brand:not(#x):not(#y){opacity:0!important;visibility:hidden
 @media(min-width:821px){.bkl:not(#x):not(#y){gap:var(--g)}.bkl:not(#x):not(#y)>div{padding:clamp(20px,1.7vw,40px);border-radius:var(--br)}}
 /* 2 Jan 2027 14:22, four profiles */
 @media(max-width:820px){#menu:not(#x):not(#y):not(#z)>.mi{grid-template-columns:repeat(4,1fr)}}
-/* 2 Jan 2027 16:10, phone menu: links are soft blocks, the open page's block is lighter; everything follows from the top, so nothing hangs on the height of the window */
-@media(max-width:820px){#menu:not(#x):not(#y):not(#z){height:var(--mh,100dvh)}#menu:not(#x):not(#y):not(#z)>*{flex:none}
-#menu:not(#x):not(#y):not(#z)>div:first-child{display:grid;gap:8px;margin:0;padding:0 0 8px}
-#menu:not(#x):not(#y):not(#z)>div:first-child a{min-height:clamp(46px,8.6dvh,76px);margin:0;padding:0 20px;border-radius:var(--br);background:#1e1e1e;font-size:clamp(28px,4.6dvh,40px)}
+/* 2 Jan 2027 16:10 and 16:17, phone menu: links are soft blocks as tall and with the text of "Let's talk" (16:28), then free space, the open page's block is lighter; "Let's talk" and the icons stand at the foot. --mh: the height really visible (js) */
+@media(max-width:820px){#menu:not(#x):not(#y):not(#z){--mr:20px;height:max(100dvh,var(--mh,0px));padding-bottom:calc(max(100dvh,var(--mh,0px)) - var(--mh,100dvh) + 20px)}#menu:not(#x):not(#y):not(#z)>*{flex:none}
+#menu:not(#x):not(#y):not(#z)>div:first-child{display:grid;gap:8px;margin:0 0 auto;padding:0 0 24px}
+#menu:not(#x):not(#y):not(#z)>div:first-child a{min-height:clamp(46px,7.2dvh,56px);margin:0;padding:0 20px;border-radius:var(--mr);background:#1e1e1e;font-size:var(--h5);letter-spacing:-.02em}
+#menu:not(#x):not(#y):not(#z) :is(.mt button,.mi a,.mt+div a){border-radius:var(--mr)}
 #menu:not(#x):not(#y):not(#z) :is(a.now,a.now:active){background:#3d3d3d!important}#menu:not(#x):not(#y):not(#z)>div:first-child a:active{background:#333}
 #menu:not(#x):not(#y):not(#z)>div:first-child a>i{transform:scale(0)}#menu:not(#x):not(#y):not(#z)>div:first-child a.now>i{transform:none}}
-@media(max-width:820px) and (max-height:480px) and (orientation:landscape){#menu:not(#x):not(#y):not(#z)>div:first-child{grid-template-columns:1fr 1fr;gap:8px}}
+@media(max-width:820px) and (max-height:480px) and (orientation:landscape){#menu:not(#x):not(#y):not(#z)>div:first-child{grid-template-columns:1fr 1fr;gap:8px;padding-bottom:8px}#menu:not(#x):not(#y):not(#z)>div:first-child a{min-height:44px;font-size:var(--h5)}#menu:not(#x):not(#y):not(#z){padding-bottom:16px}}
+/* 16:18: no Versions in the menu, on phones and computers; it is in the footer. 16:19: the page under the open phone menu stands still */
+@media(max-width:820px){#menu:not(#x):not(#y):not(#z)>.mt+div{display:none}#menu:not(#x):not(#y):not(#z)>.mi{margin-right:0;grid-template-columns:repeat(5,1fr)}html:has(body.mn){overflow:hidden;overscroll-behavior:none}#menu:not(#x):not(#y):not(#z){overscroll-behavior:none}}
+
+/* Site Sans */
+@font-face{font-family:"Inter Tight";src:url(fonts/site-sans.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+20-7E,U+A0-A3,U+A5-AB,U+AD-B4,U+B6-FF,U+2011,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2191-2193,U+2212}
+@font-face{font-family:"Neue Montreal";src:url(fonts/site-sans.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+20-7E,U+A0-A3,U+A5-AB,U+AD-B4,U+B6-FF,U+2011,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2191-2193,U+2212}
+
+/* SIZES 2 Jan 2027 */
+:root:root:root{--h1:clamp(min(40px,11.2vw),24px + 3.35vw,120px);--h2:clamp(26px,12px + 1.95vw,68px);--h3:clamp(22px,12px + 1.4vw,52px);--h4:clamp(21px,10px + .98vw,38px);--h5:clamp(18px,13px + .49vw,27px);--b:clamp(16px,13.6px + .24vw,22px)}
+.hero .ttl .big2:not(#x):not(#x){font-size:clamp(26px,2.2vw,53px)!important}
+@media(min-width:821px){.lead.in2 .big3:not(#x):not(#x){font-size:min(3.9vw,100px)}.xi .ro:not(#x):not(#x),.dy:not(#x):not(#x) b{font-size:clamp(22px,1.7vw,42px)}}
+/* two lines for every service name */@media(min-width:821px){.sl ul h3:not(#x){max-width:8.2em}}
+/* /SIZES */
+/* LOGO 2 Jan 2027 */
+.brand .nm:not(#x):not(#y){padding-left:calc(1.114em + 7px)}
+.brand .lgm{position:absolute;left:0;top:calc(15.65px - .557em);width:1.114em;height:1.114em;display:block;overflow:visible;pointer-events:none}
+.brand:not(#x):not(#y){--nmt:20.46px}
+@media(min-width:821px){.brand .nm{position:relative}}
+@media(max-width:820px){.brand .nm:not(#x):not(#y){translate:0 .75px}.brand .lgm{top:calc(16.85px - .557em)}}
+/* /LOGO */

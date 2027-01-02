@@ -13,6 +13,8 @@ const COL = { ink: hexNum(D.look.ink), white: 0xf7f8fc, blue: hexNum(D.look.ac) 
 const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export let ready = false;
+/** Where the ink of a letter really starts, read from drawn pixels. */
+function inkLeft(s, font) { const c = document.createElement('canvas'); c.width = 400; c.height = 640; const x = c.getContext('2d', { willReadFrequently: true }); x.font = font; x.fillText(s, 100, 460); const d = x.getImageData(0, 0, 400, 640).data; for (let i = 0; i < 400; i++) for (let j = 0; j < 640; j++) if (d[(j * 400 + i) * 4 + 3] > 127) return i - 100; return 0; }
 export const HEAD = '"Inter Tight"'; // heading font for text drawn on a canvas
 let R, env;
 if (T) try {
@@ -234,7 +236,7 @@ export class Liquid extends View {
   resize() {
     const { w, h } = this, c = this.sheet, x = c.getContext('2d'), css = getComputedStyle(document.documentElement), pad = parseFloat(css.getPropertyValue('--pad')) || 24, u = parseFloat(css.getPropertyValue('--u')) || 24, two = w < 700, lines = this.up || this.words && two ? this.text.split(' ') : [this.text], font = (s) => `500 ${s}px ${HEAD},"Hello Hindi","Helvetica Neue",Arial,sans-serif`, bits = (l) => l.match(/[\u0900-\u097f]+|[^]/gu) /* Hindi letters join: the word is measured and drawn in one piece */;
     c.width = this.canvas.width; c.height = this.canvas.height; x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.fillStyle = this.fill || '#fff'; x.textBaseline = 'alphabetic'; x.font = font(100);
-    const lay = (l) => { const b = bits(l), at = b.map((_, i) => { const a = b.slice(0, i + 1).join(''); return x.measureText(a).width - x.measureText(b[i]).width - i * 5.5 + (/[\u0900-\u097f]/.test(b[i - 1] || '') ? 11 : 0) - (a.split('it').length - 1) * 1.1; } /* i and t touch, no hairline between them, 1 Jan 2027 */), last = x.measureText(b[b.length - 1]), first = -x.measureText(b[0]).actualBoundingBoxLeft; return { l, at, first, wide: at[at.length - 1] + last.actualBoundingBoxRight - first }; }, set = lines.map(lay), fit = (list) => 100 * (w - pad * 2) / Math.max(...list.map((s) => s.wide));
+    const lay = (l) => { const b = bits(l), at = b.map((_, i) => { const a = b.slice(0, i + 1).join(''); return x.measureText(a).width - x.measureText(b[i]).width - i * 5.5 + (/[\u0900-\u097f]/.test(b[i - 1] || '') ? 11 : 0) - (a.split('it').length - 1) * 2; } /* i and t touch, no hairline between them, 1 Jan 2027 */), last = x.measureText(b[b.length - 1]), first = inkLeft(b[0], font(400)) / 4; return { l, at, first, wide: at[at.length - 1] + last.actualBoundingBoxRight - first }; }, set = lines.map(lay), fit = (list) => 100 * (w - pad * 2) / Math.max(...list.map((s) => s.wide));
     /* `like`: as large as the name on the home page (a text to measure, or a function that gives the size) */
     const same = typeof this.like === 'function' ? this.like(w, pad) : this.like ? Math.min(fit([this.like].map(lay)), two ? 1e4 : innerHeight * .36) : 0;
     const size = Math.min(fit(set), same || (this.up ? 1e4 : this.win ? (two ? 1e4 : h * .36) : h * .98)), Z = this.words && same || size, LH = Z * (this.up ? .77 : lines.length > 1 && this.words ? 1 /* the foot of the y stays clear of the line below, 1 Jan 2027 */ : /[gjpqy]/.test(lines[0]) ? .98 : .88), cap = Z * .73; if (!(size > 0)) return; /* no room measured yet */ const tail = this.words || /[gjpqy]/.test(lines[lines.length - 1]) ? Z * .21 : 0;
