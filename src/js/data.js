@@ -130,6 +130,7 @@ export default {
    "alt": "Max Addons for Bricks product design and UX/UI case study",
    "case": "max-addons"
   },
+  {"id": "mohit-logo", "title": "Mohit Logo", "category": "Brand identity", "group": "case-studies", "summary": "A mark for my own name, built from one Hindi letter.", "img": "mohit-logo-cover.webp", "alt": "The Mohit Logo in frosted blue glass", "case": "mohit-logo"},
   {
    "id": "beaver-builder-icons",
    "title": "Beaver Builder Icon System",
@@ -478,8 +479,9 @@ export default {
     "img": "max-addons-case-study-final.webp",
     "alt": "Max Addons for Bricks marketing website and responsive UI design"
    },
-   "nextSlug": "powerpack-elements"
+   "nextSlug": "mohit-logo"
   },
+  "mohit-logo": {"slug": "mohit-logo", "title": "Mohit Logo", "intro": "", "meta": [{"label": "Year", "value": "January 2027"}, {"label": "Role", "value": "Brand identity, art direction"}, {"label": "Process", "value": "Vector drawing with AI-assisted exploration"}], "heroImage": {"img": "mohit-logo-cover.webp", "alt": "The Mohit Logo in frosted blue glass"}, "outcomeTags": [], "storySteps": [], "own": true, "nextSlug": "powerpack-elements"},
   "wordcamp-rajasthan": {
    "slug": "wordcamp-rajasthan",
    "title": "WordCamp Rajasthan",

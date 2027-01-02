@@ -4,7 +4,7 @@ import { T, View, calm, touch } from './gl.js';
 import { sound } from './sound.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, ease = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, rnd = (i) => { const x = Math.sin(i * 45.233 + 2.7) * 43758.5453; return x - Math.floor(x); };
-let KEY = 1 / 30; /* size of a key; larger on phones, where the word is small */ const HIGH = .15, DEEP = -.17, LEAN = .60 /* how far the table lies back */, FACE = '600 100px "Inter Tight",sans-serif', BALL = .20;
+let KEY = 1 / 30; /* size of a key; larger on phones, where the word is small */ const HIGH = .15, DEEP = -.17, LEAN = .60 /* how far the table lies back */, FACE = '600 100px "Chambal Sans",sans-serif', BALL = .20;
 const TITLE = 'This page rolled away.', SAY = [touch ? 'Drag to tilt the wall. Drop the blue ball into the zero.' : 'Move to tilt the wall. Drop the blue ball into the zero.', touch ? 'Found it. Tap the wall to go home.' : 'Found it. Click the wall to go home.'];
 export const lostPage = (home, work) => `<section class="fz sh" tabindex="0" aria-label="A game: a wall that tilts, with a blue ball and a hole. The arrow keys tilt the wall. When the ball lies in the hole, Enter leads home."><h1 class="sr">404, page not found</h1>
   <canvas class="sh-c" aria-hidden="true"></canvas><p class="sh-n" aria-hidden="true">404</p>

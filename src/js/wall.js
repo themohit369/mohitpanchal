@@ -34,7 +34,7 @@ const stitch = (id, n, dots) => (g) => { const c = document.createElement('canva
 const SIGNS = [[WHITE, BLUE], [HOT, INK], [RED, SUN], [INK, PINK], [WHITE, RED], [VIO, PINK], [MINT, INK], [BLUE, MINT], [INK, SUN], [WHITE, HOT], [SUN, INK], [WHITE, ORA], [VIO, MINT], [AQUA, INK], [INK, ORA], [WHITE, VIO], [SUN, GREEN], [ORA, INK]];
 const NONE = { al: 0, w: 1, h: 1, thick: 0, p: new T.Vector3(), q: new T.Quaternion() };
 const PLATES = [ /* width, height, letters, ground, picture */
-  [3.5, .62, WHITE, BLUE, (g, say) => { g.fillStyle = R; g.textAlign = 'center'; g.textBaseline = 'middle'; let f = 150; do { f -= 2; g.font = `600 ${f}px "Inter Tight", sans-serif`; } while (g.measureText(say).width > TW * .9 / .72); g.save(); g.translate(TW / 2, TH / 2 + 4); g.scale(.72, 1); g.fillText(say, 0, 0); g.restore(); }],
+  [3.5, .62, WHITE, BLUE, (g, say) => { g.fillStyle = R; g.textAlign = 'center'; g.textBaseline = 'middle'; let f = 150; do { f -= 2; g.font = `600 ${f}px "Chambal Sans", sans-serif`; } while (g.measureText(say).width > TW * .9 / .72); g.save(); g.translate(TW / 2, TH / 2 + 4); g.scale(.72, 1); g.fillText(say, 0, 0); g.restore(); }],
   [2.6, .5, WHITE, INK, stitch('ja', 104, 1.5)],
   [2.2, .72, BLUE, WHITE, (g) => { g.fillStyle = G; g.fillRect(0, 0, TW, 14); g.fillRect(0, TH - 14, TW, 14); g.beginPath(); g.ellipse(150, TH / 2, 74, 84, 0, 0, 7); g.fill(); g.fillStyle = R; put(g, 'zh2', 290, 36, 660, TH - 72); g.fillStyle = O; put(g, 'zh3', 104, 90, 92, 76); }],
   [3, .4, INK, SKY, (g) => { for (let i = 0; i < 3; i++) { g.fillStyle = i === 1 ? R : G; put(g, 'en', 20 + i * 334, 44, 316, TH - 88); } }],
@@ -176,7 +176,7 @@ export class Path extends View {
   }
   resize() { this.u?.rat.value.set(Math.max(1, this.w / this.h), Math.max(1, this.h / this.w)); }
   /** The lines of the sentence; the second one is painted on its plate. */
-  say(lines) { this.line2 = lines[1] || ''; const go = () => { if (!this.gone && sheet && this.u.map.value) { pictures(this.line2); this.force = true; } }; go(); document.fonts?.load('600 90px "Inter Tight"').then(() => { drawn = ''; go(); }); }
+  say(lines) { this.line2 = lines[1] || ''; const go = () => { if (!this.gone && sheet && this.u.map.value) { pictures(this.line2); this.force = true; } }; go(); document.fonts?.load('600 90px "Chambal Sans"').then(() => { drawn = ''; go(); }); }
   lens() {
     this.sheet = new T.WebGLRenderTarget(4, 4, { samples: gfx.k < .9 ? 2 : 4 }); const u = this.lu = { map: val(this.sheet.texture), cut: val(planes), box: val(new T.Vector2(1, 1)), pos: val(new T.Vector2()), unit: val(100), zoom: val(1), bend: val(0), grow: val(1), spin: val(new T.Matrix3()), dot1: val(new T.Vector2()) };
     this.top = new T.Scene(); this.eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.top.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, blending: T.NoBlending, vertexShader: 'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 v;uniform sampler2D map;uniform vec4 cut[${planes.length}];uniform vec2 box,pos,dot1;uniform float unit,zoom,bend,grow;uniform mat3 spin;

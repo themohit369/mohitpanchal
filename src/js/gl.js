@@ -15,7 +15,7 @@ const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.min
 export let ready = false;
 /** Where the ink of a letter really starts, read from drawn pixels. */
 function inkLeft(s, font) { const c = document.createElement('canvas'); c.width = 400; c.height = 640; const x = c.getContext('2d', { willReadFrequently: true }); x.font = font; x.fillText(s, 100, 460); const d = x.getImageData(0, 0, 400, 640).data; for (let i = 0; i < 400; i++) for (let j = 0; j < 640; j++) if (d[(j * 400 + i) * 4 + 3] > 127) return i - 100; return 0; }
-export const HEAD = '"Inter Tight"'; // heading font for text drawn on a canvas
+export const HEAD = '"Chambal Sans"'; // heading font for text drawn on a canvas
 let R, env;
 if (T) try {
   R = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -130,12 +130,12 @@ export class Pile extends View {
     this.up = () => { this.held = null; }; addEventListener('pointerup', this.up); host.addEventListener('pointercancel', this.up);
   }
   build() {
-    const g = document.createElement('canvas').getContext('2d'), F = '600 64px "Inter Tight",sans-serif';
+    const g = document.createElement('canvas').getContext('2d'), F = '600 64px "Chambal Sans",sans-serif';
     let n = 0;
     this.groups.forEach((grp, gi) => grp.tools.forEach((name) => {
       g.font = F; const tw = g.measureText(name).width, w = Math.max(1.5, tw / 64 * .46 + .95), H = .96, i = n++;
       const c = document.createElement('canvas'), S = 128; c.width = Math.ceil((w - .3) * S); c.height = Math.ceil(.7 * S);
-      const x = c.getContext('2d'); x.font = `600 ${.46 * S}px "Inter Tight",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(name, c.width / 2, c.height / 2 + 3);
+      const x = c.getContext('2d'); x.font = `600 ${.46 * S}px "Chambal Sans",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(name, c.width / 2, c.height / 2 + 3);
       const map = new T.CanvasTexture(c); map.anisotropy = 4;
       const group = new T.Group(), mat = plastic(COL.white, .4), label = new T.MeshBasicMaterial({ map, transparent: true, color: COL.ink });
       const face = new T.Mesh(new T.PlaneGeometry(w - .3, .7), label); face.position.z = .262;
@@ -155,7 +155,7 @@ export class Pile extends View {
     if (this.items.length) this.items.forEach(({ b, w }) => { b.position.x = clamp(b.position.x, -this.W / 2 + w / 2, this.W / 2 - w / 2); b.position.y = Math.max(b.position.y, -this.H / 2 + .6); });
   }
   place() { this.items.forEach(({ b, w, i }) => { const m = this.W / 2 - w / 2 - .3; b.position.set(clamp((((i * 7) % 11) / 10 * 2 - 1) * m, -m, m), this.H / 2 + 1.5 + i * .85, 0); b.quaternion.setFromEuler(0, 0, ((i * 37) % 60 - 30) / 60); b.velocity.setZero(); }); }
-  enter() { document.fonts.load('600 40px "Inter Tight"').finally(() => { if (views.has(this)) this.build(); }); }
+  enter() { document.fonts.load('600 40px "Chambal Sans"').finally(() => { if (views.has(this)) this.build(); }); }
   choose(n) { this.pick = n; this.colour(); this.items.forEach((o) => { if (n < 0 || o.gi === n) { o.b.velocity.y += 9 + Math.random() * 6; o.b.angularVelocity.z += (Math.random() - .5) * 7; } }); }
   colour(now) {
     this.items.forEach((o) => {
@@ -191,6 +191,8 @@ const ROUND = `float rr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(m
  * mouse. They are pulled along on a soft springy surface, blur a touch, split slightly in colour and settle back. No visible shape, no change of colour.
  */
 const QUAD = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
+/* i and t of the big name, one shape: as two letters the i stood 1px above the bar of the t on phones */
+const IT = ['M60.6 0V540.8H163.4V0ZM112 617.2Q86.6 617.2 68.3 635.5Q50 653.8 50 679.2Q50 705.4 68.3 723.3Q86.6 741.2 112 741.2Q138.2 741.2 156.1 723.3Q174 705.4 174 679.2Q174 653.8 156.1 635.5Q138.2 617.2 112 617.2Z', 'M89.4 676H192.2V148Q192.2 116.4 205 100Q217.8 83.6 242.4 83.6Q265.4 83.6 276.4 84.5Q287.4 85.4 296.8 87.2L315.6 6.8Q302.6 3.8 291.3 1.9Q280 0 268.7 -0.6Q257.4 -1.2 242.4 -1.2Q168.6 -1.2 129 37.4Q89.4 76 89.4 148ZM11.8 464.4V540.8H308.2V464.4Z'];
 export class Liquid extends View {
   constructor(canvas, host, text, { color = COL.ink, paper = 0xffffff, urls = null, win = null, low = 0, like = null, up = false, words = null } = {}) {
     super(canvas); this.words = words; this.dpr = Math.min(devicePixelRatio || 1, 2); this.host = host; this.text = text; this.win = win; this.up = up; this.low = low; this.like = like; this.urls = urls; this.n = 0; this.pt = 0; this.age = -1; this.shown = 0; this.marks = [];
@@ -236,12 +238,12 @@ export class Liquid extends View {
   resize() {
     const { w, h } = this, c = this.sheet, x = c.getContext('2d'), css = getComputedStyle(document.documentElement), pad = parseFloat(css.getPropertyValue('--pad')) || 24, u = parseFloat(css.getPropertyValue('--u')) || 24, two = w < 700, lines = this.up || this.words && two ? this.text.split(' ') : [this.text], font = (s) => `500 ${s}px ${HEAD},"Hello Hindi","Helvetica Neue",Arial,sans-serif`, bits = (l) => l.match(/[\u0900-\u097f]+|[^]/gu) /* Hindi letters join: the word is measured and drawn in one piece */;
     c.width = this.canvas.width; c.height = this.canvas.height; x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.fillStyle = this.fill || '#fff'; x.textBaseline = 'alphabetic'; x.font = font(100);
-    const lay = (l) => { const b = bits(l), at = b.map((_, i) => { const a = b.slice(0, i + 1).join(''); return x.measureText(a).width - x.measureText(b[i]).width - i * 5.5 + (/[\u0900-\u097f]/.test(b[i - 1] || '') ? 11 : 0) - (a.split('it').length - 1) * 2; } /* i and t touch, no hairline between them, 1 Jan 2027 */), last = x.measureText(b[b.length - 1]), first = inkLeft(b[0], font(400)) / 4; return { l, at, first, wide: at[at.length - 1] + last.actualBoundingBoxRight - first }; }, set = lines.map(lay), fit = (list) => 100 * (w - pad * 2) / Math.max(...list.map((s) => s.wide));
+    const lay = (l) => { const b = bits(l), at = b.map((_, i) => { const a = b.slice(0, i + 1).join(''); return x.measureText(a).width - x.measureText(b[i]).width - i * 3 - (a.split('it').length - 1) * 4.5; } /* 3% tighter, 2 Jan 2027; before: - i * 5.5, and i and t touched */), last = x.measureText(b[b.length - 1]), first = inkLeft(b[0], font(400)) / 4; return { l, at, first, wide: at[at.length - 1] + last.actualBoundingBoxRight - first }; }, set = lines.map(lay), fit = (list) => 100 * (w - pad * 2) / Math.max(...list.map((s) => s.wide));
     /* `like`: as large as the name on the home page (a text to measure, or a function that gives the size) */
     const same = typeof this.like === 'function' ? this.like(w, pad) : this.like ? Math.min(fit([this.like].map(lay)), two ? 1e4 : innerHeight * .36) : 0;
     const size = Math.min(fit(set), same || (this.up ? 1e4 : this.win ? (two ? 1e4 : h * .36) : h * .98)), Z = this.words && same || size, LH = Z * (this.up ? .77 : lines.length > 1 && this.words ? 1 /* the foot of the y stays clear of the line below, 1 Jan 2027 */ : /[gjpqy]/.test(lines[0]) ? .98 : .88), cap = Z * .73; if (!(size > 0)) return; /* no room measured yet */ const tail = this.words || /[gjpqy]/.test(lines[lines.length - 1]) ? Z * .21 : 0;
     const pic = two && this.win && !this.up ? Math.round((w - pad * 2) * .75) : 0, above = 78, head = this.up ? Math.max(6, Math.ceil(Z * .045)) : 0 /* room for the dot of the i */, over = this.words && !two ? Math.max(48, Math.ceil(Z * .28) + 10) : 0 /* room above the letters: the vowel sign of the Hindi greeting stands well over them (it was cut off, 1 Jan 2027 15:44); the same for every greeting, so nothing jumps */, base = over ? over + cap : this.up ? head + cap + (lines.length - 1) * LH : pic ? above + pic + 24 + cap + (lines.length - 1) * LH : this.win ? h - this.low : (h + cap + (lines.length - 1) * LH - tail) / 2; x.font = font(size); this.marks = []; this.set = [];
-    set.forEach((s, n) => { const y = base - (lines.length - 1 - n) * LH; this.set.push({ x: pad, y: y - cap, w: s.wide * size / 100, h: cap }); bits(s.l).forEach((ch, i) => { const X = pad + (s.at[i] - s.first) * size / 100; x.fillText(ch, X, y); if (ch !== ' ') this.marks.push([X, y - cap / 2]); }); });
+    set.forEach((s, n) => { const y = base - (lines.length - 1 - n) * LH; this.set.push({ x: pad, y: y - cap, w: s.wide * size / 100, h: cap }); bits(s.l).forEach((ch, i) => { const X = pad + (s.at[i] - s.first) * size / 100; const B = bits(s.l); if (ch === 'i' && B[i + 1] === 't') { const k = size / 1000, p = new Path2D(); p.addPath(new Path2D(IT[0]), new DOMMatrix([k, 0, 0, -k, X, y])); p.addPath(new Path2D(IT[1]), new DOMMatrix([k, 0, 0, -k, pad + (s.at[i + 1] - s.first) * size / 100, y])); x.fill(p); } else if (!(ch === 't' && B[i - 1] === 'i')) x.fillText(ch, X, y); if (ch !== ' ') this.marks.push([X, y - cap / 2]); }); });
     if (this.words) this.canvas.style.setProperty('--mx', (two ? 0 : pad + (set[0].at[4] - set[0].first) * size / 100 - size * .02) + 'px');
     if (same) { this.size = size; this.canvas.parentElement.style.height = Math.round(cap + (lines.length - 1) * LH + tail + (this.up ? head + 6 : two ? 32 : over ? over + 8 : 56)) + 'px'; }
     this.map.dispose(); this.map.needsUpdate = true; this.cap = cap; const U = this.mat.uniforms; U.size.value.set(w, h); this.unit = U.unit.value = size / .216;

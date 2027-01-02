@@ -7,9 +7,9 @@ export const short = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', da
 export function picker(t, { calm, sound, change, next }) {
   const today = day(new Date()), last = plus(today, t.ahead), ok = (d) => d > today && d <= last && !t.off.includes(d.getDay());
   let on = plus(today, 1); for (let i = 0; !ok(on) && i < 14; i++) on = plus(on, 1); let view = new Date(on.getFullYear(), on.getMonth(), 1), at = on, chip = null;
-  const box = document.createElement('dialog'), ico = (d) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`; box.className = 'cal'; box.setAttribute('aria-label', t.title);
+  const box = document.createElement('dialog'), ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; box.className = 'cal'; box.setAttribute('aria-label', t.title);
   const week = [...Array(7)].map((_, i) => new Date(2024, 0, 1 + i).toLocaleDateString('en-GB', { weekday: 'short' }));
-  box.innerHTML = `<div><div class="cal-h"><b aria-live="polite"></b><button type="button" data-go="-1" aria-label="Previous month">${ico('M12 5l-5 5 5 5')}</button><button type="button" data-go="1" aria-label="Next month">${ico('M8 5l5 5-5 5')}</button></div><div class="cal-w" aria-hidden="true">${week.map((w) => `<span>${w}</span>`).join('')}</div><div class="cal-d"></div><p></p><button type="button" class="pill dark cal-n"><span data-t=""></span><i></i></button></div>`;
+  box.innerHTML = `<div><div class="cal-h"><b aria-live="polite"></b><button type="button" data-go="-1" aria-label="Previous month">${ico('M15.5 4.75L8.25 12L15.5 19.25')}</button><button type="button" data-go="1" aria-label="Next month">${ico('M8.5 19.25L15.75 12L8.5 4.75')}</button></div><div class="cal-w" aria-hidden="true">${week.map((w) => `<span>${w}</span>`).join('')}</div><div class="cal-d"></div><p></p><button type="button" class="pill dark cal-n"><span data-t=""></span><i></i></button></div>`;
   const $ = (q) => box.querySelector(q), grid = $('.cal-d'), [back, ahead] = box.querySelectorAll('[data-go]'), name = $('.cal-n span');
   const draw = (dir = 0) => {
     $('.cal-h b').textContent = view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); const lead = (view.getDay() + 6) % 7, first = plus(view, -lead);
