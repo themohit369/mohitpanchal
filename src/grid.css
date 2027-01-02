@@ -1435,3 +1435,10 @@ body.infly:not(.mn) .brand:not(#x):not(#y){opacity:0!important;visibility:hidden
 @media(min-width:821px){.bkl:not(#x):not(#y){gap:var(--g)}.bkl:not(#x):not(#y)>div{padding:clamp(20px,1.7vw,40px);border-radius:var(--br)}}
 /* 2 Jan 2027 14:22, four profiles */
 @media(max-width:820px){#menu:not(#x):not(#y):not(#z)>.mi{grid-template-columns:repeat(4,1fr)}}
+/* 2 Jan 2027 16:10, phone menu: links are soft blocks, the open page's block is lighter; everything follows from the top, so nothing hangs on the height of the window */
+@media(max-width:820px){#menu:not(#x):not(#y):not(#z){height:var(--mh,100dvh)}#menu:not(#x):not(#y):not(#z)>*{flex:none}
+#menu:not(#x):not(#y):not(#z)>div:first-child{display:grid;gap:8px;margin:0;padding:0 0 8px}
+#menu:not(#x):not(#y):not(#z)>div:first-child a{min-height:clamp(46px,8.6dvh,76px);margin:0;padding:0 20px;border-radius:var(--br);background:#1e1e1e;font-size:clamp(28px,4.6dvh,40px)}
+#menu:not(#x):not(#y):not(#z) :is(a.now,a.now:active){background:#3d3d3d!important}#menu:not(#x):not(#y):not(#z)>div:first-child a:active{background:#333}
+#menu:not(#x):not(#y):not(#z)>div:first-child a>i{transform:scale(0)}#menu:not(#x):not(#y):not(#z)>div:first-child a.now>i{transform:none}}
+@media(max-width:820px) and (max-height:480px) and (orientation:landscape){#menu:not(#x):not(#y):not(#z)>div:first-child{grid-template-columns:1fr 1fr;gap:8px}}
